@@ -6,7 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Nhân vật dựng lại trong Blender (dthu_character.py). Lỗi nạp → tự quay về mẫu khối hộp cũ.
 const CH_LOD=35,CH_LODS=[]; // quá khoảng cách này (m) thì dùng mẫu khối hộp cho nhẹ
 // tài nguyên tách riêng (web/models, web/textures) – nạp bằng fetch/Image theo URL tương đối với index.html
-const ASSET={ "chglb": "models/chglb.glb", "plglb": "models/plglb.glb", "bikeglb": "models/bikeglb.glb", "gateglb": "models/gateglb.glb", "a1glb": "models/a1glb.glb", "b1glb": "models/b1glb.glb", "logoalpha": "textures/logoalpha.png", "logoyouth": "textures/logoyouth.jpg", "logohsv": "textures/logohsv.png", "baloglb": "models/baloglb.glb", "thermosglb": "models/thermosglb.glb", "cardglb": "models/cardglb.glb", "logoyouthdthu": "textures/logoyouthdthu.png", "giaykhenimg": "textures/giaykhenimg.jpg", "rdasphalt": "textures/rdasphalt.jpg", "rdpaint": "textures/rdpaint.png", "rdtile": "textures/rdtile.jpg", "rdtileh": "textures/rdtileh.jpg", "nnthglb": "models/nnthglb.glb", "sanbongglb": "models/sanbongglb.glb", "roadalb": "textures/roadalb.jpg", "roadnor": "textures/roadnor.jpg", "roadrou": "textures/roadrou.jpg", "dthu-garden-a": "models/dthu-garden-a.glb" };
+const ASSET={ "chglb": "models/chglb.glb", "plglb": "models/plglb.glb", "bikeglb": "models/bikeglb.glb", "gateglb": "models/gateglb.glb", "a1glb": "models/a1glb.glb", "b1glb": "models/b1glb.glb", "logoalpha": "textures/logoalpha.png", "logoyouth": "textures/logoyouth.jpg", "logohsv": "textures/logohsv.png", "baloglb": "models/baloglb.glb", "thermosglb": "models/thermosglb.glb", "cardglb": "models/cardglb.glb", "logoyouthdthu": "textures/logoyouthdthu.png", "giaykhenimg": "textures/giaykhenimg.jpg", "rdasphalt": "textures/rdasphalt.jpg", "rdpaint": "textures/rdpaint.png", "rdtile": "textures/rdtile.jpg", "rdtileh": "textures/rdtileh.jpg", "nnthglb": "models/nnthglb.glb", "sanbongglb": "models/sanbongglb.glb", "roadvien": "textures/road-vien.jpg", "roadpbr": "textures/road-pbr.jpg", "roadmask": "textures/road-mask.png", "asphaltnor": "textures/asphalt-normal.jpg", "asphaltrou": "textures/asphalt-rough.jpg", "dthu-garden-a": "models/dthu-garden-a.glb" };
 // tải trước mọi mô hình .glb song song ngay từ đầu (không chờ lần lượt từng cái)
 // (bản gộp một file: ASSET[id]='#id' → đọc base64 trong khối <script id> của trang như bản cũ, chạy được cả khi mở bằng file://)
 const b64Of=u=>{const el=document.getElementById(u.slice(1));if(!el)throw new Error('thiếu '+u);return el.textContent.trim()};
@@ -35,9 +35,11 @@ const LOGO_YOUTH=await imgFrom('logoyouth','image/jpeg'),LOGO_HSV=await imgFrom(
 const LOGO_YOUTH_DTHU=await imgFrom('logoyouthdthu','image/png');   // cụm logo Trường + "Tuổi trẻ Trường ĐH Đồng Tháp" (PNG gốc 1920×1080) – áo Đoàn, cập nhật 21/11/2026
 const CERT_IMG=await imgFrom('giaykhenimg','image/jpeg');            // nền giấy khen (Giấy khen.svg, đã bỏ chữ "Tên" để điền tên người chơi)
 // bộ đường đi (gói Duong_Di_DThU_ThreeJS): nhựa đường, atlas vạch sơn, gạch lát lối bộ hoa văn vòng tròn + bản độ nổi (đã thu nhỏ để nhúng)
+const ROAD_STYLE=(()=>{try{return new URLSearchParams(location.search).get('road')||'vien'}catch(e){return 'vien'}})();   // 'vien' (bó vỉa) | 'pbr' (sạch)
 const RD={asphalt:await imgFrom('rdasphalt','image/jpeg'),paint:await imgFrom('rdpaint','image/png'),tile:await imgFrom('rdtile','image/jpeg'),tileh:await imgFrom('rdtileh','image/jpeg'),
   // bộ ảnh PBR mặt đường từ DThU_Campus.blend (phủ cả tấm mặt đường 539×316 m): màu nhựa + viền bó vỉa, độ gồ ghề, độ nhám
-  alb:await imgFrom('roadalb','image/jpeg'),nor:await imgFrom('roadnor','image/jpeg'),rou:await imgFrom('roadrou','image/jpeg')};
+  // gói Campus_Road (Blender): ảnh màu đường 4096×2400 (bản "có viền" bó vỉa, hoặc ?road=pbr bản sạch) + mặt nạ hình đường + normal/độ nhám nhựa
+  alb:await imgFrom(ROAD_STYLE==='pbr'?'roadpbr':'roadvien','image/jpeg'),mask:await imgFrom('roadmask','image/png'),nor:await imgFrom('asphaltnor','image/jpeg'),rou:await imgFrom('asphaltrou','image/jpeg')};
 await new Promise(requestAnimationFrame);
 await new Promise(requestAnimationFrame); // Paint the 95% state before synchronous scene construction.
 const FF='"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif';
@@ -112,13 +114,13 @@ function applyRoadKit(){if(!RD.asphalt)return;
   const roadMask=rc.getImageData(0,0,2048,1200).data,walkMask=wc.getImageData(0,0,2048,1200).data;
   const onRoad=(x,z)=>{const px=Math.round(x*S+1024),py=Math.round(z*S+600);return px>=0&&px<2048&&py>=0&&py<1200&&roadMask[(py*2048+px)*4+3]>180&&walkMask[(py*2048+px)*4+3]<128};
   const surface=(canvas,context,image,name,y,tint)=>{
-    // đường xe chạy: nếu có bộ ảnh PBR (Blender) thì dùng ảnh đó, mặt nạ hình đường giữ làm alphaMap (kênh xanh lá)
+    // đường xe chạy: bộ ảnh Campus_Road (Blender, giống vật liệu "DThU Asphalt PBR"): ảnh màu phủ cả mặt phẳng 539×316 m,
+    // hình đường lấy từ mặt nạ của chính bộ ảnh (bó vỉa khớp mép), normal nhựa cường độ .45 + ảnh độ nhám
     if(name==='DThU_Vehicle_Roads'&&RD.alb&&RD.nor&&RD.rou){
-      const mk=document.createElement('canvas');mk.width=2048;mk.height=1200;{const k=mk.getContext('2d');k.fillStyle='#000';k.fillRect(0,0,2048,1200);k.drawImage(canvas,0,0)}   // nền đen: kênh xanh lá chuyển dần ở mép → mép đường mịn, không răng cưa
       const T=(img,srgb)=>{const t=new THREE.Texture(img);t.flipY=false;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};   // ảnh Blender: mép trên = phía nam (đường Phạm Hữu Lầu)
-      const am=new THREE.CanvasTexture(mk);am.anisotropy=8;
-      const surf=new THREE.Mesh(new THREE.PlaneGeometry(2048/S,1200/S),new THREE.MeshStandardMaterial({map:T(RD.alb,true),normalMap:T(RD.nor),roughness:.9,color:new THREE.Color(1.32,1.34,1.35),   // ảnh đã xoá viền mép (tools: backup/road-textures-goc), sáng hơn chút cho giống tông bản 1.4
-        alphaMap:am,transparent:false,alphaTest:.5,depthWrite:true}));   // chỉ cắt theo alphaTest (không pha trong suốt) → mép đường gọn, không quầng mờ
+      let am;if(RD.mask)am=T(RD.mask);else{const mk=document.createElement('canvas');mk.width=2048;mk.height=1200;const k=mk.getContext('2d');k.fillStyle='#000';k.fillRect(0,0,2048,1200);k.drawImage(canvas,0,0);am=new THREE.CanvasTexture(mk)}
+      const surf=new THREE.Mesh(new THREE.PlaneGeometry(2048/S,1200/S),new THREE.MeshStandardMaterial({map:T(RD.alb,true),normalMap:T(RD.nor),normalScale:new THREE.Vector2(.45,.45),roughnessMap:T(RD.rou),roughness:1,
+        color:new THREE.Color(1.18,1.19,1.2),alphaMap:am,transparent:false,alphaTest:.5,depthWrite:true}));   // cắt theo alphaTest → mép gọn; sáng nhẹ cho hợp ánh sáng trong game
       surf.rotation.x=-Math.PI/2;surf.position.y=y;surf.receiveShadow=true;surf.name=name;surf.userData.noGround=1;scene.add(surf);return}
     context.globalCompositeOperation='source-in';context.fillStyle=tint;context.fillRect(0,0,2048,1200);
     if(image){const grain=document.createElement('canvas');grain.width=grain.height=64;grain.getContext('2d').drawImage(image,0,0,64,64);context.globalCompositeOperation='source-atop';context.globalAlpha=name==='DThU_Vehicle_Roads'?.10:.4;context.fillStyle=context.createPattern(grain,'repeat');context.fillRect(0,0,2048,1200)}
