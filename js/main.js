@@ -114,11 +114,11 @@ function applyRoadKit(){if(!RD.asphalt)return;
   const surface=(canvas,context,image,name,y,tint)=>{
     // đường xe chạy: nếu có bộ ảnh PBR (Blender) thì dùng ảnh đó, mặt nạ hình đường giữ làm alphaMap (kênh xanh lá)
     if(name==='DThU_Vehicle_Roads'&&RD.alb&&RD.nor&&RD.rou){
-      const mk=document.createElement('canvas');mk.width=2048;mk.height=1200;mk.getContext('2d').drawImage(canvas,0,0);
+      const mk=document.createElement('canvas');mk.width=2048;mk.height=1200;{const k=mk.getContext('2d');k.fillStyle='#000';k.fillRect(0,0,2048,1200);k.drawImage(canvas,0,0)}   // nền đen: kênh xanh lá chuyển dần ở mép → mép đường mịn, không răng cưa
       const T=(img,srgb)=>{const t=new THREE.Texture(img);t.flipY=false;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};   // ảnh Blender: mép trên = phía nam (đường Phạm Hữu Lầu)
       const am=new THREE.CanvasTexture(mk);am.anisotropy=8;
-      const surf=new THREE.Mesh(new THREE.PlaneGeometry(2048/S,1200/S),new THREE.MeshStandardMaterial({map:T(RD.alb,true),normalMap:T(RD.nor),roughnessMap:T(RD.rou),roughness:1,
-        alphaMap:am,transparent:true,alphaTest:.5,depthWrite:true}));
+      const surf=new THREE.Mesh(new THREE.PlaneGeometry(2048/S,1200/S),new THREE.MeshStandardMaterial({map:T(RD.alb,true),normalMap:T(RD.nor),roughness:.9,color:new THREE.Color(1.32,1.34,1.35),   // ảnh đã xoá viền mép (tools: backup/road-textures-goc), sáng hơn chút cho giống tông bản 1.4
+        alphaMap:am,transparent:false,alphaTest:.5,depthWrite:true}));   // chỉ cắt theo alphaTest (không pha trong suốt) → mép đường gọn, không quầng mờ
       surf.rotation.x=-Math.PI/2;surf.position.y=y;surf.receiveShadow=true;surf.name=name;surf.userData.noGround=1;scene.add(surf);return}
     context.globalCompositeOperation='source-in';context.fillStyle=tint;context.fillRect(0,0,2048,1200);
     if(image){const grain=document.createElement('canvas');grain.width=grain.height=64;grain.getContext('2d').drawImage(image,0,0,64,64);context.globalCompositeOperation='source-atop';context.globalAlpha=name==='DThU_Vehicle_Roads'?.10:.4;context.fillStyle=context.createPattern(grain,'repeat');context.fillRect(0,0,2048,1200)}
@@ -3278,6 +3278,43 @@ cv.addEventListener('pointermove',e=>{if(!walk||playerView!==2||!lookPointer||lo
 for(const event of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(event,e=>{if(lookPointer&&lookPointer.id===e.pointerId)lookPointer=null},{capture:true});
 addEventListener('blur',()=>{lookPointer=null});
 function applyPlayerView(){if(!walk||playerView!==2)return;const {p,dir}=playerWorld();camera.position.copy(p).addScaledVector(dir,.15);camera.position.y=p.y+1.65;const cp=Math.cos(firstPitch);controls.target.set(camera.position.x+Math.sin(firstYaw)*cp,camera.position.y+Math.sin(firstPitch),camera.position.z+Math.cos(firstYaw)*cp);camera.lookAt(controls.target)}
+
+// ===== Shader theo DThU_Campus.blend (bản chỉnh vật liệu 27/11): nhiễu loang màu + gồ ghề theo toạ độ thế giới, kính bóng xanh =====
+// Mỗi vật liệu Blender (Material_xxx) được xuất từ chính game → nhận ra bằng màu gốc (giá trị tuyến tính), rồi áp thông số mới của file .blend.
+{const near=(c,v)=>Math.abs(c.r-v[0])<.006&&Math.abs(c.g-v[1])<.006&&Math.abs(c.b-v[2])<.006;
+ // kính: [màu cũ → màu mới], độ nhám .03 (Blender: Principled roughness .03 + Fresnel)
+ const GLASS=[[[.027,.048,.068],[.022,.041,.065]],[[.332,.546,.604],[.266,.464,.574]],[[.01,.019,.051],[.008,.016,.049]],[[.156,.242,.381],[.125,.206,.362]],[[.034,.063,.144],[.027,.054,.137]],
+   [[.397,.61,.745],[.317,.519,.708]],[[.275,.597,.631],[.22,.508,.599]],[[.047,.078,.117],[.037,.066,.111]],[[.159,.386,.456],[.127,.328,.434]],[[.042,.078,.098],[.034,.066,.093]],[[.533,.863,.913],[.427,.734,.867]]];
+ const ROOF=[[.687,.175,.024],[.694,.181,.042],[.807,.175,.023]];
+ const TREE=[[.014,.229,.009],[.021,.191,.005],[.014,.191,.005],[.021,.229,.009],[.014,.153,.005],[.021,.229,.005],[.007,.153,.005],[.007,.191,.005],[.014,.229,.005],[.028,.229,.009],[.021,.153,.005]];
+ // nhiễu giá trị 2D (rẻ, chạy tốt trên điện thoại) – fbm 3 tầng; p là toạ độ x/z thế giới
+ const NOISE=`varying vec3 vBW;float bH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float bN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bH(i),bH(i+vec2(1,0)),f.x),mix(bH(i+vec2(0,1)),bH(i+vec2(1,1)),f.x),f.y);}
+  float bF(vec2 p){return bN(p)*.55+bN(p*2.03+7.1)*.3+bN(p*4.11+3.7)*.15;}`;
+ // o: {s: tần số loang, lo/hi: hệ số nhân màu (Color Ramp .35→.65), s2/lo2/hi2: lớp loang thứ 2, bs/bk: tần số/độ mạnh gồ ghề}
+ const look=(m,o)=>{if(m.userData.blendLook)return;m.userData.blendLook=1;const v3=a=>`vec3(${a.map(x=>x.toFixed(3)).join(',')})`;
+  m.onBeforeCompile=sh=>{
+   sh.vertexShader='varying vec3 vBW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n#ifdef USE_INSTANCING\nvBW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvBW=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif');
+   let f=NOISE+'\n'+sh.fragmentShader;
+   f=f.replace('#include <color_fragment>',`#include <color_fragment>
+    {float n=bF(vBW.xz*${o.s.toFixed(4)});diffuseColor.rgb*=mix(${v3(o.lo)},${v3(o.hi)},smoothstep(.35,.65,n));
+     ${o.s2?`float n2=bF(vBW.xz*${o.s2.toFixed(4)}+19.3);diffuseColor.rgb*=mix(${v3(o.lo2)},${v3(o.hi2)},smoothstep(.35,.65,n2));`:''}}`);
+   if(o.bk&&f.includes('#include <normal_fragment_maps>'))f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    {float h=bF(vBW.xz*${o.bs.toFixed(3)})*${o.bk.toFixed(3)};vec3 d1=dFdx(-vViewPosition),d2=dFdy(-vViewPosition);float h1=dFdx(h),h2=dFdy(h);
+     vec3 r1=cross(d2,normal),r2=cross(normal,d1);float det=dot(d1,r1);normal=normalize(abs(det)*normal-sign(det)*(h1*r1+h2*r2));}`);
+   sh.fragmentShader=f};
+  m.customProgramCacheKey=()=>'blendLook'+JSON.stringify(o);m.needsUpdate=true};
+ const cnt={glass:0,roof:0,tree:0};
+ scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||!m.color||m.userData.blendSeen)return;m.userData.blendSeen=1;const c=m.color;
+   const g=GLASS.find(([a])=>near(c,a));if(g){c.setRGB(...g[1]);if('roughness' in m)m.roughness=.03;if('metalness' in m)m.metalness=Math.max(m.metalness,.15);if(m.transparent)m.opacity=Math.min(1,(m.opacity??1)+.05);cnt.glass++;return}
+   if(ROOF.some(a=>near(c,a))){look(m,{s:.15,lo:[.75,.75,.728],hi:[1.08,1.08,1.102],bs:4,bk:.05});cnt.roof++;return}
+   if(TREE.some(a=>near(c,a))){look(m,{s:.09,lo:[.62,.8,.75],hi:[1.5,1.35,.8]});cnt.tree++}})});
+ // nền đất (Material_0): 2 lớp loang lớn vàng–xanh + gồ ghề nhẹ
+ look(gr.material,{s:.03,lo:[.72,.82,.62],hi:[1.22,1.16,.82],s2:.006,lo2:[.8,.88,.72],hi2:[1.15,1.1,.85],bs:1.4,bk:.06});
+ // sân lát / vạch sơn (Material_823 / 824): loang bẩn theo vị trí
+ scene.traverse(o=>{if(o.name==='DThU_Pedestrian_Paving'&&o.material)look(o.material,{s:.08,lo:[.7,.7,.679],hi:[1.05,1.05,1.071],bs:1.5,bk:.03});
+   if(o.parent&&o.parent.name==='roadPaint'&&o.material)look(o.material,{s:.07,lo:[.75,.75,.728],hi:[1.05,1.05,1.071]})});
+ console.log('[blend look]',cnt)}
 
 let capT=0;
 renderer.setAnimationLoop(()=>{{const G=window.__gfx,now=performance.now();if(G&&G.cap){if(now-capT<1000/G.cap-4)return;capT=now}}   // khoá FPS (bỏ qua khung hình thừa)

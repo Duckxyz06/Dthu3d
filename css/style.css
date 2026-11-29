@@ -448,3 +448,10 @@ body.map-pos-bottom-right.btn-pos-right #footacts{bottom:calc(env(safe-area-inse
  body:has(#dphone.show) #mini:not(.big),body:has(#dphone.show) #footacts{visibility:hidden}
  body:has(#card:not([hidden])) #mini:not(.big),body:has(#side:not([hidden])) #mini:not(.big){visibility:hidden}}   /* màn nhỏ: bảng thông tin / danh mục đang mở thì ẩn bản đồ nhỏ */
 
+
+/* Thanh công cụ gọn trên mọi màn hình: nút phụ (Quay phim, Tên tòa, Về trường, Tự xoay, Số liệu, Ẩn giao diện) nằm trong "Thêm", dải điểm đến nằm trong "Địa điểm" */
+#ui #placesb,#ui #moreb{display:inline-flex}
+#ui .btns.places{display:none}
+body.menu-places #ui .btns.places{display:flex}
+#ui .btns:not(.places) button.more{display:none}
+body.menu-more #ui .btns:not(.places) button.more{display:inline-flex}
