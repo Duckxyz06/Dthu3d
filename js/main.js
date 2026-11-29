@@ -6,6 +6,24 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Nhân vật dựng lại trong Blender (dthu_character.py). Lỗi nạp → tự quay về mẫu khối hộp cũ.
 const CH_LOD=35,CH_LODS=[]; // quá khoảng cách này (m) thì dùng mẫu khối hộp cho nhẹ
 // tài nguyên tách riêng (web/models, web/textures) – nạp bằng fetch/Image theo URL tương đối với index.html
+// [perf] Gộp mesh tĩnh cùng vật liệu theo ô lưới 40 m (giữ nguyên UV/normal/màu đỉnh; ô lưới giữ được frustum culling). Tắt để so sánh: window.__noMerge=true
+function mergeStatic(root,cell=40){if(window.__noMerge)return;
+  root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),groups=new Map(),used=new Set(),keep=new Set(),before=[];
+  root.traverse(o=>{if(!o.isMesh)return;before.push(o);const m=o.material;
+    if(o.isSkinnedMesh||o.isInstancedMesh||Array.isArray(m)||!m||m.transparent||m.alphaTest>0||m.visible===false||!o.visible||Object.keys(o.userData||{}).some(k=>k!=="name")||o.geometry.morphAttributes&&Object.keys(o.geometry.morphAttributes).length||o.geometry.groups.length>1)return;
+    const mat=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);if(mat.determinant()<0)return;
+    const g=o.geometry;if(!g.attributes.position)return;g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(mat);
+    const key=[m.uuid,o.castShadow|0,o.receiveShadow|0,Object.keys(g.attributes).sort().join(','),g.index?1:0,Math.floor(c.x/cell),Math.floor(c.z/cell)].join('|');
+    (groups.get(key)||groups.set(key,[]).get(key)).push({o,mat});keep.add(o)});
+  let merged=0,made=0;
+  for(const list of groups.values()){if(list.length<2)continue;
+    const geos=list.map(({o,mat})=>{const g=o.geometry.clone();g.applyMatrix4(mat);return g});
+    const mg=mergeGeometries(geos,false);geos.forEach(g=>g.dispose());if(!mg)continue;
+    const first=list[0].o,mesh=new THREE.Mesh(mg,first.material);mesh.castShadow=first.castShadow;mesh.receiveShadow=first.receiveShadow;mesh.name='merged';mesh.frustumCulled=true;root.add(mesh);made++;
+    list.forEach(({o})=>{o.parent&&o.parent.remove(o);used.add(o);merged++});}
+  const still=new Set();root.traverse(o=>{if(o.isMesh)still.add(o.geometry)});
+  used.forEach(o=>{if(!still.has(o.geometry))o.geometry.dispose()});
+  console.info('[perf] mergeStatic: '+before.length+' mesh → '+(before.length-merged+made)+' (gộp '+merged+')')}
 const ASSET={ "chglb": "models/chglb.glb", "plglb": "models/plglb.glb", "bikeglb": "models/bikeglb.glb", "gateglb": "models/gateglb.glb", "a1glb": "models/a1glb.glb", "b1glb": "models/b1glb.glb", "logoalpha": "textures/logoalpha.png", "logoyouth": "textures/logoyouth.jpg", "logohsv": "textures/logohsv.png", "baloglb": "models/baloglb.glb", "thermosglb": "models/thermosglb.glb", "cardglb": "models/cardglb.glb", "logoyouthdthu": "textures/logoyouthdthu.png", "giaykhenimg": "textures/giaykhenimg.jpg", "rdasphalt": "textures/rdasphalt.jpg", "rdpaint": "textures/rdpaint.png", "rdtile": "textures/rdtile.jpg", "rdtileh": "textures/rdtileh.jpg", "nnthglb": "models/nnthglb.glb", "sanbongglb": "models/sanbongglb.glb", "roadvien": "textures/road-vien.jpg", "roadpbr": "textures/road-pbr.jpg", "roadmask": "textures/road-mask.png", "asphaltnor": "textures/asphalt-normal.jpg", "asphaltrou": "textures/asphalt-rough.jpg", "dthu-garden-a": "models/dthu-garden-a.glb" };
 // tải trước mọi mô hình .glb song song ngay từ đầu (không chờ lần lượt từng cái)
 // (bản gộp một file: ASSET[id]='#id' → đọc base64 trong khối <script id> của trang như bản cũ, chạy được cả khi mở bằng file://)
@@ -168,11 +186,12 @@ function gXZ(g,lx,lz){CAMG.add(g);const a=g.rotation.y,c=Math.cos(a),s=Math.sin(
 const CAMC={ray:new THREE.Raycaster(),d:new THREE.Vector3(),saved:new THREE.Vector3(),has:false,list:null};
 function camRestore(){if(CAMC.has){camera.position.copy(CAMC.saved);CAMC.has=false}}
 function camClip(){if(walk!==true)return;const t=controls.target;
-  if(!CAMC.list){CAMC.list=[...CAMG].map(g=>{const m=[];g.traverse(o=>{if(o.isMesh)m.push(o)});return {g,m}})}
-  const near=[];for(const e of CAMC.list)if(Math.hypot(e.g.position.x-t.x,e.g.position.z-t.z)<60)near.push(...e.m);if(!near.length)return;
+  if(!CAMC.list||CAMC.n!==pickables.length){CAMC.n=pickables.length;const seen=new Set(),L=[];[...CAMG,...pickables].forEach(g=>{if(!g||!g.isObject3D||seen.has(g))return;seen.add(g);const m=[];g.traverse(o=>{if(o.isMesh&&!o.isSprite&&o.visible!==false)m.push(o)});if(m.length){g.updateMatrixWorld(true);L.push({g,m,box:new THREE.Box3().setFromObject(g)})}});CAMC.list=L}
   const d=CAMC.d.copy(camera.position).sub(t),len=d.length();if(len<.7)return;d.divideScalar(len);
-  CAMC.ray.set(t,d);CAMC.ray.far=len;const h=CAMC.ray.intersectObjects(near,false)[0];
-  if(h){CAMC.saved.copy(camera.position);CAMC.has=true;camera.position.copy(t).addScaledVector(d,Math.max(.6,h.distance-.35))}}
+  CAMC.ray.set(t,d);CAMC.ray.far=len;const near=CAMC.near||(CAMC.near=[]);near.length=0;   // [perf] chỉ dò mesh của công trình mà tia camera đi qua hộp bao
+  for(const e of CAMC.list){const hb=CAMC.ray.ray.intersectBox(e.box,CAMC.hp||(CAMC.hp=new THREE.Vector3()));if(hb&&hb.distanceTo(t)<=len||e.box.containsPoint(t))for(const m of e.m)near.push(m)}if(!near.length)return;
+  const h=CAMC.ray.intersectObjects(near,false)[0];
+  if(h){CAMC.saved.copy(camera.position);CAMC.has=true;const k=Math.max(.6,h.distance-.35);camera.position.copy(t).addScaledVector(d,k);if(k<1.8)camera.position.y+=(1.8-k)*1.1}}   // quá gần: nâng camera lên nhìn qua đầu, không chui vào người/xe
 function addWalk(g,lx,lz,hw,hd,y0,y1,ax){const[x,z,a]=gXZ(g,lx,lz);WALKS.push({x,z,a,hw,hd,y0,y1:y1===undefined?y0:y1,ax:ax||'z',R:Math.hypot(hw,hd)})}
 // vật cản theo nhóm g. o.top: bệ cao – người chơi đứng ở độ cao ≥ top−1 bậc thì đi qua; o.lo/o.hi: chỉ chặn khi chân người chơi ở tầng đó;
 // o.npc: chỉ chặn NPC (vd. khối bậc cấp, để NPC không đi xuyên bậc)
@@ -192,6 +211,11 @@ function pushOut(c,x,z,r){const ct=Math.cos(c.r),st=Math.sin(c.r),dx=x-c.x,dz=z-
   else{const a=c.hw-Math.abs(lx),b=c.hd-Math.abs(lz);if(a<b){nx=Math.sign(lx)||1;nz=0;pen=a+r}else{nx=0;nz=Math.sign(lz)||1;pen=b+r}}
   return[(nx*ct+nz*st)*pen,(-nx*st+nz*ct)*pen]}
 const blocked=(x,z,r)=>colliders.some(c=>pushOut(c,x,z,r));
+// [perf] lưới ô 8 m chứa vật cản (vật cản tĩnh; dựng lại khi số vật cản đổi) → NPC/xe đạp chỉ xét vật cản gần thay vì toàn bộ ~1500 cái
+const CG={n:-1,cs:8,m:new Map(),e:[]};
+function colNear(x,z){if(CG.n!==colliders.length){CG.n=colliders.length;CG.m.clear();for(const c of colliders){const R=Math.hypot(c.hw,c.hd)+1.5,i0=Math.floor((c.x-R)/CG.cs),i1=Math.floor((c.x+R)/CG.cs),j0=Math.floor((c.z-R)/CG.cs),j1=Math.floor((c.z+R)/CG.cs);
+    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i*100003+j;let a=CG.m.get(k);if(!a)CG.m.set(k,a=[]);a.push(c)}}}
+  return CG.m.get(Math.floor(x/CG.cs)*100003+Math.floor(z/CG.cs))||CG.e}
 // Procedural Three.js turf: muted variation and fine relief without extra geometry.
 function grassMat(){const c=document.createElement('canvas');c.width=c.height=512;const k=c.getContext('2d');
  k.fillStyle='#7fb45d';k.fillRect(0,0,512,512);
@@ -1268,7 +1292,7 @@ khatVong();
  colliders.push({x:cx,z:cz,hw:1.75,hd:1.75,r:0});
  const sx=cx-6.2*.8,sz=cz+3.65*.8;colliders.push({x:sx,z:sz,hw:.35,hd:.75,r:0});
  lbl('Vườn Địa Cầu',cx,8,cz,.8);reg('Vườn Địa Cầu',gA,cx,cz,4,'bieu');
- window.__loadGarden=()=>glbScene('dthu-garden-a','khu vườn đối diện tòa A').then(m=>{if(!m)return;m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});gA.add(m);renderer.shadowMap.needsUpdate=true})}
+ window.__loadGarden=()=>glbScene('dthu-garden-a','khu vườn đối diện tòa A').then(m=>{if(!m)return;m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});try{mergeStatic(m)}catch(e){console.warn('mergeStatic lỗi, giữ nguyên mesh gốc',e)}gA.add(m);renderer.shadowMap.needsUpdate=true})}
 // đường, cổng, hàng rào
 road(165,800,610,800,14);road(608,800,608,945,14);road(610,850,1655,850,14);road(975,380,975,940,16);
 road(985,480,1100,480,10);road(985,568,1100,568,10);road(985,685,1385,685,10);
@@ -1706,11 +1730,12 @@ if(!SANBONG){fb(12,5,.5,2,2.9,-HW-2.5,0x1b2738);[-1.5,1.5].forEach(d=>fb(1.3,1.3
 fb(FL+3,1.2,.15,-5.5,.6,-HW-4.3,0x8d9096); // dừng trước Nhà Khát Vọng (u -47..36)
 fb(20,.06,14,HL+8,.09,HW+6,0x6f7378)}      // sân lát ở góc sân: lối từ đường H1 ↔ H3 vào khu khán đài (sân mới đã có lối riêng)
 // 22 cầu thủ + trọng tài + quả bóng, chạy quanh vị trí
+const PITCH_PLAYERS=false; // tạm bỏ cầu thủ trên sân, chờ bản cập nhật sau
 const players=[],base=[[-37,0],[-26,-15],[-26,-5],[-26,5],[-26,15],[-14,-14],[-14,-5],[-14,5],[-14,14],[-3,-7],[-3,7]];
-[[1,0xd8231a],[-1,0x2455a8]].forEach(([sg,col])=>base.forEach((h,i)=>{const pl=person(i===0?0xf2d21a:col,sg>0?0xffffff:0x16233f,0xe2b48c,0x1d1b1a,false);pl.scale.setScalar(1.05);fg.add(pl);players.push({p:pl,h:[h[0]*sg,h[1]]})}));
-{const rf=person(0x1d1b1a,0x1d1b1a,0xe2b48c,0x1d1b1a,false);fg.add(rf);players.push({p:rf,h:[2,3]})}
-const ball=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),M(0xffffff));fg.add(ball);
-function stepPlayers(t){players.forEach((o,i)=>{const s=i*1.7,a=(i%11===0)?.3:1,p=o.p;p.position.set(o.h[0]*(SANBONG?.95:1)+(SANBONG?-5:0)+Math.sin(t*.35+s)*5*a,SANBONG?.21:.14,o.h[1]+Math.cos(t*.27+s)*3.5*a);
+if(PITCH_PLAYERS)[[1,0xd8231a],[-1,0x2455a8]].forEach(([sg,col])=>base.forEach((h,i)=>{const pl=person(i===0?0xf2d21a:col,sg>0?0xffffff:0x16233f,0xe2b48c,0x1d1b1a,false);pl.scale.setScalar(1.05);fg.add(pl);players.push({p:pl,h:[h[0]*sg,h[1]]})}));
+if(PITCH_PLAYERS){const rf=person(0x1d1b1a,0x1d1b1a,0xe2b48c,0x1d1b1a,false);fg.add(rf);players.push({p:rf,h:[2,3]})}
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),M(0xffffff));if(PITCH_PLAYERS)fg.add(ball);
+function stepPlayers(t){if(!players.length)return;players.forEach((o,i)=>{const s=i*1.7,a=(i%11===0)?.3:1,p=o.p;p.position.set(o.h[0]*(SANBONG?.95:1)+(SANBONG?-5:0)+Math.sin(t*.35+s)*5*a,SANBONG?.21:.14,o.h[1]+Math.cos(t*.27+s)*3.5*a);
   p.rotation.y=Math.atan2(Math.cos(t*.35+s)*1.75*a,-Math.sin(t*.27+s)*.95*a);limbs(p,Math.sin(t*5+s)*.8)});
   const q=players[9].p.position;ball.position.set(q.x+.8,SANBONG?.43:.36,q.z+.3)}
 fg.updateMatrixWorld(true);{const gw=fg.localToWorld(new THREE.Vector3(-5,0,-HW-13));lbl('Khu nông - thủy sản',gw.x,11,gw.z,1.1);reg('Khu nông - thủy sản',null,gw.x,gw.z,6)}
@@ -2230,22 +2255,25 @@ const mkRIG=()=>(BIKE&&me.levels)?(()=>{const u=me.levels[0].object.userData;
     if(arm){const P0=g0.attributes.position;let L=0;for(let i=0;i<P0.count;i++){const d=Math.hypot(P0.getX(i),P0.getY(i),P0.getZ(i));if(d>L){L=d;hx=P0.getX(i)}}end=Math.min(end,-(L-endUp))}
     const jy=end*.5;
     const g=g0.clone(),P=g.attributes.position,n=P.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4);
-    for(let i=0;i<n;i++){const t=Math.min(1,Math.max(0,(jy+.04-P.getY(i))/.08));si[i*4+1]=1;sw[i*4]=1-t;sw[i*4+1]=t}
+    for(let i=0;i<n;i++){const y=P.getY(i),t=Math.min(1,Math.max(0,(jy+.04-y)/.08)),w=Math.min(1,Math.max(0,(y+.03)/.07));   // w: phần vai/hông phía trên khớp bám xương gốc đứng yên → giơ tay/đạp chân không làm vai áo, mông bật ra sau
+      si[i*4+1]=1;si[i*4+2]=2;sw[i*4]=(1-t)*(1-w);sw[i*4+1]=t*(1-w);sw[i*4+2]=w}
     g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
-    const b0=new THREE.Bone(),b1=new THREE.Bone();b1.position.y=jy;b0.add(b1);
-    const m=new THREE.SkinnedMesh(g,CHMAT);m.add(b0);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton([b0,b1]));
+    const b0=new THREE.Bone(),b1=new THREE.Bone(),br=new THREE.Bone();b1.position.y=jy;b0.add(b1);
+    const m=new THREE.SkinnedMesh(g,CHMAT);m.add(b0,br);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton([b0,b1,br]));
     m.castShadow=true;m.frustumCulled=false;m.visible=false;pv.add(m);return {pv,rigid,m,b0,b1,a:-jy,b:jy-end,hx}};
   return {ll:mk(u.ll,.075),rl:mk(u.rl,.075),la:mk(u.la,.07,true),ra:mk(u.ra,.07,true),hipY:u.ll.position.y}})():null;
 let RIG=mkRIG();   // dựng lại khi đổi giới tính (setGender)
-const rigOn=on=>{if(RIG)['ll','rl','la','ra'].forEach(k=>{const r=RIG[k];r.rigid.visible=!on;r.m.visible=on;r.pv.rotation.x=0;r.b0.rotation.z=0})};
+const lodHi=on=>{if(!me.levels)return;me.autoUpdate=!on;if(on)me.levels.forEach((l,i)=>l.object.visible=i===0)};   // đạp xe/ngồi: luôn dùng mẫu chi tiết (mẫu LOD xa không có khung xương → tay chân bật về tư thế đứng)
+const rigOn=on=>{lodHi(on);if(RIG)['ll','rl','la','ra'].forEach(k=>{const r=RIG[k];r.rigid.visible=!on;r.m.visible=on;r.pv.rotation.x=0;r.b0.rotation.z=0})};
 const _ik=new THREE.Vector3(),_ip=new THREE.Vector3();
+let IKS=1;   // hệ số làm mượt khớp (1 = đặt thẳng); stepBike đặt theo dt
 function ik(r,tw,k){_ik.copy(tw);r.pv.parent.worldToLocal(_ik).sub(r.pv.position);   // IK 2 đoạn trong mặt phẳng dọc; k=1 gối ra trước, k=-1 khuỷu ra sau
-  const d=Math.min(r.a+r.b-.002,Math.max(.05,Math.hypot(_ik.y,_ik.z))),th=Math.atan2(-_ik.z,-_ik.y),cl=x=>Math.min(1,Math.max(-1,x));
+  const dx=k<0?_ik.x-r.hx:0,dp=Math.hypot(_ik.y,_ik.z),d=Math.min(r.a+r.b-.002,Math.max(.05,Math.hypot(dx,dp))),th=Math.atan2(-_ik.z,-_ik.y),cl=x=>Math.min(1,Math.max(-1,x));
   const al=Math.acos(cl((r.a*r.a+d*d-r.b*r.b)/(2*r.a*d))),be=Math.acos(cl((r.a*r.a+r.b*r.b-d*d)/(2*r.a*r.b)));
-  r.b0.rotation.x=th-k*al;r.b1.rotation.x=k*(Math.PI-be);
-  if(k<0)r.b0.rotation.z=Math.asin(cl((_ik.x-r.hx)/(r.a+r.b)))*.9}   // tay: xoay ngang cho bàn tay ra đúng tay cầm (tay cầm rộng hơn vai)
+  const ax=th-k*al,ex=k*(Math.PI-be);r.b0.rotation.x+=(ax-r.b0.rotation.x)*IKS;r.b1.rotation.x+=(ex-r.b1.rotation.x)*IKS;
+  if(k<0)r.b0.rotation.z+=(Math.atan2(dx,dp)-r.b0.rotation.z)*IKS}   // tay: xoay ngang cho bàn tay ra đúng tay cầm (tay cầm rộng hơn vai)
 function riderPose(B){const lean=.36+B.pa*.8+(RIG&&RIG.xl||0),hy=RIG?RIG.hipY:.85;                    // ngồi chồm về trước; bốc đầu thì ngả ra sau
-  me.rotation.set(lean,0,0);me.position.set(B.seat.x,B.seat.y+.03-hy*Math.cos(lean),B.seat.z+.03-hy*Math.sin(lean));
+  me.rotation.set(lean,B.steer*.9,0,'YXZ');me.position.set(B.seat.x,B.seat.y+.03-hy*Math.cos(lean),B.seat.z+.03-hy*Math.sin(lean));
   B.root.updateMatrixWorld(true);if(!RIG)return;
   // tay ngắn (mẫu nữ) không với tới tay cầm → cúi người thêm (đo 1 lần cho mỗi bộ RIG)
   if(RIG.xl===undefined){const r=RIG.la;_ip.copy(B.gL.getWorldPosition(_ik));r.pv.parent.worldToLocal(_ip).sub(r.pv.position);
@@ -2280,8 +2308,9 @@ function stepBike(dt){const B=BIKE,now=performance.now()/1000;
   if(!up)B.v*=Math.max(0,1-dt*8);
   const smax=.6/(1+Math.abs(B.v)*.22);B.steer+=(-ix*smax-B.steer)*Math.min(1,dt*7);    // càng nhanh càng đánh lái ít
   B.heading+=B.v*Math.tan(B.steer)/B.wb*dt;
-  const o=B.root.position,sh=Math.sin(B.heading),ch=Math.cos(B.heading);o.x+=sh*B.v*dt;o.z+=ch*B.v*dt;
-  let bump=false;for(let it=0;it<2;it++)for(const k of[-.55,0,.6]){const r=k?.25:.38;colliders.forEach(c=>{const q=pushOut(c,o.x+sh*k,o.z+ch*k,r);if(q){o.x+=q[0];o.z+=q[1];bump=true}})}
+  const o=B.root.position,sh=Math.sin(B.heading),ch=Math.cos(B.heading);let bump=false;
+  const nSub=Math.max(1,Math.ceil(Math.abs(B.v*dt)/.25));for(let si=0;si<nSub;si++){o.x+=sh*B.v*dt/nSub;o.z+=ch*B.v*dt/nSub;   // chia nhỏ bước: chạy nhanh không lọt qua tường mỏng
+  for(let it=0;it<2;it++)for(const k of[-.55,0,.6]){const r=k?.25:.38;colNear(o.x,o.z).forEach(c=>{if(c.npc||(c.lo!==undefined&&(o.y<c.lo-.3||o.y>c.hi)))return;const q=pushOut(c,o.x+sh*k,o.z+ch*k,r);if(q){o.x+=q[0];o.z+=q[1];bump=true}})}}
   if(bump&&Math.abs(B.v)>1.5)B.v*=.5;
   o.x=Math.max(-300,Math.min(300,o.x));o.z=Math.max(-140,Math.min(118,o.z));o.y+=(groundY(o.x,o.z)-o.y)*Math.min(1,dt*12);
   B.wheelA+=B.v/WHEEL_R*dt;if(pedal)B.crankA+=Math.max(B.v,1.5)/WHEEL_R/2.3*dt;      // tỉ số truyền ~2,3
@@ -2292,7 +2321,7 @@ function stepBike(dt){const B=BIKE,now=performance.now()/1000;
   if(B.pa<-.2)B.steer*=.9;
   const lt=!up?-.12:Math.abs(B.v)<.4?-.1:-Math.max(-.45,Math.min(.45,Math.atan(B.v*B.v*Math.tan(B.steer)/(B.wb*9.8))));   // nghiêng vào cua
   B.lean+=(lt-B.lean)*Math.min(1,dt*5);
-  bikeAnim(B,dt);riderPose(B);
+  IKS=1-Math.exp(-dt*22);bikeAnim(B,dt);riderPose(B);IKS=1;
   camera.position.x+=o.x-controls.target.x;camera.position.z+=o.z-controls.target.z;controls.target.set(o.x,1.5,o.z);
   // camera bám theo xe ở GÓC NGƯỜI DÙNG ĐÃ CHỌN: đang kéo xoay (và ~0,8 s quán tính sau khi nhả) thì chỉ ghi lại độ lệch so với sau lưng,
   // không kéo camera về nữa → xoay ra bên hông / phía trước khi đạp xe được; nhấn đúp vào màn hình để về lại sau lưng
@@ -2718,7 +2747,7 @@ function stepNpc(n,dt){const p=n.p,o=p.position;
   const t=n.path[n.pi],dx=t.x-o.x,dz=t.z-o.z,d=Math.hypot(dx,dz);
   if(d<.5){if(++n.pi>=n.path.length){n.path=null;n.wait=1+Math.random()*4}return}
   const st=Math.min(d,n.s*dt);o.x+=dx/d*st;o.z+=dz/d*st;const ax=o.x,az=o.z;
-  for(let k=0;k<2;k++)colliders.forEach(c=>{const q=pushOut(c,o.x,o.z,.4);if(q){o.x+=q[0];o.z+=q[1]}});
+  for(let k=0;k<2;k++)colNear(o.x,o.z).forEach(c=>{const q=pushOut(c,o.x,o.z,.4);if(q){o.x+=q[0];o.z+=q[1]}});
   if(Math.hypot(o.x-ax,o.z-az)>.02){if((n.stuck+=dt)>1)n.path=null}else n.stuck=Math.max(0,n.stuck-dt*.5); // bị kẹt thì tìm đường mới
   let da=Math.atan2(dx,dz)-p.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));p.rotation.y+=da*Math.min(1,dt*8); // quay người mượt khi rẽ
   n.w+=dt*n.s*3;limbs(p,Math.sin(n.w)*.8)}
@@ -2799,7 +2828,8 @@ addEventListener('blur',endGesture);document.addEventListener('visibilitychange'
 document.getElementById('run').onclick=function(){runOn=!runOn;this.classList.toggle('on',runOn)};
 function stepWalk(){
   const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;smoothJoy(dt);
-  npcs.forEach(n=>stepNpc(n,dt));stepPlayers(now/1000);BAG.step(dt);
+  {const cp=camera.position;for(const n of npcs){const q=n.p.position,dx=q.x-cp.x,dz=q.z-cp.z,d2=dx*dx+dz*dz;n._a=(n._a||0)+dt; // [perf] NPC: gần mỗi khung · tầm trung ~15 Hz · xa ~5 Hz (dt cộng dồn nên tốc độ đi không đổi)
+    const iv=d2<3600?0:d2<14400?.033:.1;if(n._a<iv)continue;const ndt=Math.min(.25,n._a);n._a=0;stepNpc(n,ndt)}}stepPlayers(now/1000);BAG.step(dt);
   if(BIKE&&!BIKE.riding)bikeIdle(dt);if(!walk)return;if(BIKE&&BIKE.riding){stepBike(dt);return}
   const ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,o=me.position,ox=o.x,oz=o.z;
   let mx=0,mz=0,mag=Math.min(1,Math.hypot(ix,iz));if(JB.sitT>.02||JB.sit){if(mag>.05)JB.sit=false;mag=0;dest=null}   // đang ngồi: bấm đi thì đứng dậy trước
@@ -2813,7 +2843,7 @@ function stepWalk(){
     o.x+=mx/ml*sp*dt;o.z+=mz/ml*sp*dt;
     let da=Math.atan2(mx,mz)-me.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));me.rotation.y+=da*Math.min(1,dt*12);
     walkT+=dt*sp*1.5;limbs(me,Math.sin(walkT)*.9)}else limbs(me,0);
-  for(let k=0;k<2;k++)colliders.forEach(c=>{if(!colOn(c))return;const q=pushOut(c,o.x,o.z,.4);if(q){o.x+=q[0];o.z+=q[1]}});
+  for(let k=0;k<2;k++)colNear(o.x,o.z).forEach(c=>{if(!colOn(c))return;const q=pushOut(c,o.x,o.z,.4);if(q){o.x+=q[0];o.z+=q[1]}});
   if(walkWall(o.x,o.z,JB.gt)){if(!walkWall(o.x,oz,JB.gt))o.z=oz;else if(!walkWall(ox,o.z,JB.gt))o.x=ox;else{o.x=ox;o.z=oz}}
   o.x=Math.max(-300,Math.min(300,o.x));o.z=Math.max(-140,Math.min(118,o.z));
   JB.v-=16*dt;JB.y=Math.max(0,JB.y+JB.v*dt);if(JB.y===0&&JB.v<0)JB.v=0;                              // trọng lực ~16 m/s² (nhảy cao ~0,85 m)
@@ -3040,8 +3070,9 @@ function drawMiniLabels(s){const cw=mcv.width/s;if(cw<200)return;
     const rc=[x-w/2,y-h/2,x+w/2,y+h/2];
     if(placed.some(q=>rc[0]<q[2]&&rc[2]>q[0]&&rc[1]<q[3]&&rc[3]>q[1]))continue;placed.push(rc);
     mk.lineWidth=3*s;mk.strokeStyle='rgba(11,27,51,.9)';mk.strokeText(L.t,x,y);mk.fillStyle=sel===L.r?'#ffd400':'#fff';mk.fillText(L.t,x,y)}}
-let mST=0;
-function drawMini(){const now=performance.now();if(now-mST>500){mST=now;mScale()} // minimap có thể vừa hiện lại / đổi cỡ
+let mST=0,mDrawT=0;
+function drawMini(){const now=performance.now();if(now-mDrawT<83)return;mDrawT=now; // [perf] minimap vẽ ~12 lần/giây thay vì mỗi khung hình
+  if(now-mST>500){mST=now;mScale()} // minimap có thể vừa hiện lại / đổi cỡ
   mk.clearRect(0,0,mcv.width,mcv.height);mk.drawImage(mapImg,0,0,mcv.width,mcv.height);
   const s=mS,t=walk?me.position:controls.target,[px,py]=m2p(t.x,t.z),f=new THREE.Vector3();camera.getWorldDirection(f);const a=Math.atan2(f.z,f.x);
   mk.fillStyle='rgba(255,255,255,.3)';mk.beginPath();mk.moveTo(px,py);mk.arc(px,py,22*s,a-.5,a+.5);mk.fill();
@@ -3152,7 +3183,7 @@ sndUI();applyBgmVol();sndPlay();
      let drs=null;if(p.drs||c.drsMin){const hi=Math.min(p.drs?p.drs[1]:p.pr,c.pr),lo=Math.min(hi,Math.min(p.drs?p.drs[0]:hi,c.drsMin||9));drs=[lo,hi]}
      p={pr:Math.min(p.pr,c.pr),sh:Math.min(p.sh,c.sh),lod:Math.min(p.lod,c.lod),far:Math.min(p.far,c.far)};clouds.visible=c.cl;
      window.__gfx={cap:caps.length?Math.min(...caps):0,shUpd:p.sh?shU:0,drs};
-     renderer.shadowMap.autoUpdate=!window.__gfx.shUpd;renderer.shadowMap.needsUpdate=true}
+     renderer.shadowMap.autoUpdate=!window.__gfx.shUpd;renderer.shadowMap.needsUpdate=true;window.__perfReset=1}
     renderer.setPixelRatio(p.pr);renderer.setSize(innerWidth,innerHeight);setShadow(p.sh);
     CH_LODS.forEach(l=>{if(l.levels[1])l.levels[1].distance=p.lod});camera.far=p.far;camera.updateProjectionMatrix()}
   // Smooth Sensitivity: OrbitControls xoay 2π theo chiều cao màn hình → điện thoại xoay ngang (màn thấp ~360px) bị quá nhạy;
@@ -3266,9 +3297,15 @@ function stepLabels(){if(!labels.visible||!LAB.length)return;const W=innerWidth,
   for(const s of LAB){const L=s.userData.lab;L.op+=((L.show?1:0)-L.op)*.25;s.material.opacity=L.op;s.visible=L.op>.02}}
 let fdtE=1/60,fT0=performance.now();   // thời gian khung hình đã làm mượt (giây)
 // máy yếu (Cài đặt › Thấp / RAM 1–2 GB, xem window.__gfx): khoá FPS, vẽ lại bóng theo chu kỳ, độ phân giải tự điều chỉnh theo FPS thật
-const PERF={shT:0,acc:0,n:0,up:0,down:0};
-function perfStep(fdt){const G=window.__gfx;if(!G)return;
+const PERF={shT:0,acc:0,n:0,up:0,down:0,fa:0,fn:0,sl:0,slow:false};
+function perfStep(fdt){const G=window.__gfx;if(!G)return;if(window.__perfReset){window.__perfReset=0;PERF.slow=false;PERF.sl=PERF.fa=PERF.fn=0}
   if(G.shUpd){PERF.shT+=fdt;if(PERF.shT>=G.shUpd){PERF.shT=0;renderer.shadowMap.needsUpdate=true}}
+  else if(walk&&PERF.slow){PERF.slow=false;PERF.sl=0;renderer.shadowMap.autoUpdate=true}   // vào đi bộ/đạp xe: trả bóng về cập nhật mỗi khung
+  else if(sun.castShadow&&!walk){ // [perf] Cao/Rất cao/Tự động: bóng tự cập nhật mỗi khung; nếu FPS thấp kéo dài thì chuyển sang vẽ lại theo chu kỳ ~0,1 s
+    PERF.fa+=fdt;PERF.fn++;if(PERF.fa>=1.5){const f=PERF.fn/PERF.fa;PERF.fa=0;PERF.fn=0;
+      if(!PERF.slow&&f<38){if(++PERF.sl>=2){PERF.slow=true;PERF.sl=0;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true}}
+      else if(PERF.slow&&f>=56){if(++PERF.sl>=3){PERF.slow=false;PERF.sl=0;renderer.shadowMap.autoUpdate=true}}else PERF.sl=0}
+    if(PERF.slow){PERF.shT+=fdt;if(PERF.shT>=.05){PERF.shT=0;renderer.shadowMap.needsUpdate=true}}}
   if(!G.drs)return;PERF.acc+=fdt;PERF.n++;if(PERF.acc<1.2)return;
   const fps=PERF.n/PERF.acc,target=G.cap||50;PERF.acc=0;PERF.n=0;let pr=renderer.getPixelRatio();const[lo,hi]=G.drs;
   // hạ ngay khi giật rõ (< 80 % mục tiêu); chỉ nâng sau 3 lần đo liên tiếp đạt mục tiêu – tránh đổi qua lại gây khựng
@@ -3279,7 +3316,8 @@ function perfStep(fdt){const G=window.__gfx;if(!G)return;
 window.__dthuPhoneEngine={ready:false,renderer:null,cam:new THREE.PerspectiveCamera(55,480/600,.1,1800),facing:'front',active:false,
  start(canvas,facing){this.stop();this.facing=facing;this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,alpha:false});this.renderer.setPixelRatio(1);this.renderer.setSize(480,600,false);this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.active=true;this.ready=true},
  switch(f){this.facing=f},stop(){this.active=false;this.ready=false;if(this.renderer){this.renderer.dispose();this.renderer.forceContextLoss();this.renderer=null}},
- render(){if(!this.active||!this.renderer)return;const p=new THREE.Vector3();me.getWorldPosition(p);const q=new THREE.Quaternion();me.getWorldQuaternion(q);const dir=new THREE.Vector3(0,0,1).applyQuaternion(q).setY(0).normalize();if(dir.lengthSq()<.01)dir.set(0,0,1);
+ render(){if(!this.active||!this.renderer)return;const _n=performance.now();if(_n-(this._t||0)<30)return;this._t=_n; // [perf] preview <=~30 Hz (khớp captureStream(30))
+  const p=new THREE.Vector3();me.getWorldPosition(p);const q=new THREE.Quaternion();me.getWorldQuaternion(q);const dir=new THREE.Vector3(0,0,1).applyQuaternion(q).setY(0).normalize();if(dir.lengthSq()<.01)dir.set(0,0,1);
  if(!walk){this.cam.position.copy(camera.position);this.cam.quaternion.copy(camera.quaternion)}else if(this.facing==='front'){this.cam.position.copy(p).addScaledVector(dir,3.4);this.cam.position.y=p.y+1.65;this.cam.lookAt(p.x,p.y+1.25,p.z)}else{this.cam.position.copy(p).addScaledVector(dir,.35);this.cam.position.y=p.y+1.62;this.cam.lookAt(this.cam.position.x+dir.x,this.cam.position.y,this.cam.position.z+dir.z)}
  const v=me.visible;if(this.facing==='rear'&&walk)me.visible=false;this.renderer.render(scene,this.cam);me.visible=v}
 };
