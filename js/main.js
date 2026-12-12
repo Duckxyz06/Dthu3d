@@ -3,6 +3,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Sky} from 'three/addons/objects/Sky.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {installRetro} from './retro.js';
+const setRetro=installRetro(THREE);
 // Nhân vật dựng lại trong Blender (dthu_character.py). Lỗi nạp → tự quay về mẫu khối hộp cũ.
 const CH_LOD=35,CH_LODS=[]; // quá khoảng cách này (m) thì dùng mẫu khối hộp cho nhẹ
 // tài nguyên tách riêng (web/models, web/textures) – nạp bằng fetch/Image theo URL tương đối với index.html
@@ -69,9 +71,9 @@ const drawLogo=(k,x,y,r)=>{k.save();k.fillStyle='#fff';k.beginPath();k.arc(x,y,r
 const logoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;drawLogo(c.getContext('2d'),256,256,255);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t})();
 
 const S=3.8, X=px=>(px-1024)/S, Z=py=>(py-600)/S, R=Math.PI/180; // ~3,8px bản đồ = 1m (suy ra từ diện tích Khát Vọng 900 m² và GĐ1 447 m²)
-const renderer=new THREE.WebGLRenderer({antialias:true});
-const MOBILE=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1.5:2));renderer.setSize(innerWidth,innerHeight);
+const MOBILE=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const renderer=new THREE.WebGLRenderer({antialias:!MOBILE});
+renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1:2));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.85;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const sky=new Sky();sky.scale.setScalar(3200);scene.add(sky);
@@ -82,7 +84,7 @@ const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.49;controls.minDistance=15;controls.maxDistance=1300;controls.autoRotateSpeed=.8;
 scene.add(new THREE.HemisphereLight(0xdcecff,0x6a8a4a,1.2));
 const sun=new THREE.DirectionalLight(0xfff2da,2.4);sun.position.set(200,360,250);sun.castShadow=true;
-sun.shadow.mapSize.set(MOBILE?2048:4096,MOBILE?2048:4096);Object.assign(sun.shadow.camera,{left:-340,right:340,top:340,bottom:-340,near:10,far:1200});sun.shadow.bias=-0.00012;sun.shadow.normalBias=.025;sun.shadow.radius=2;scene.add(sun);
+sun.shadow.mapSize.set(MOBILE?1024:4096,MOBILE?1024:4096);Object.assign(sun.shadow.camera,{left:-340,right:340,top:340,bottom:-340,near:10,far:1200});sun.shadow.bias=-0.00012;sun.shadow.normalBias=.025;sun.shadow.radius=2;scene.add(sun);
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
 const mc={};const MC=c=>mc[c]||(mc[c]=M(c));
@@ -2215,7 +2217,7 @@ const colOn=c=>!(c.npc||(c.top!==undefined&&JB.gt>=c.top-STEP_UP)||(c.lo!==undef
   (function aq(){const now=performance.now(),gap=now-last;last=now;
     if(gap>250||document.hidden){f=0;t0=Math.max(t0,now);bad=0}
     else if(now>=t0){f++;if(now-t0>2500){const fps=f*1000/(now-t0);f=0;t0=now;bad=fps<((window.__gfx&&window.__gfx.cap)?window.__gfx.cap*.8:40)?bad+1:0;   // đang khoá FPS thì so với mức khoá
-    if(bad>=2&&lvl<3&&window.__gfxAuto!==false){lvl++;bad=0;window.__gfxAutoLvl=lvl;   // chỉ tự hạ cấp khi Cài đặt › Đồ hoạ = Tự động
+    if(!MOBILE&&bad>=2&&lvl<3&&window.__gfxAuto!==false){lvl++;bad=0;window.__gfxAutoLvl=lvl;   // chỉ tự hạ cấp khi Cài đặt › Đồ hoạ = Tự động
       if(lvl===1){renderer.setPixelRatio(Math.min(1,renderer.getPixelRatio()));renderer.setSize(innerWidth,innerHeight)}   // cấp 1: độ phân giải ≤ 1x (không nâng lên nếu cấu hình RAM đã đặt thấp hơn)
       if(lvl===2)CH_LODS.forEach(l=>{if(l.levels[1])l.levels[1].distance=Math.min(20,l.levels[1].distance)});   // cấp 2: mẫu chi tiết chỉ khi < 20 m
       if(lvl===3){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}  // cấp 3: bóng đổ nhẹ
@@ -2884,17 +2886,17 @@ flag(X(1307),Z(A1T?653:636),7,vnT,3.3,15.65);   // cờ đặt chính giữa má
 {const kv=new THREE.Vector3(X(1542),0,Z(380)),dir=new THREE.Vector3(Math.sin(-40*R),0,Math.cos(-40*R));[[-6,vnT],[6,dtT]].forEach(([o,t])=>{const p=kv.clone().addScaledVector(dir,24).addScaledVector(new THREE.Vector3(dir.z,0,-dir.x),o);flag(p.x,p.z,11,t,2.8)})}
 function stepFlags(t){flags.forEach(f=>{const p=f.m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=f.base[i*3],k=x/f.w;p.setZ(i,Math.sin(x*1.9-t*4.2+f.ph)*.28*k+Math.sin(x*3.1-t*6+f.ph)*.08*k);p.setY(i,f.base[i*3+1]-k*k*.18)}p.needsUpdate=true;f.m.geometry.computeVertexNormals()})}
 const trg=document.getElementById('tr'),to=document.getElementById('to'),C1=new THREE.Color(),FD=new THREE.Color(0xcfe0ee),FN=new THREE.Color(0x0d1a2e),FS=new THREE.Color(0xf2b98a);
-let hour=15.5;
+let hour=17.2;
 function setTime(h){hour=h;to.value=String(Math.floor(h)).padStart(2,'0')+':'+String(Math.round(h%1*60)%60).padStart(2,'0');
   const a=(h-6)/12*Math.PI,el=Math.sin(a),az=Math.cos(a);SUN_EL=el;renderer.shadowMap.needsUpdate=true;   // 6h mọc ở đông, 18h lặn ở tây (mặt trời đổi chỗ → vẽ lại bóng)
   const sp=new THREE.Vector3(az*380,Math.max(el,-.3)*400,180),day=THREE.MathUtils.smoothstep(el,-.08,.25),night=1-day,dusk=Math.max(0,1-Math.abs(el)/.25)*(el>-.15?1:0);
   sky.material.uniforms.sunPosition.value.copy(sp).normalize();sky.material.uniforms.rayleigh.value=.6+day*1.2;sky.material.uniforms.turbidity.value=4+dusk*6;
   if(el>-.05){sun.position.copy(sp);sun.color.setHSL(.09,.5+dusk*.5,.6+day*.3);sun.intensity=2.25*THREE.MathUtils.smoothstep(el,-.05,.3)}
   else{sun.position.set(-200,300,-120);sun.color.set(0xa9bcff);sun.intensity=.9}
-  hemi.intensity=.65+day*.48;hemi.color.set(day>.5?0xdcecff:0x7f95c8);hemi.groundColor.set(day>.5?0x6e8063:0x2a3040);
+  hemi.intensity=.65+day*.48;hemi.color.set(day>.5?0xdcecff:0x8196df);hemi.groundColor.set(day>.5?0x6e8063:0x2a3040);
   renderer.toneMappingExposure=.80+day*.10;
-  C1.copy(FN).lerp(FD,day).lerp(FS,dusk*.45);scene.fog.color.copy(C1);
-  stars.material.opacity=night;clouds.children.forEach(c=>{c.material.opacity=.25+day*.6;c.material.color.copy(new THREE.Color(0x5a6a88).lerp(new THREE.Color(dusk>.3?0xffd2b0:0xffffff),day))});
+  C1.copy(FN).lerp(FD,day).lerp(FS,dusk*.68);scene.fog.color.copy(C1);
+  stars.material.opacity=night;clouds.children.forEach(c=>{c.material.opacity=.25+day*.6;c.material.color.copy(new THREE.Color(0x5a6a88).lerp(new THREE.Color(dusk>.3?0xffb3a0:0xffffff),day))});
   const lit=THREE.MathUtils.smoothstep(night,.2,.8);winMats.forEach(m=>m.emissiveIntensity=lit*1.1);
   if(lampMat)lampMat.emissiveIntensity=.6+lit*3;if(FLOOD)FLOOD(lit,day);if(glowPts)glowPts.material.opacity=lit;if(poolLight)poolLight.opacity=lit*.55;waterMat.emissiveIntensity=.25+lit*.8}
 trg.oninput=()=>setTime(+trg.value);
@@ -3152,7 +3154,7 @@ addEventListener('pointerdown',e=>{if(e.target!==sndB&&!sndB.contains(e.target))
 document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause();if(AUD)AUD.ctx.suspend().catch(()=>{})}else sndPlay()});
 sndUI();applyBgmVol();sndPlay();
 // ===== CÀI ĐẶT (bấm logo DThU): đồ hoạ (Tự động/Thấp/Trung bình/Cao/Rất cao), độ nhạy camera, âm lượng nhạc, hiện FPS – nhớ lựa chọn =====
-(()=>{const DEF={q:'auto',sens:1,vol:45,fps:false,smooth:true,ram:'auto',mapShape:'circle',mapPos:'bottom-right',btnPos:'right'};const ST={...DEF};try{Object.assign(ST,JSON.parse(localStorage.getItem('dthu-settings')||'{}'))}catch(e){}
+(()=>{const DEF={retro:true,q:'auto',sens:1,vol:45,fps:false,smooth:true,ram:'auto',mapShape:'circle',mapPos:'bottom-right',btnPos:'right'};const ST={...DEF};try{Object.assign(ST,JSON.parse(localStorage.getItem('dthu-settings')||'{}'))}catch(e){}
   const save=()=>{try{localStorage.setItem('dthu-settings',JSON.stringify(ST))}catch(e){}};
   const DPR=devicePixelRatio||1,WEAK=MOBILE&&((navigator.deviceMemory||4)<=3||(navigator.hardwareConcurrency||8)<=4);
   // pr: độ phân giải hiển thị · sh: cỡ bản đồ bóng (0 = tắt bóng) · lod: nhân vật dùng mẫu chi tiết trong bán kính (m) · far: tầm nhìn xa (m)
@@ -3177,8 +3179,11 @@ sndUI();applyBgmVol();sndPlay();
   function setShadow(sz){if(sz===curSh)return;const first=curSh<0;curSh=sz;
     if(!sz)sun.castShadow=false;else{sun.castShadow=true;sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}renderer.shadowMap.type=sz>=2048?THREE.PCFSoftShadowMap:THREE.PCFShadowMap}
     if(!first)scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})} // đổi kiểu bóng cần dịch lại shader
-  function applyGfx(){let p;
-    if(ST.q==='auto'){window.__gfxAuto=true;p=WEAK?Q.med:{pr:Math.min(DPR,MOBILE?1.5:2),sh:MOBILE?2048:4096,lod:CH_LOD,far:4000}}   // như bản gốc, máy yếu bắt đầu từ Trung bình
+  function applyGfx(){
+    setRetro(ST.retro);
+    renderer.domElement.style.imageRendering=ST.retro?'pixelated':'auto';
+    let p;
+    if(ST.q==='auto'){window.__gfxAuto=true;p=MOBILE?(WEAK?Q.low:{...Q.med,pr:Math.min(DPR,1.15),drs:[Math.min(DPR,.85),Math.min(DPR,1.25)],cap:30}):{pr:Math.min(DPR,2),sh:4096,lod:CH_LOD,far:4000}}
     else{window.__gfxAuto=false;p=Q[ST.q]||Q.high}
     {const c=RAMCAP[ramKey()],caps=[p.cap,c.cap].filter(Boolean),shU=Math.max(p.shUpd||0,c.shUpd||0);
      let drs=null;if(p.drs||c.drsMin){const hi=Math.min(p.drs?p.drs[1]:p.pr,c.pr),lo=Math.min(hi,Math.min(p.drs?p.drs[0]:hi,c.drsMin||9));drs=[lo,hi]}
@@ -3217,6 +3222,7 @@ sndUI();applyBgmVol();sndPlay();
       <div class="seg" id="mapShapeSeg" style="margin-top:8px"><button type="button" data-val="circle">Bản đồ tròn</button><button type="button" data-val="rect">Bản đồ chữ nhật</button></div><div class="seg" style="margin-top:8px"><button id="hud-edit-start" type="button">✥ Tùy chỉnh vị trí các nút</button></div>
     </div>
     <label class="row chk"><input type="checkbox" id="sSmooth"> <span><b>Smooth Sensitivity</b> – làm mượt xoay camera &amp; joystick theo FPS (cảm giác như nhau khi máy chạy 30, 60 hay 120 FPS; tự giảm độ nhạy chạm trên điện thoại)</span></label>
+    <label class="row chk"><input type="checkbox" id="sRetro"> Retro 3D · màu 15-bit và cạnh đa giác</label>
     <label class="row chk"><input type="checkbox" id="sFps"> Hiện số khung hình/giây (FPS) để chọn mức đồ hoạ</label>
     <div class="foot"><button id="sReset">Đặt lại mặc định</button><button id="sOk" class="on">Xong</button></div></div>`;document.body.appendChild(box);
   const $=s=>box.querySelector(s),fpsEl=document.createElement('div');fpsEl.id='fpsm';fpsEl.hidden=true;document.body.appendChild(fpsEl);
@@ -3238,13 +3244,14 @@ sndUI();applyBgmVol();sndPlay();
   }
   window.applyUIConfig = applyUIConfig;
   applyUIConfig();
-  function ui(){box.querySelectorAll('#qseg button').forEach(b=>b.classList.toggle('on',b.dataset.q===ST.q));
+  $('#sRetro').onchange=e=>{ST.retro=e.target.checked;save();applyGfx()};
+  function ui(){$('#sRetro').checked=ST.retro;box.querySelectorAll('#qseg button').forEach(b=>b.classList.toggle('on',b.dataset.q===ST.q));
     box.querySelectorAll('#rseg button').forEach(b=>b.classList.toggle('on',b.dataset.r===ST.ram));
     box.querySelectorAll('#mapShapeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.val===(ST.mapShape||'circle')));
     box.querySelectorAll('#mapPosSeg button').forEach(b=>b.classList.toggle('on',b.dataset.val===(ST.mapPos||'top-right')));
     box.querySelectorAll('#btnPosSeg button').forEach(b=>b.classList.toggle('on',b.dataset.val===(ST.btnPos||'right')));
     $('#rnote').textContent=(ST.ram==='auto'?`Tự nhận: ${DMEM?'máy báo khoảng '+DMEM+' GB RAM':'không đọc được RAM'} → dùng cấu hình ${RAMCAP[RAM_AUTO].t}. `:'')+RAMCAP[ramKey()].d;
-    $('#qnote').textContent=ST.q==='auto'?`Tự chọn theo máy và tự giảm khi bị giật${WEAK?' (máy này bắt đầu ở mức Trung bình)':''} – hiện tại: ${AUTO_T[window.__gfxAutoLvl||0]}.`:Q[ST.q].d;
+    $('#qnote').textContent=ST.q==='auto'?`Tự giảm khi bị giật · ${MOBILE?(WEAK?'Thấp':'Trung bình')+' · 30 FPS':AUTO_T[window.__gfxAutoLvl||0]}`:Q[ST.q].d;
     $('#sSens').value=ST.sens;$('#oSens').textContent='×'+(+ST.sens).toFixed(1);$('#sVol').value=ST.vol;$('#oVol').textContent=ST.vol+'%';$('#sFps').checked=ST.fps;$('#sSmooth').checked=ST.smooth;fpsEl.hidden=!ST.fps}
   box.querySelectorAll('#qseg button').forEach(b=>b.onclick=()=>{ST.q=b.dataset.q;save();applyGfx();ui()});
   box.querySelectorAll('#rseg button').forEach(b=>b.onclick=()=>{ST.ram=b.dataset.r;save();applyGfx();ui()});
@@ -3299,7 +3306,7 @@ function stepLabels(){if(!labels.visible||!LAB.length)return;const W=innerWidth,
 let fdtE=1/60,fT0=performance.now();   // thời gian khung hình đã làm mượt (giây)
 // máy yếu (Cài đặt › Thấp / RAM 1–2 GB, xem window.__gfx): khoá FPS, vẽ lại bóng theo chu kỳ, độ phân giải tự điều chỉnh theo FPS thật
 const PERF={shT:0,acc:0,n:0,up:0,down:0,fa:0,fn:0,sl:0,slow:false};
-function perfStep(fdt){const G=window.__gfx;if(!G)return;if(window.__perfReset){window.__perfReset=0;PERF.slow=false;PERF.sl=PERF.fa=PERF.fn=0}
+function perfStep(fdt){const G=window.__gfx;if(!G)return;if(window.__perfReset){window.__perfReset=0;PERF.acc=PERF.n=PERF.up=PERF.shT=0;PERF.slow=false;PERF.sl=PERF.fa=PERF.fn=0}
   if(G.shUpd){PERF.shT+=fdt;if(PERF.shT>=G.shUpd){PERF.shT=0;renderer.shadowMap.needsUpdate=true}}
   else if(walk&&PERF.slow){PERF.slow=false;PERF.sl=0;renderer.shadowMap.autoUpdate=true}   // vào đi bộ/đạp xe: trả bóng về cập nhật mỗi khung
   else if(sun.castShadow&&!walk){ // [perf] Cao/Rất cao/Tự động: bóng tự cập nhật mỗi khung; nếu FPS thấp kéo dài thì chuyển sang vẽ lại theo chu kỳ ~0,1 s
@@ -3569,7 +3576,7 @@ const PK=(()=>{if(!SANBONG)return{on:false,step(){},idle(){}};
   return{get on(){return st.on},step,idle,start,exit}})();
 
 let capT=0;
-renderer.setAnimationLoop(()=>{{const G=window.__gfx,now=performance.now();if(G&&G.cap){if(now-capT<1000/G.cap-4)return;capT=now}}   // khoá FPS (bỏ qua khung hình thừa)
+renderer.setAnimationLoop(()=>{if(document.hidden)return;{const G=window.__gfx,now=performance.now();if(G&&G.cap){const period=1000/G.cap;if(now-capT<period-1)return;capT=now-capT>2*period?now:capT+period}}   // khoá FPS (bỏ qua khung hình thừa)
   const t=clk.getElapsedTime(),fNow=performance.now(),fdt=Math.min(.1,Math.max(.001,(fNow-fT0)/1000));fT0=fNow;fdtE+=(fdt-fdtE)*.15;perfStep(fdt);
   // Smooth Sensitivity: quán tính camera (damping) và các cú bay camera tính theo thời gian thật → máy 30 FPS không bị "ì", 120 FPS không bị "trơn"
   const SM=window.__settings&&window.__settings.smooth,lk=SM?1-Math.pow(.95,fdtE*60):.05;controls.dampingFactor=SM?Math.min(.5,1-Math.pow(.92,fdtE*60)):.05;
