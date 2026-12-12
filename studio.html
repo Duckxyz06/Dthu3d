@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DThu3D · Phòng mẫu sinh viên</title>
+<style>
+*{box-sizing:border-box}body{background:#101d2a;color:#eff7ff;font:16px system-ui;margin:auto;max-width:1280px;padding:3vw}header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}h1{font-size:clamp(20px,3vw,32px);margin:0}a{color:#95eee3}nav{margin:20px 0}button,select{background:#20364a;color:white;font:inherit;border:0;border-radius:10px;padding:11px 16px;cursor:pointer}button{background:#8de5d6;color:#102030;font-weight:650}canvas{width:100%;display:block;border-radius:12px}p{color:#accaeb;font-size:14px}label{padding:10px 0}
+</style>
+<header><h1>DThu3D · Phòng mẫu sinh viên</h1><a href="./">Vào trường →</a></header>
+<nav><select id="gender" aria-label="Nhân vật"><option value="PM">Nam</option><option value="PF">Nữ</option></select>
+<label><input id="specs" type="checkbox"> Kính</label>
+<label><input id="pack" type="checkbox" checked> Balo và bình nước</label>
+<button disabled id="save">Tải ảnh 6 góc</button></nav>
+<canvas></canvas>
+<p id="status" role="status">Đang tải nhân vật…</p>
+<script type="importmap">
+{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}
+</script>
+<script type="module" src="js/studio.js"></script>
+</html>
