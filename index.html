@@ -8,7 +8,7 @@
 <title>University Map Simulator — DThU</title>
 <link rel="stylesheet" href="css/style.css?v=1795977165">
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}
 </script>
 </head>
 <body>
@@ -72,7 +72,7 @@
 <button id="sndb" title="Bật/tắt nhạc nền (phím M)" aria-label="Tắt nhạc nền">🔊</button>
 <div id="navbar" class="glass" hidden><span id="navt"></span><button id="navx" title="Hủy dẫn đường">✕</button></div>
 <div id="mini" class="glass" title="Bấm để bay tới vị trí"><canvas id="mc" width="1560" height="786"></canvas><button id="mxb" title="Phóng to / thu nhỏ bản đồ">⤢</button><div id="mleg"><span><b class="me"></b>Vị trí của bạn (mũi nhọn = hướng nhìn)</span><span><b class="ring"></b>Địa điểm đang chọn</span><span>Bấm vào bản đồ để bay tới</span></div></div>
-<div id="tod" class="glass">☀<input id="tr" type="range" min="5" max="23.5" step=".1" value="15.5"><output id="to">15:30</output>☾</div>
+<div id="tod" class="glass">☀<input id="tr" type="range" min="0" max="24" step=".1" value="17.2"><output id="to">17:12</output>☾</div>
 <div id="about" hidden><div class="glass"><button class="x" id="ax">✕</button>
   <h2>Trường Đại học Đồng Tháp (DThU)</h2>
   <div style="opacity:.75;margin-bottom:10px">Trường công lập trực thuộc Bộ Giáo dục và Đào tạo</div>
@@ -91,7 +91,7 @@
 <div class="ch-sec" data-sec="name" hidden><label for="nameinp">Tên hiện trên đầu nhân vật (tối đa 20 ký tự)</label><div class="ch-row"><input id="nameinp" type="text" lang="vi" inputmode="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nhập tên của bạn"><button id="namesave">Lưu</button></div><label class="ch-sw"><input type="checkbox" id="nameshow" checked><span class="ch-tg"></span>Hiện tên trên đầu nhân vật</label><small class="ch-note">Tên và lựa chọn bật/tắt được lưu trên trình duyệt này.</small></div></div><button id="liftbtn" hidden>⇅ Thang máy</button><div id="liftpanel" hidden><h4><span id="liftt">⇅ Thang máy</span><button id="liftx" title="Đóng">✕</button></h4><div id="liftgrid"></div></div><div id="footacts"><button id="sit" class="fa-walk" title="Ngồi / đứng dậy (phím C)" aria-label="Ngồi"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button><button id="jump" class="fa-walk" title="Nhảy (phím Space)" aria-label="Nhảy"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/></svg></button><button id="stand" class="fa-bike" title="Gạt chân chống (phím K)" aria-label="Chân chống"><svg viewBox="0 0 24 24"><path d="M9 19V5h4.5a4 4 0 0 1 0 8H9"/></svg></button><button id="wheelie" class="fa-bike" title="Giữ để bốc đầu (phím Space)" aria-label="Bốc đầu"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.5"/><circle cx="17" cy="8.5" r="3.5"/><path d="M6 17l6-5.5 5-3M12 11.5L10 7h-2"/></svg></button><button id="boost" class="fa-bike" title="Giữ để tăng tốc (phím Shift)" aria-label="Tăng tốc"><svg viewBox="0 0 24 24"><path d="M5 17l7-5-7-5M12 17l7-5-7-5"/></svg></button></div><div id="hint">Kéo để xoay · cuộn/chụm để phóng to · bấm vào tòa nhà để xem thông tin · phím N: tên tòa · H: ẩn giao diện · R: quay phim</div>
 <link rel="stylesheet" href="css/fonts.css">
 
-<script type="module" src="js/main.js?v=1795977164"></script>
+<script type="module" src="js/main.js?v=cinema2"></script>
 <script src="js/hud-layout.js"></script>
 <script src="js/map-modal.js"></script>
 <script src="js/phone.js"></script>
