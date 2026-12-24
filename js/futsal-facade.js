@@ -311,6 +311,20 @@ function bamboo(k,side,z,ground) {
   }
 }
 
+// Cửa phụ hai cánh ở tường hồi: dưới bịt kín, trên có nan ngang (ảnh 23).
+function sideDoor(box,rod,x,z) {
+  const grey=0x748681, dark=0x3d4845, y=tileTop;
+  box(x,y+1.075,z,.03,2.15,1.12,dark);
+  for(const t of sides) {
+    const c=z+t*.27;
+    box(x-.022,y+.43,c,.03,.82,.5,grey);
+    for(const e of sides) box(x-.022,y+1.08,c+e*.235,.034,2.1,.036,grey);
+    for(const h of [.86,1.5,2.11]) box(x-.022,y+h,c,.034,.05,.5,grey);
+    for(let i=0;i<15;i++) box(x-.02,y+.94+i*.078,c,.02,.026,.44,grey);
+  }
+  rod(x-.05,y+1.02,z-.03,x-.05,y+1.2,z-.03,.012,0xc9cfcc,8);
+}
+
 // Bảy lá cờ dùng chung lưới, mép trong luôn ghim vào cán.
 function flags(k,roof) {
   const colors=[0x10cfea,0xff5119,0xff85b8,0x8bdb4d,0xdb163c,0xffcf0e,0x153d91];
@@ -359,6 +373,7 @@ export function decorateFacade({parent,dz=15.66,addCol,logo,mobile=false}) {
     box(s*4.192,tileTop+1.26,dz+.078,4.8,2.5,.156,0xe9e8e0);
     wall(art,s*4.192,tileTop+1.26,dz+.162,4.8,2.5);
     wall(end,s*6.599,tileTop+1.26,dz+.926,1.802,2.5,-s*PI/2);
+    if(s>0) sideDoor(box,rod,s*6.585,dz+.926);
     const x=s*5.024,z=dz+.43, floor=roof.ground(x,z);
     k.contact(x,floor,z,3.073,.66);
     for(let i=0;i<5;i++) box(x,floor+.422,z+(i-2)*.091,2.528,.055,.075,i%2?0x563c2e:0x664535);

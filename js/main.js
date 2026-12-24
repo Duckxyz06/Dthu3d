@@ -4195,9 +4195,11 @@ const bdSfx=(()=>{let noise=null;const V={hit:[1500,.05,.5,240],smash:[1100,.09,
     if(n==='point'){tone(660,660,.22,.12);tone(990,990,.22,.18,.11);return}
     const v=V[n];if(!v)return;if(!noise){noise=c.createBuffer(1,c.sampleRate*.25,c.sampleRate);const b=noise.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}
     const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=v[0];f.Q.value=1.1;g.gain.setValueAtTime(v[2],t);g.gain.exponentialRampToValueAtTime(.001,t+v[1]);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+v[1]+.02);tone(v[3],v[3]*.6,v[2]*.5,v[1]*1.4)}})();
+let bdView=0; // góc nhìn trước khi vào trận, trả lại khi thoát
 const BD=FUTSAL?.hall?createBadminton({THREE,scene,camera,controls,renderer,hall:FUTSAL.g,me,limbs,mobile:MOBILE,
   makeOpponent:()=>person(0xe84826,0x192d53,0xe2b48c,0x211d1c,false),isWalking:()=>walk&&!(BIKE&&BIKE.riding),enterWalk:()=>setWalk(true,true),
-  dismount(){FUTSAL.inn.visible=true;if(BIKE&&BIKE.riding)bikeDismount();if(nav)navClear();dest=null;dmk.visible=false;tw=null;JB.sit=false;JB.sitT=JB.y=JB.v=0;if(JB.rig){rigOn(false);JB.rig=false}playerView=0;labelView()},
+  dismount(){FUTSAL.inn.visible=true;if(BIKE&&BIKE.riding)bikeDismount();if(nav)navClear();dest=null;dmk.visible=false;tw=null;JB.sit=false;JB.sitT=JB.y=JB.v=0;if(JB.rig){rigOn(false);JB.rig=false}bdView=playerView;playerView=0;labelView()},
+  restoreView(){playerView=bdView;labelView()},
   isBusy:()=>PK.on||play.blocked()||!document.getElementById('pk-cert').hidden,hideTags:v=>PK.tags?.(v),playSfx:bdSfx,music:v=>PK.music?.(v),
   openCertificate:()=>PK.cert?.('🏅 Chứng nhận – vô địch cầu lông'),soundOn:()=>sndOn,
   toggleSound(){window.setSound(!sndOn);if(sndOn&&BD.on)PK.music?.(true)},

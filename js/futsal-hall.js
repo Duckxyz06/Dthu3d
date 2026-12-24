@@ -1,4 +1,5 @@
 // Nhà thi đấu ĐH Đồng Tháp. Tất cả kích thước theo mét, +z hướng ra sảnh.
+import {lineWidth} from './badminton.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -199,7 +200,7 @@ function court(k,logo,mobile) {
         rect(c,x-3.6+j*.49,s*9.22,.24,.048,'#eabe63');
       rect(c,-X,s*9.7,2*X,s*.5,'#381f262e');
     }
-    const lw=mobile ? .05 : .036;
+    const lw=lineWidth(mobile);
     for(const sx of sides) for(const sz of sides) {
       c.save(); c.translate(7.3*sx,4.3*sz);
       const gold='#f6cb80';
@@ -246,10 +247,10 @@ function court(k,logo,mobile) {
   panel(0,FLOOR,0,2*X,2*D,0,vinyl,1,1,-PI/2);
   const seal=map(512,512,(c)=>{
     c.translate(256,256);
-    for(const [r,color] of [[256,'#fff6e3'],[251,'#e8963c'],[245,'#fff6e3'],[241,'#21466c'],[237,'#fff6e3'],[201,'#e8963c'],[197,'#21466c'],[193,'#fff6e3']])
+    for(const [r,color] of [[256,'#e8963c'],[245,'#21466c'],[242,'#fff6e3'],[234,'#21466c'],[191,'#fff6e3'],[182,'#21466c'],[178,'#fff6e3']])
       disc(c,0,0,r,color);
-    c.save(); c.beginPath(); c.arc(0,0,191,0,TAU); c.clip();
-    badge(c,logo,0,0,238);
+    c.save(); c.beginPath(); c.arc(0,0,176,0,TAU); c.clip();
+    badge(c,logo,0,0,220);
     rect(c,-192,-192,384,384,'#ffe0a323'); c.restore();
     // ĐẠI HỌC ĐỒNG THÁP · DONG THAP UNIVERSITY
     for(const [str,sign] of [['ĐẠI HỌC ĐỒNG THÁP',1],['DONG THAP UNIVERSITY',-1]]) {
@@ -258,15 +259,15 @@ function court(k,logo,mobile) {
         // Đưa khoảng trắng giữa các từ vào đúng chỗ vạch giữa sân.
         const center=sign>0?7.5:9.5;
         c.save(); c.rotate(sign*(i-center)*2.7/(letters.length-1));
-        text(c,ch,0,-sign*222,26,29,'#21466c'); c.restore();
+        text(c,ch,0,-sign*212,30,32,'#fff6e3'); c.restore();
       });
     }
-    for(const s of sides) disc(c,222*s,0,4,'#21466c');
-    rect(c,-6,-256,12,512,'#ffcb55');
+    for(const s of sides) disc(c,212*s,0,4,'#fff6e3');
+    rect(c,-4,-256,8,512,'#ffcb55');
   });
   const badgeMat=mat('Huy hiệu giữa sân',{map:seal,roughness:.358,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-3});
-  put(new THREE.CircleGeometry(1.55,80).rotateX(-PI/2).translate(0,.154,0),k.interior(badgeMat,.612,.91));
+  put(new THREE.CircleGeometry(2.39,96).rotateX(-PI/2).translate(0,.154,0),k.interior(badgeMat,.612,.91));
 }
 
 // Trần ghép nan, 5 dãy đèn trên ba mặt dốc nhẹ, hai nẹp chân mái.
@@ -472,7 +473,7 @@ function stands(k,finish,signs) {
     panel(mid,2.628,s*15.376,w,2.656,s>0?PI:0,finish.lime);
     // Khe thông gió thụt sau các lá chớp.
     box(mid,.688,s*10.311,w,.762,.064,0x453c38);
-    for(const [y,h] of [[.228,.156],[1.147,.306]])
+    for(const [y,h] of [[.228,.156],[1.142,.306]])
       box(mid,y,10.273*s,w,h,.146,white);
     for(let j=0;j<4;j++) box(mid,.411+j*.157,10.244*s,w,.078,.084,white);
     const bays=Math.ceil(w/1.2);
@@ -776,6 +777,9 @@ function equipment(k) {
     block(x,z,.074,2.699,0,1.52);
     for(const sign of sides) block(x,z+sign*2.7,.224,.103,0,.42);
   }
+  // Lưới sân chơi do badminton.js dựng, ở đây chỉ thêm va chạm khi đi bộ.
+  block(-7.3,4.3,.074,2.699,0,1.52);
+  for(const sign of sides) block(-7.3,4.3+sign*2.7,.224,.103,0,.42);
   const blue=0x1a4481;
   for(const [x,z] of chairs) {
     const s=Math.sign(z);

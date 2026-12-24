@@ -1,6 +1,8 @@
 ﻿// Sân đơn DThU. Tọa độ trong nhà, riêng y đo từ mặt sân.
 const H = 1 / 120, G = 9.81, DRAG = G / (6.8 * 6.8);
 const NET = -7.3, MID = 4.3, END = 5.7, WIDTH = 2.2, SHORT = 1.68, FLOOR = .15;
+// Bề rộng vạch sân, dùng chung cho hình vẽ và trọng tài: chạm vạch là trong sân.
+export const lineWidth = mobile => mobile ? .05 : .036;
 const SMASH = 'smash', CLEAR = 'clear', DROP = 'drop', DRIVE = 'drive', SERVE = 'serve';
 const names = {smash:'Đập', clear:'Bổng', drop:'Bỏ nhỏ', drive:'Tạt', serve:'Giao cầu'};
 const levels = [
@@ -16,10 +18,10 @@ const noop = () => {};
 export function won(a,b){
   return a === 11 || (a >= 7 && a - b >= 2);
 }
-function legal(x,z,side,box){
+function legal(x,z,side,box,edge){
   const d = (NET - x) * side, w = z - MID, eps = 1e-7;
-  return d >= (box ? SHORT : 0) - eps && d <= END + eps &&
-    Math.abs(w) <= WIDTH + eps && (!box || w * box <= eps);
+  return d >= (box ? SHORT - edge : 0) - eps && d <= END + edge + eps &&
+    Math.abs(w) <= WIDTH + edge + eps && (!box || w * box <= edge + eps);
 }
 function ball(){
   return {x:0,y:0,z:0,vx:0,vy:0,vz:0};
@@ -41,7 +43,8 @@ export function solveLaunch(out,x,y,z,tx,tz,type,power=1,apex=0){
   const ratio = dx ? (NET-x)/dx : -1, across = ratio>0 && ratio<1;
   const near = dist*ratio, lift = type===CLEAR ? 4.15*power : 0;
   const peak = apex || lift;
-  const margin = type===CLEAR ? .32 : type===DROP ? .18 : type===SERVE ? .20 : .105;
+  // Sát lưới thì cú bổng chỉ cần hở vừa đủ, nếu không sẽ không có quỹ đạo nào thoả.
+  const margin = type===CLEAR ? Math.min(.32,.06+.4*Math.max(0,near)) : type===DROP ? .18 : type===SERVE ? .20 : .105;
   const tape = cord(z+dz*ratio) + margin;
   const limit = peak ? 126 : power*(type===SMASH ? 14+1.92*dist :
     type===DRIVE ? 9+1.15*dist : type===SERVE ? 7+.98*dist : 6+.91*dist);
@@ -75,7 +78,7 @@ export function solveLaunch(out,x,y,z,tx,tz,type,power=1,apex=0){
   // Cú quá sát lưới có thể không vượt qua được với lực hiện có.
   if(!speed){
     slope = Math.max(.1,(Math.max(2,y)-y)/dist);
-    speed = limit/Math.sqrt(1+slope*slope);
+    speed = Math.min(limit,15)/Math.sqrt(1+slope*slope);
   }
   out.x=x; out.y=y; out.z=z;
   out.vx=speed*dx/dist; out.vy=speed*slope; out.vz=speed*dz/dist;
@@ -123,7 +126,8 @@ function swing(p,b,kind){
 
 // Mô phỏng dùng chung cho trò chơi và kiểm thử.
 export class Match {
-  constructor(level=0,random=Math.random,notify=noop){
+  constructor(level=0,random=Math.random,notify=noop,mobile=false){
+    this.edge=lineWidth(mobile)/2;
     this.random=random; this.notify=notify;
     this.you=athlete(1); this.ai=athlete(-1);
     this.b=ball(); this.probe=ball();
@@ -164,6 +168,14 @@ export class Match {
     }else if(this.phase==='live' && this.you.swing>.18 && !this.pending){
       this.pending=kind; this.wait=.075;
     }
+  }
+  // Đích của người chơi theo loại cú, dùng chung cho cú đánh và vòng ngắm.
+  aimDepth(kind){
+    if(this.phase==='serve')
+      return clamp((kind===CLEAR?4.94:kind===DROP?2.23:3.28)-this.mx*.46,1.84,5.43);
+    if(kind && (this.b.y<.98 || (kind===SMASH && this.b.y<1.78))) kind=DRIVE;
+    const depth=kind===DROP?1.43:kind===CLEAR?4.88:kind===DRIVE?4.15:3.75;
+    return clamp(depth-this.mx*(kind===DROP ? .66 : 1.05),.78,5.38);
   }
   // Dự báo lại cả khi cầu sượt mép lưới.
   predict(){
@@ -216,8 +228,7 @@ export class Match {
         this.point(-side,'service'); return;
       }
       const long=kind===CLEAR;
-      x=NET-side*clamp((long?4.94:kind===DROP?2.23:3.28)-side*this.mx*.46,1.84,5.43);
-      if(side<0) x=NET+(long?4.9:2.33)+.25*(r()-.5);
+      x=side>0 ? NET-this.aimDepth(kind) : NET+(long?4.9:2.33)+.25*(r()-.5);
       z=MID-box*(1.06+(r()-.5)*.4)+(side>0?this.mz*.85:(r()-.5)*.81);
       kind=long?CLEAR:SERVE;
       if(side<0 && r()<a.error*.27) x=NET+1.51;
@@ -236,8 +247,7 @@ export class Match {
           if(p.stamina<.14) power*=.78;
           p.stamina=Math.max(0,p.stamina-.11);
         }
-        const depth=kind===DROP?1.43:kind===CLEAR?4.88:kind===DRIVE?4.15:3.75;
-        x=NET-clamp(depth-this.mx*(kind===DROP ? .66 : 1.05),.78,5.38);
+        x=NET-this.aimDepth(kind);
         z=MID+this.mz*1.86;
       }else{
         power=a.power; miss=this.mistake;
@@ -291,7 +301,7 @@ export class Match {
       const f=y/(y-b.y);
       b.x=x+(b.x-x)*f; b.z=z+(b.z-z)*f; b.y=0;
       if(this.netFault || !this.crossed) this.point(-side,'net');
-      else if(!legal(b.x,b.z,side,this.box)) this.point(-side,this.box?'service':'out');
+      else if(!legal(b.x,b.z,side,this.box,this.edge)) this.point(-side,this.box?'service':'out');
       else this.point(side,'in');
     }else if(b.y>9.58 || this.age>4.1) this.point(-side,'out');
   }
@@ -586,7 +596,7 @@ function effects(T,parent){
     }
     if((g.phase==='serve' && g.server===1) || (g.phase==='live' && g.last<0 && !g.netFault)){
       const serve=g.phase==='serve';
-      const x=serve?NET-3.28+g.mx*.46:NET-3.75+g.mx*1.05;
+      const x=NET-g.aimDepth(g.pending);
       const z=serve?MID-g.box*1.06+g.mz*.85:MID+g.mz*1.86;
       circle(x,z,0,.085,white,1,1);
       for(let i=0;i<4;i++) circle(x,z,.26,.31,aqua,1,1,i*1.571-.56,i*1.571+.56);
@@ -805,7 +815,7 @@ function interfaceBD(api){
 
 export function createBadminton(api){
   const ui=interfaceBD(api), view=world(api);
-  const g=new Match(), key=Object.create(null);
+  const g=new Match(0,Math.random,noop,!!api.mobile), key=Object.create(null);
   const scales=Array.from({length:101},(_,i)=>'scaleX('+i/100+')');
   const reasons={in:'ĐIỂM!',net:'CHẠM LƯỚI',out:'RA NGOÀI',double:'CHẠM HAI LẦN',service:'LỖI GIAO CẦU'};
   let on=false, ready=false, overlay='', lesson=0, result=null, taught=false;
@@ -855,6 +865,7 @@ export function createBadminton(api){
       score(); view.fx.reset(); ui.feedback.hidden=true;
       const hint=g.server===1?'Chọn Đập, Bổng hoặc Bỏ nhỏ':g.style.name+' giao cầu';
       announce('GIAO CẦU',hint,'serving');
+      if(on) axes(); // phím hoặc cần ảo còn giữ từ điểm trước
     }else if(type==='done') results();
   }
   function panel(mode){
@@ -942,7 +953,7 @@ export function createBadminton(api){
     if(!on) return;
     on=false; listen(false); release();
     ui.root.hidden=true; overlay=''; document.body.classList.remove('bd-on');
-    view.leave(); api.hideTags(false); api.music(false);
+    view.leave(); api.restoreView?.(); api.hideTags(false); api.music(false);
   }
   function strike(kind){
     if(overlay || !on) return;
@@ -979,6 +990,10 @@ export function createBadminton(api){
     return e.target?.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName);
   }
   function keyboard(e){
+    if(on && e.type==='keyup' && key[e.code]){
+      key[e.code]=false; axes(); // luôn nhả phím, kể cả khi đang giữ Ctrl/Alt
+      if(shots[e.code]) ui[shots[e.code]].classList.remove('bd-held');
+    }
     if(!on || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
     e.stopImmediatePropagation();
     if(e.code==='Tab') return;

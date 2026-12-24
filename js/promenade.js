@@ -16,7 +16,22 @@ export function prepareRoute(nodes) {
   }
   return nodes;
 }
+// Bảng hội thao treo dưới mái đón không có ngoài thực tế và che cửa, năm vòng màu: bỏ các tam giác của nó.
+function hideEventBanner(sports){
+  sports.traverse(m=>{
+    if(!m.isMesh)return;
+    const p=m.geometry.attributes.position,index=m.geometry.index;
+    const inside=i=>Math.abs(p.getX(i))<2.72&&p.getY(i)>3.08&&p.getY(i)<4.22&&p.getZ(i)>19.28&&p.getZ(i)<19.4;
+    const keep=[];
+    for(let t=0;t<index.count;t+=3){
+      const a=index.getX(t),b=index.getX(t+1),c=index.getX(t+2);
+      if(!(inside(a)&&inside(b)&&inside(c)))keep.push(a,b,c);
+    }
+    if(keep.length<index.count)m.geometry.setIndex(keep);
+  });
+}
 export function sportsEntrance(g,route,L,D,addCol,addWalk,plaster){
+  hideEventBanner(route.Sports);
   g.add(route.Sports);
   const dz=D*.5;
   sportsDoors(g,dz);
