@@ -29,6 +29,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createCampusSky, lightCampus, createReflectionMap, createTreeShadows} from './campus-visuals.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {loadCast} from './anime-cast.js';
+import {installLook} from './look.js';
 // Nhân vật dựng lại trong Blender (dthu_character.py). Lỗi nạp → tự quay về mẫu khối hộp cũ.
 const CH_LOD=35,CH_LODS=[]; // quá khoảng cách này (m) thì dùng mẫu khối hộp cho nhẹ
 // tài nguyên tách riêng (web/models, web/textures) – nạp bằng fetch/Image theo URL tương đối với index.html
@@ -113,6 +115,13 @@ function imgFrom(id){
     image.src=url;
   });
 }
+// Sinh viên anime (Blender → GLB): tải song song, thiếu file thì dùng lại nhân vật cũ
+const ANIME={glb:'models/anime.glb',M_school:'textures/anime/M_school.webp',M_youth:'textures/anime/M_youth.webp',M_association:'textures/anime/M_association.webp',M_flf:'textures/anime/M_flf.webp',
+  F_school:'textures/anime/F_school.webp',F_youth:'textures/anime/F_youth.webp',F_association:'textures/anime/F_association.webp',F_flf:'textures/anime/F_flf.webp'};
+const animeSource=new URLSearchParams(location.search).has('nguoicu')?Promise.resolve(null):(async()=>{
+  const tl=new THREE.TextureLoader(),maps={},gltf=gltfLoader.loadAsync(ANIME.glb);
+  await Promise.all(Object.entries(ANIME).filter(([k])=>k!=='glb').map(async([k,u])=>{const t=await tl.loadAsync(u);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;maps[k]=t}));
+  return {gltf:await gltf,maps}})().catch(e=>{console.warn('Không nạp được sinh viên anime, dùng nhân vật cũ',e);return null});
 const ROAD_STYLE=new URLSearchParams(location.search).get('road')||'vien';
 const roadImages={asphalt:'rdasphalt',tile:'rdtile',tileh:'rdtileh',nor:'asphaltnor',rou:'asphaltrou'};
 // Map models, textures and fonts can load independently. Accessories are kept
@@ -192,6 +201,9 @@ sun.shadow.bias=-0.0001;
 sun.shadow.normalBias=.045;
 sun.shadow.radius=2;
 scene.add(sun,sun.target);
+let animeCast=null,animeMe=null,animeQuality=MOBILE?'medium':'high';
+const animeLook=installLook({THREE,renderer,scene,sun,hemi,mobile:MOBILE,bloom:false});
+const animeFrame={night:0},animeState={riding:false,sitT:0,airborne:false,vy:0,badminton:false,penalty:false};
 
 const nearbyLights=[],lightPosition=new THREE.Vector3();
 function limitLightRange(light,distance){
@@ -2587,6 +2599,7 @@ const mkRIG=()=>(BIKE&&me.levels)?(()=>{const u=me.levels[0].object.userData;
     m.castShadow=true;m.frustumCulled=false;m.visible=false;pv.add(m);return {pv,rigid,m,b0,b1,a:-jy,b:jy-end,hx}};
   return {ll:mk(u.ll,.075),rl:mk(u.rl,.075),la:mk(u.la,.07,true),ra:mk(u.ra,.07,true),hipY:u.ll.position.y}})():null;
 let RIG=mkRIG();   // dựng lại khi đổi giới tính (setGender)
+me.userData.castRig=RIG;
 const lodHi=on=>{if(!me.levels)return;me.autoUpdate=!on;if(on)me.levels.forEach((l,i)=>l.object.visible=i===0)};   // đạp xe/ngồi: luôn dùng mẫu chi tiết (mẫu LOD xa không có khung xương → tay chân bật về tư thế đứng)
 const rigOn=on=>{lodHi(on);if(RIG)['ll','rl','la','ra'].forEach(k=>{const r=RIG[k];r.rigid.visible=!on;r.m.visible=on;r.pv.rotation.x=0;r.b0.rotation.z=0})};
 const _ik=new THREE.Vector3(),_ip=new THREE.Vector3();
@@ -2769,7 +2782,7 @@ const mkWARD=()=>(CH&&me.levels&&me.levels[0].object.userData.P)?(()=>{
     document.querySelectorAll('#wardgrid button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
     {const ce=document.getElementById('choutfit');if(ce)ce.textContent='Trang phục: '+OUTFITS.find(o=>o.id===id).n}
     try{localStorage.setItem('dthu_outfit',id)}catch(e){}
-    WARD.cur=id}
+    WARD.cur=id;animeMe?.setOutfit(id)}
   return {apply,cur:'school',fs}})():null;
 let WARD=mkWARD();
 // ===== Giới tính nhân vật chính (tab Giới tính): thay bộ phận tại chỗ bằng mẫu nam/nữ theo file tham chiếu (dthu_player.py),
@@ -2785,7 +2798,7 @@ function setGender(g){if(!HAS_PL||!me.levels)return;const fem=g==='f',P=fem?'PF_
   const outfit=WARD?WARD.cur:'school',{skin,hair}=hi.userData;
   hi.clear();const nh=studentHi(fem,skin,hair,false,false,P);[...nh.children].forEach(c=>hi.add(c));hi.userData=nh.userData;
   me.userData={...nh.userData,legK:fem?.65:1};
-  RIG=mkRIG();WARD=mkWARD();if(WARD)WARD.apply(outfit)}
+  RIG=mkRIG();me.userData.castRig=RIG;WARD=mkWARD();animeMe?.setGender(fem);if(WARD)WARD.apply(outfit)}
 // ===== Bảng NHÂN VẬT (nút 👤 / phím O): các mục con dạng tab – Trang phục, Tên hiển thị; chức năng nhân vật mới thêm tab vào đây =====
 {const panel=document.getElementById('wardrobe'),grid=document.getElementById('wardgrid'),ob=document.getElementById('outfit'),hex=c=>'#'+c.toString(16).padStart(6,'0');
   const tab=k=>{panel.querySelectorAll('.ch-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));panel.querySelectorAll('.ch-sec').forEach(s=>s.hidden=s.dataset.sec!==k)};
@@ -2834,7 +2847,7 @@ function setGender(g){if(!HAS_PL||!me.levels)return;const fem=g==='f',P=fem?'PF_
 // • Đèn pha xe đạp: chiều tối / ban đêm sáng theo tốc độ (như đèn dynamo) – dừng xe hoặc đạp chậm thì yếu dần rồi tắt.
 // Lựa chọn túi đồ và các thẻ đã nhặt được nhớ trong trình duyệt (localStorage).
 const BAG=(()=>{const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-  const ON=Object.assign({balo:false,thermos:false,torch:false},ld('dthu_bag',{}));
+  const ON=Object.assign({balo:false,thermos:false,torch:false,jacket:false},ld('dthu_bag',{}));
   const prep=o=>{o.traverse(m=>{if(m.isMesh)m.castShadow=true});return o};
   const balo=ACC.balo?prep(ACC.balo.clone(true)):null,thermos=ACC.thermos?prep(ACC.thermos.clone(true)):null;
   // đèn pin (gói phụ kiện không có → dựng bằng khối): thân nhôm đen, tay cầm cao su, nút đỏ, kính đèn; trục chiếu theo +Z
@@ -2845,6 +2858,7 @@ const BAG=(()=>{const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k))
     const lens=new THREE.Mesh(new THREE.CircleGeometry(.022,20),new THREE.MeshBasicMaterial({color:0x6f6f6f}));lens.position.z=.1082;g.add(lens);
     const L=new THREE.SpotLight(0xfff4dc,0,30,.42,.6,1.3),tg=new THREE.Object3D();L.position.z=.11;tg.position.z=5;g.add(L,tg);L.target=tg;L.visible=false;
     g.traverse(m=>{if(m.isMesh)m.castShadow=true});return {g,L,lens,k:0}})();
+  if(balo)balo.userData.castProp='balo';if(thermos)thermos.userData.castProp='thermos';torch.g.userData.castProp='torch';let jacketOn=null;
   // đèn pha xe đạp: dưới đáy rổ, phía trước phuộc
   const bl=BIKE?(()=>{const g=new THREE.Group();g.position.set(0,-.085,.578);BIKE.fork.add(g);
     const sh=new THREE.Mesh(new THREE.CylinderGeometry(.034,.027,.056,18),new THREE.MeshStandardMaterial({color:0x1b1d21,metalness:.55,roughness:.4}));sh.rotation.x=Math.PI/2;sh.castShadow=true;g.add(sh);
@@ -2874,7 +2888,7 @@ const BAG=(()=>{const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k))
       const bk=new THREE.Mesh(new THREE.BoxGeometry(.036*sc,.022*sc,.01*sc),buckM);bk.position.copy(pts[5]).add(V3(0,0,fs*.006*sc));g.add(bk)}   // khoá điều chỉnh trước ngực
     return g}
   const V=new THREE.Vector3();
-  function wear(){const hi=me.levels&&me.levels[0].object;if(!hi||!hi.userData.la)return;const u=hi.userData,fs=WARD?WARD.fs:1,riding=!!(BIKE&&BIKE.riding),rig=!!(RIG&&RIG.la.m.visible);
+  function wear(){if(animeMe&&jacketOn!==ON.jacket)animeMe.setJacket(jacketOn=!!ON.jacket);const hi=me.levels&&me.levels[0].object;if(!hi||!hi.userData.la)return;const u=hi.userData,fs=WARD?WARD.fs:1,riding=!!(BIKE&&BIKE.riding),rig=!!(RIG&&RIG.la.m.visible);
     if(balo){balo.visible=ON.balo;if(ON.balo){const tor=hi.children.find(c=>c.userData.cn==='torso'),tm=tor&&tor.children.find(c=>c.isMesh);
       if(tm&&balo.userData.fitP!==tm.geometry.uuid){tm.geometry.computeBoundingBox();const bb=tm.geometry.boundingBox,back=tor.position.z+(fs>0?bb.min.z:bb.max.z),sc=u.la.position.y/1.464;
         balo.scale.setScalar(sc);balo.rotation.set(0,fs>0?Math.PI:0,0);balo.position.set(0,u.la.position.y-.45*sc,back-fs*.13*sc);balo.userData.fitP=tm.geometry.uuid;
@@ -2933,7 +2947,7 @@ const BAG=(()=>{const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k))
   const panel=document.getElementById('wardrobe'),tabs=panel.querySelector('.ch-tabs');
   const tb=document.createElement('button');tb.dataset.tab='bag';tb.textContent='🎒 Túi đồ';tabs.appendChild(tb);
   const sec=document.createElement('div');sec.className='ch-sec';sec.dataset.sec='bag';sec.hidden=true;
-  const ITEMS=[['balo','🎒 Balo DThU','Đeo sau lưng',!!balo],['thermos','🧴 Bình giữ nhiệt DThU','Cầm tay trái · khi đạp xe để vào rổ xe',!!thermos],['torch','🔦 Đèn pin','Cầm tay phải · tự sáng khi trời chiều tối / ban đêm · đạp xe để vào rổ',true]];
+  const ITEMS=[['balo','🎒 Balo DThU','Đeo sau lưng',!!balo],['thermos','🧴 Bình giữ nhiệt DThU','Cầm tay trái · khi đạp xe để vào rổ xe',!!thermos],['torch','🔦 Đèn pin','Cầm tay phải · tự sáng khi trời chiều tối / ban đêm · đạp xe để vào rổ',true],['jacket','🧥 Áo khoác DThU','Khoác ngoài đồng phục, tắt để cởi ra',true]];
   sec.innerHTML=ITEMS.filter(i=>i[3]).map(([k,n,d])=>`<label class="ch-sw bag-item"><input type="checkbox" data-k="${k}"><span class="ch-tg"></span><span><b>${n}</b><small>${d}</small></span></label>`).join('')+
     `<div class="bag-cards"><b>🎫 Thẻ giữ xe DThU</b> · <span id="bagcount"></span><div class="bag-bar"><i></i></div>
      <small>20 thẻ xe No.0310 rơi rải rác khắp trường (bản đồ nhỏ có chấm vàng). Đi bộ hoặc đạp xe tới gần để nhặt – thẻ được cất vào túi đồ. Nhặt đủ 20 thẻ nhận giấy khen ghi tên bạn. Bấm vào thẻ để xem.</small>
@@ -3305,7 +3319,9 @@ function setTime(h){
   hour=h;
   const minutes=Math.round(h*60);
   to.value=`${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
+  animeLook.beforeLighting();
   const {elevation,daylight}=lightCampus(h,sky,scene,sun,hemi,renderer);
+  animeLook.apply(h);
   setRiverTime(h,daylight);
   courtyardFill.intensity=daylight*THREE.MathUtils.smoothstep(elevation,.18,.75)*1.07;
   SUN_EL=elevation;
@@ -3771,6 +3787,7 @@ let updateFpsDisplay=()=>{};
     setShadow(Math.min(p.sh,limit.sh));
     renderer.setPixelRatio(automatic?Math.max(minimum,Math.min(pr,renderer.getPixelRatio())):pr);
     CH_LODS.forEach(l=>{if(l.levels[1])l.levels[1].distance=Math.min(p.lod,limit.lod)});
+    animeQuality=q==='low'?'low':q==='med'?'medium':'high';animeCast?.setQuality(animeQuality);animeLook.setQuality(animeQuality);
     camera.far=Math.min(p.far,limit.far);
     camera.updateProjectionMatrix();
   }
@@ -4242,6 +4259,13 @@ document.addEventListener('visibilitychange',()=>{
   lastFrame=nextFrame=0;
   perf.elapsed=perf.frames=0;
 });
+// ===== Gắn lớp hiển thị anime lên khung nhân vật cũ (js/anime-cast.js): khung cũ vẫn điều khiển đi, xe đạp, cầu lông, sút phạt =====
+{const src=await animeSource;if(src)try{
+  animeCast=await loadCast({THREE,gltf:src.gltf,textures:src.maps,mobile:MOBILE,quality:animeQuality});
+  const add=(p,i,chat)=>{const u=p.userData;animeCast.attach(p,{fem:u.fem??(i<46?i%2===0:i<62?(i-46)%3!==0:i%2===0),skin:u.skin,hair:u.hair,style:(i>>1)%3,outfit:i<46?'school':'flf',seed:101+i,chat})};
+  animeMe=animeCast.attach(me,{fem:me.userData.fem??PGEN==='f',hero:true,skin:me.userData.skin,hair:me.userData.hair,outfit:WARD?.cur||'school',style:0,seed:90});
+  animeMe.state=animeState;npcs.forEach((n,i)=>add(n.p,i,false));chat.forEach((p,i)=>add(p,npcs.length+i,true));
+}catch(e){console.warn('Dùng lại sinh viên cũ',e);try{animeCast?.dispose({sources:true})}catch(_){}animeCast=animeMe=null}}
 renderer.setAnimationLoop(now=>{
   if(document.hidden)return;
   const cap=window.__gfx?.cap;
@@ -4299,7 +4323,9 @@ renderer.setAnimationLoop(now=>{
     const r=Math.hypot(camera.position.x-x,camera.position.y-y,camera.position.z-z);
     camera.rotateZ(.02*(1-THREE.MathUtils.smoothstep(r,4,32)));
   }
+  animeLook.beforeLighting();
   bSun(camera.position,hemi,sun,courtyardFill,renderer,hour,THREE.MathUtils.smoothstep(SUN_EL,-.18,.32),SUN_EL,sky,scene);
+  animeLook.apply(hour);
   landscape.update(camera,t);if(Math.abs(camera.position.x-5)<39&&Math.abs(camera.position.z+19)<39)westPool(t);
   updatePostmarks(camera,t,walk&&!PK.on&&!BD.on,SUN_EL<.08,play.got,window.__gfx.low);
   play.refresh(t);
@@ -4318,9 +4344,13 @@ renderer.setAnimationLoop(now=>{
     renderer.shadowMap.needsUpdate=true;
     shadowTime=t;
   }
+  if(animeMe){
+    animeState.riding=!!BIKE?.riding;animeState.sitT=JB.sitT;animeState.airborne=JB.y>0;animeState.vy=JB.v;animeState.badminton=!!BD.on;animeState.penalty=!!PK.on;
+    animeFrame.night=1-THREE.MathUtils.smoothstep(SUN_EL,-.12,.25);animeCast.update(fdt,camera,animeFrame)}
   const playerVisibleBefore=me.visible;
   if(walk&&playerView===2)me.visible=false;
   renderer.render(scene,camera);
+  animeLook.afterRender(dt);
   me.visible=playerVisibleBefore;
   window.__dthuPhoneEngine.render();
   if(!document.body.classList.contains('clean'))drawMini();
