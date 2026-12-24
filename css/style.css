@@ -556,3 +556,17 @@ body.pk-on #ui,body.pk-on #joy,body.pk-on #footacts,body.pk-on #mini,body.pk-on 
   .pk-big{font-size:58px}.pk-hint{top:calc(56px + env(safe-area-inset-top))}.pk-score{gap:10px}.pk-k b{font-size:16px}#pk-start{bottom:calc(70px + env(safe-area-inset-bottom))}}
 @media (max-width:560px){.pk-hint{white-space:normal;width:86vw;text-align:center;border-radius:12px}.pk-pad{width:132px;height:132px}.pk-pad button{padding:10px}.pk-kick{width:86px;height:86px}.pk-tube{height:92px}
   .pk-act{gap:9px}.pk-score{gap:8px}.pk-dots{gap:5px;padding:4px 8px}.pk-k{min-width:44px}}
+
+/* Màn hình thấp (điện thoại xoay ngang): bảng kết quả và giấy chứng nhận vừa trọn màn hình, không khuất nút */
+.pk-f{white-space:nowrap}
+@media (max-height:500px){
+  .pk-panel{width:min(560px,92vw);height:calc(100vh - 62px);aspect-ratio:auto;margin-top:50px;padding:16px 30px 12px;justify-content:center;gap:3px}
+  .pk-cup,#pk-res.lose .pk-cup{width:104px}
+  .pk-ttl{width:210px;margin:0 0 -6px}.pk-ttl span{font-size:22px;padding:4px 18px;margin:10px 0 12px}
+  .pk-stars{width:120px;margin:0}.pk-rank{font-size:13px;margin:0 0 3px;line-height:1.2}
+  .pk-fields{gap:12px}.pk-f{flex:0 0 196px;max-width:none;aspect-ratio:auto;height:36px;font-size:13px;gap:8px;background-size:100% 190%}.pk-f b{font-size:19px}
+  .pk-btns{gap:14px;margin-top:4px}.pk-btns .pk-ib{width:138px}.pk-certb{width:176px;margin-top:-6px}
+  #pk-cert .cb{width:min(calc((100vh - 128px)*1.414 + 26px),calc(100vw - 20px));padding:8px 12px}
+  #pk-cert h3{font-size:13px;margin:4px 36px 6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pk-cert .x{width:28px;height:28px;top:4px;font-size:13px}
+  #pk-cert .row{margin-top:7px}#pk-cert input{padding:7px 10px;font-size:14px}#pk-cert .sv{padding:7px 12px;white-space:nowrap}#pk-cert small{display:none}
+}
