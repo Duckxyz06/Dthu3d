@@ -1043,7 +1043,9 @@ export function createBadminton(api){
       if(e.cancelable) e.preventDefault();
     }
   }
-  function blur(){
+  // 'blur' nghe ở pha capture nên nhận cả blur của nút vừa bị ẩn (Tiếp tục, Vào sân…): chỉ tạm dừng khi cả cửa sổ mất tiêu điểm
+  function blur(e){
+    if(e && e.target!==window) return;
     release(); pause();
   }
   function visibility(){ if(document.hidden) blur(); }

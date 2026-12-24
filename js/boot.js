@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     window.DTHULoad.fail('Hãy chạy python -m http.server 3000 trong thư mục game, rồi mở http://localhost:3000.');
     return;
   }
-  import('./main.js?v=18').catch(error=>{
+  import('./main.js?v=19').catch(error=>{
     console.error(error);
     if(!document.getElementById('loader').classList.contains('failed')){
       window.DTHULoad.fail('Không mở được khuôn viên. Hãy tải lại trang để thử lại.');
