@@ -1,6 +1,53 @@
-window.openExt=u=>{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())location.href=u;else window.open(u,'_blank','noopener')};
-window.DTHULoad={completed:0,total:22,failures:[],update:function(){const n=Math.floor(this.completed/this.total*100);document.getElementById('load-fill').style.width=n+'%';document.getElementById('load-percent').textContent=n+'%';document.querySelector('.progress-track').setAttribute('aria-valuenow',n)},step:function(label,failed){this.completed=Math.min(this.completed+1,this.total-1);if(failed)this.failures.push(label);this.update();document.getElementById('load-status').textContent=this.completed<this.total-1?'Đang tải '+label+'…':'Đã xử lý tài nguyên · Đang dựng khuôn viên 3D…'},ready:function(){this.completed=this.total;this.update();document.getElementById('load-status').textContent=this.failures.length?'Đã sẵn sàng · Một số tài nguyên dùng chế độ dự phòng':'Đã sẵn sàng';setTimeout(()=>document.getElementById('loader').classList.add('done'),350)}};
-setTimeout(()=>{const l=document.getElementById('loader');if(!l.classList.contains('done')&&window.DTHULoad.completed===0&&!window.DTHU_FILEMODE)document.getElementById('load-status').textContent='Đang chờ thư viện. Nếu quá lâu, hãy kiểm tra kết nối Internet.'},25000);
-// Bản tách file (web/, dist-web/) không chạy được khi mở bằng nhấp đúp (file://): trình duyệt chặn nạp module js/main.js và các file mô hình.
-// Thay vì kẹt 0%, hiện hướng dẫn rõ ràng. Bản gộp dthu-3d.html (mã nội tuyến) không có thẻ module src nên không bị ảnh hưởng.
-if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',()=>{if(!document.querySelector('script[type="module"][src]'))return;window.DTHU_FILEMODE=true;const s=document.getElementById('load-status');if(s)s.innerHTML='Bản tách file này cần chạy qua máy chủ web (đưa lên host, hoặc chạy <b>python -m http.server</b> trong thư mục này rồi mở <b>http://localhost:8000</b>).<br>Muốn mở bằng nhấp đúp, hãy dùng file <b>dthu-3d.html</b> trong gói DThU-3D-html.zip.'});
+window.openExt=url=>{
+  const capacitor=window.Capacitor;
+  if(capacitor?.isNativePlatform?.())location.href=url;
+  else window.open(url,'_blank','noopener');
+};
+
+window.DTHULoad={
+  completed:0,
+  total:23,
+  failures:[],
+  update(){
+    const percent=Math.floor(this.completed/this.total*100);
+    document.getElementById('load-fill').style.width=percent+'%';
+    document.getElementById('load-percent').textContent=percent+'%';
+    document.querySelector('.progress-track').setAttribute('aria-valuenow',percent);
+  },
+  step(label,failed){
+    this.completed=Math.min(this.completed+1,this.total-1);
+    if(failed)this.failures.push(label);
+    this.update();
+    document.getElementById('load-status').textContent=this.completed<this.total-1
+      ?'Đang tải '+label+'…':'Đang dựng khuôn viên 3D…';
+  },
+  ready(){
+    this.completed=this.total;
+    this.update();
+    document.getElementById('load-status').textContent=this.failures.length
+      ?'Đã sẵn sàng · Một số tài nguyên đang dùng bản dự phòng':'Đã sẵn sàng';
+    setTimeout(()=>{
+      const loader=document.getElementById('loader');
+      loader.classList.add('done');
+      loader.setAttribute('aria-hidden','true');
+    },250);
+  },
+  fail(message){
+    const loader=document.getElementById('loader');
+    loader.classList.add('failed');
+    document.getElementById('load-status').textContent=message;
+  },
+};
+
+document.addEventListener('DOMContentLoaded',()=>{
+  if(location.protocol==='file:'){
+    window.DTHULoad.fail('Hãy chạy python -m http.server 3000 trong thư mục game, rồi mở http://localhost:3000.');
+    return;
+  }
+  import('./main.js?v=16').catch(error=>{
+    console.error(error);
+    if(!document.getElementById('loader').classList.contains('failed')){
+      window.DTHULoad.fail('Không mở được khuôn viên. Hãy tải lại trang để thử lại.');
+    }
+  });
+});

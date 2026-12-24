@@ -1,0 +1,356 @@
+/* Khuôn viên 3D · Sổ hành trình */
+.journey{
+ --ink:#103635;--paper:#fff8e8;--honey:#ffcd70;--sea:#8ee1cb;
+ --glass:linear-gradient(135deg,#123738f5,#0a252af5);
+ --thin:1px solid #ebfbef40;--shadow:0 5px 15px #001c2044,inset 0 1px #ffffff0d;
+ --edge:max(20px,env(safe-area-inset-left));--top:max(18px,env(safe-area-inset-top));
+ --end:max(20px,env(safe-area-inset-right));--bot:max(18px,env(safe-area-inset-bottom));
+ --dockY:calc(var(--bot) + 34px);--panelY:calc(var(--dockY) + 78px);
+ --accent:var(--honey);--campus-gold:var(--honey);--campus-panel:#102e31f7;
+}
+.journey button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.journey button:focus-visible,.journey a:focus-visible{outline:3px solid #6ff3db;outline-offset:1px}
+.journey .symbol,.journey .hud-icon{width:20px;height:20px;display:block;flex:none}
+.journey [data-icon]{display:inline-flex;align-items:center;justify-content:center}
+.journey [data-icon] svg,.journey button > *{pointer-events:none}
+.journey #hint,.journey #legend,.journey #ui [hidden],.journey #card[hidden],.journey #tod[hidden]{display:none!important}
+body.journey #ui{inset:0!important;display:block;pointer-events:none;z-index:26}
+#ui button,#ui #pocket,#ui .btns{pointer-events:auto}
+.journey #ui .title,.journey #ui #dock,.journey #ui #overflow,.journey #ui #views,
+#journal,#tools,#daybutton,#navbar,.journey #tod,.journey #card,.journey #side,.journey #quick,
+#shotmenu,#panel,.journey #settings .glass,.journey #wardrobe{
+ background:var(--glass);border:var(--thin);box-shadow:var(--shadow);color:var(--paper);
+ border-radius:17px;box-sizing:border-box;
+}
+.journey #ui button{font:700 13px/1.35 "Be Vietnam Pro",sans-serif;letter-spacing:normal;white-space:nowrap}
+.journey #ui .title{display:flex;position:absolute;left:var(--edge);top:var(--top);padding:9px 18px 9px 10px;max-width:280px;gap:11px;border-radius:16px}
+.journey #ui .title img{width:42px;height:42px;border:1px solid #fff9}
+.journey #ui .title .campus-name{display:block;min-width:0}
+.journey #ui .title b{font-size:15px;letter-spacing:-.025em;margin:0}
+.journey #ui .title .subline{display:flex;align-items:center;gap:4px;margin-top:3px}
+.journey #ui .title .subline .symbol{width:13px;height:13px;color:var(--honey)}
+.journey #district{display:block;color:#c6e1d7;font-size:11px;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+.journey #ui .title .settings-icon{display:none}
+#pocket{display:flex;position:absolute;right:var(--end);top:var(--top);align-items:center;gap:10px}
+#tools,#daybutton{display:flex;align-items:center;gap:3px;padding:4px;border-radius:14px;height:50px}
+#ui #tools button,#ui #quick button,#pauseRoute,#navx,#ui header button,#side header button,#card #cx{
+ display:inline-flex;justify-content:center;align-items:center;padding:0;position:static;
+ width:40px;height:40px;background:transparent;box-shadow:none;border:0;color:var(--paper);border-radius:10px;opacity:1}
+#ui #tools button:hover,#ui #quick button:is(.on,:hover),#ui #daybutton.on,#ui header button:hover,#pauseRoute:hover,#navx:hover,#card #cx:hover,#side header button:hover{
+ background:#ffffff22;color:var(--honey)}
+#ui #tools .t,#ui #quick .t{display:none}
+#ui #tools #sndb.off{color:#bbd4cf}
+#daybutton{padding:0 11px 0 14px;gap:8px;font-variant-numeric:tabular-nums}
+#dayglyph{color:var(--honey)}
+#daybutton i svg{width:14px}
+#digital{font-size:14px}
+.journey #tod,body.walking.journey #tod{position:fixed;inset:calc(var(--top) + 58px) var(--end) auto auto;transform:none;z-index:40;display:grid;gap:9px;padding:11px}
+#tod .time-range{display:flex;justify-content:space-between;gap:14px;padding:0 5px}
+.journey #tod input{width:100%;flex:1}
+.journey #tod button{height:36px;font-size:12px}
+.journey #tod button span{display:inline}
+#journal{display:flex;position:fixed;left:var(--edge);top:calc(var(--top) + 74px);gap:10px;align-items:center;padding:7px 12px 7px 8px;text-align:left}
+.notebook{width:43px;height:46px;filter:drop-shadow(0 2px 2px #0003)}
+#journal .symbol{width:15px;color:#d6e5de}
+#journal .journey-copy{min-width:106px}
+#journal b{font-size:13px}
+.stamp-line,#segments{display:flex;align-items:center;gap:8px}
+.stamp-line{margin-top:4px}
+#score{font-size:11px;color:#cae5dc;font-weight:700}
+#segments{flex:1;gap:3px}
+#segments i{height:5px;background:#ffffff34;flex:1;border-radius:2px}
+#segments i.found{background:var(--honey)}
+#journal:hover,#daybutton:hover{border-color:var(--honey)}
+.journey #ui #dock,.journey #ui #views,.journey #ui #overflow,.journey #guide,#press{position:fixed;left:50%;transform:translateX(-50%)}
+.journey #ui #dock{bottom:var(--dockY);width:max-content;align-items:center;flex-wrap:nowrap;gap:4px;padding:7px;max-width:calc(100vw - 16px);border-radius:20px;overflow:visible}
+.journey #ui #dock button,.journey #ui #overflow .more{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ width:auto;min-height:47px;height:auto;padding:0 17px;color:var(--paper);background:transparent;
+ border:none;border-radius:13px;box-shadow:none;overflow:visible;text-shadow:none;flex:none}
+.journey #ui #dock .t,.journey #ui #overflow .t{display:inline}
+.journey #ui #dock button:is(:hover,.on),.journey #ui #overflow button:is(:hover,.on){background:#ffffff16;color:var(--honey)}
+.journey #ui #dock #walk{padding:0 22px;font-weight:800;font-size:14px;color:#21312d;background:linear-gradient(180deg,#ffda8e,#ffbf53);box-shadow:inset 0 -3px #c58531,0 2px 8px #131e232b}
+.journey.walking #ui #dock #walk{background:linear-gradient(#acf1d8,#81d7bd);box-shadow:inset 0 -3px #419a86}
+.journey #ui #dock #walk:hover{filter:brightness(1.09)}
+.journey #ui #dock button:active,.journey #tools button:active{transform:scale(.96)}
+.journey.walking #ui #dock #tour,.journey:not(.walking) #ui #dock #bike,.journey:not(.walking) #quick{display:none}
+.journey #quick{position:fixed;display:flex;align-items:center;top:calc(var(--top) + 58px);right:var(--end);padding:4px;gap:2px;border-radius:14px;pointer-events:auto}
+#guide{display:flex;align-items:center;justify-content:center;gap:14px;pointer-events:none;bottom:var(--bot);font-size:11.5px;line-height:22px;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 7px #000c}
+#guide i{display:block;background:var(--honey);border-radius:50%;width:4px;height:4px}
+.journey #ui kbd,#keys-help kbd{font:700 11px "Be Vietnam Pro",sans-serif;padding:2px 6px;color:#fffaed;background:#11292cc9;border-radius:5px;box-shadow:0 0 0 1px #fff4;margin-right:4px}
+#guide span{font-weight:700}
+#ui #press{display:inline-flex;gap:7px;align-items:center;bottom:var(--panelY);padding:12px 19px;background:var(--honey);border:none;box-shadow:var(--shadow);color:var(--ink);border-radius:14px;font-weight:800}
+#ui #press:hover{background:#ffdc92}
+#ui #press kbd{background:var(--ink);padding:4px 7px}
+.journey #ui :is(#views,#overflow){position:fixed;display:none;bottom:var(--panelY);padding:12px;max-height:calc(100dvh - var(--panelY) - var(--top) - 5px);overflow:auto;gap:7px;align-items:stretch;max-width:calc(100vw - 24px);width:650px;grid-template-columns:repeat(4,1fr);z-index:3}
+.journey.menu-places #ui #views,.journey.menu-more #ui #overflow{display:grid}
+.journey #ui #overflow{width:395px;grid-template-columns:1fr 1fr}
+.journey #ui #overflow button.more{min-height:42px;background:#ffffff0d;justify-content:start;padding:0 12px;border-radius:9px}
+.journey #ui header,#side header,dialog header{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;font:800 17px "Be Vietnam Pro",sans-serif;padding:0 3px 0 6px}
+.journey #ui #views button[data-v]{display:flex;align-items:flex-end;justify-content:flex-start;min-width:0;min-height:88px;box-sizing:border-box;width:100%;background-size:cover;background-position:center;box-shadow:none;border:1px solid #ffffff2b;border-radius:11px;color:white;padding:10px;text-shadow:0 1px 4px #0e1d1d}
+.journey #ui #views button[data-v]:hover{border-color:var(--honey);color:var(--honey)}
+#ui .btns header button.dismiss,#side header button.dismiss{width:33px;height:33px;padding:0;border:0;background:#ffffff0a}
+.journey:is(.menu-places,.menu-more) :is(#press,#quick),body:has(#tod:not([hidden])) #quick,body:has(#side:not([hidden])) #journal{visibility:hidden}
+body.journey #side,body.journey #card{
+  border-radius:17px;top:calc(var(--top) + 74px);width:min(350px,100vw - 24px);max-height:calc(100dvh - var(--top) - var(--panelY) - 75px);padding:15px;z-index:34;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#669489 transparent
+}
+body.journey #side{left:var(--edge);bottom:var(--panelY);gap:10px}
+.journey #side header{padding:0}
+#side .searchbox{display:flex;gap:7px;align-items:center;border:var(--thin);background:#ffffff0a;padding:3px 9px;border-radius:11px}
+#side .searchbox:focus-within{border-color:var(--sea)}
+#side .searchbox i{color:var(--sea)}
+#side #q{background:none;padding:8px 0;border:0;font:400 14px "Be Vietnam Pro";color:#fff}
+#side #q::placeholder{color:#a3c0bc}
+#q:placeholder-shown + #clearQ{visibility:hidden}
+#clearQ{border:0;background:none;padding:0;width:26px;height:34px}
+#shortlist{display:flex;gap:5px}
+#shortlist button{padding:7px 10px;background:#ffffff11;border:0;font-size:11px;font-weight:700}
+#dir a{display:flex;padding:9px 10px;font-size:13px;color:var(--paper);cursor:pointer;gap:6px}
+#dir a::after{content:'›';font-size:17px;line-height:1;margin-left:auto;color:#a1ccc8}
+#dir h4{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--sea)}
+body.journey #card{right:var(--end);left:auto;bottom:auto}
+body.journey #card #cx{position:absolute;top:10px;right:10px}
+#cd{font-size:13px}
+#card #cc{font-weight:700;margin:9px 0}
+#card .acts{margin-top:13px;display:grid;grid-template-columns:1fr 1fr}
+#card .acts button{padding:11px 4px;font:700 12px "Be Vietnam Pro";background:#254849}
+#card .acts #cwalk{grid-area:1/1;background:var(--honey);color:var(--ink)}
+#card .acts #cfly{background:#254849;color:var(--paper);border-color:#fff3}
+#card .acts button:hover,#shortlist button:hover{filter:brightness(1.35)}
+.journey #panel{bottom:var(--panelY);z-index:32;max-height:60dvh;overflow:auto}
+.journey #navbar{display:flex;position:fixed;top:var(--top);width:min(368px,100vw - 24px);padding:7px 9px 8px 12px;overflow:hidden;gap:6px;border-radius:15px;z-index:29;max-width:none;font-size:13px;white-space:nowrap}
+.journey #navbar::after{content:'';height:3px;width:var(--travel,0%);background:var(--sea);position:absolute;bottom:0;left:0;transition:width .2s}
+.journey #navbar[hidden],#navbar.done :is(#pauseRoute,#compass,#navx),#navbar.done::after{display:none}
+#navbar #compass{color:var(--honey);padding:4px}
+#navt{flex:1;min-width:30px}
+#navbar.done #navt{white-space:normal;line-height:1.5;padding:6px}
+#navbar button{flex:none}
+.journey #spd{bottom:var(--panelY);border-radius:12px;font:700 14px "Be Vietnam Pro"}
+body:has(#press:not([hidden])) #spd{visibility:hidden}
+.journey #joy,.journey #footacts button{background:#082a303d;border:2px solid #fff9;box-shadow:0 4px 12px #08212644,inset 0 0 18px #001b2030;touch-action:none}
+.journey #joy i{background:#f4fff2bb}
+.journey #footacts button{background:#0f313ac7;width:52px;height:52px}
+.journey #footacts button:is(.on,:active){background:var(--ink);border-color:var(--honey)}
+.journey #mini:not(.big){padding:4px!important;background:#092c30ed!important;border:2px solid #efeddca6!important;box-shadow:var(--shadow)!important;transition:none!important}
+.journey #mini canvas{object-fit:fill!important}
+.journey #mini:not(.big) #mxb,.journey.map-shape-circle #mini:not(.big) #mxb{
+  display:flex;justify-content:center;align-items:center;padding:0;left:50%!important;top:5px!important;width:25px!important;height:25px!important;
+  transform:translateX(-50%);background:#0f302fdb;border:1px solid #fff5;border-radius:50%}
+#mxb .symbol{width:14px;height:14px}
+.journey #mini.big #mxb{padding:0;display:grid;place-items:center}
+.journey #mini.big #mxb .symbol{width:23px;height:23px}
+.journey.map-pos-top-right #mini:not(.big){right:var(--end)!important;top:calc(var(--top) + 118px)!important}
+.journey.map-pos-bottom-left #mini:not(.big){left:var(--edge)!important}
+.journey.map-pos-bottom-left.walking #joy{bottom:194px}
+.journey.btn-pos-bottom-right.map-pos-bottom-right #footacts{bottom:182px!important}
+body.journey :is(#liftbtn,#liftpanel,#pk-start){bottom:var(--panelY)}
+.journey:is(.menu-places,.menu-more) :is(#mini:not(.big),#footacts,#joy),body:has(#card:not([hidden]),#side:not([hidden])) :is(#mini:not(.big),#quick,#footacts){visibility:hidden}
+
+/* Paper journal, issued from the hand press */
+.journey dialog{
+  color:var(--ink);width:min(548px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);
+  background:var(--paper);border:0;border-radius:21px;box-shadow:0 20px 68px #041c24a8;
+  padding:0;box-sizing:border-box;overscroll-behavior:contain;scrollbar-width:thin
+}
+dialog::backdrop{background:#06191780}
+.journey dialog header{position:relative;isolation:isolate;padding:20px 24px;background:#15474a;color:var(--paper);overflow:hidden}
+.journey dialog header:after{content:'';position:absolute;width:235px;height:190px;z-index:-1;background:repeating-radial-gradient(ellipse at 64% 65%,transparent 0 6px,#c1ead826 6px 7px,transparent 7px 12px);right:-37px;top:0;transform:rotate(-35deg)}
+.journey dialog header small{display:block;font-size:10px;letter-spacing:.17em;color:var(--honey);margin-bottom:5px}
+.journey dialog header b{font-size:26px;letter-spacing:-.04em}
+.journey dialog header button{padding:8px;color:var(--paper);border:1px solid #fffae052;border-radius:50%;background:#082f3366}
+#bookbody{padding:20px 24px}
+#instructions{font-size:13px;line-height:1.6;margin:0 0 16px}
+#stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#stamps button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px 9px;border-radius:14px;color:#54655e;background:#f6efdc;border:1.5px dashed #ccd0bc;font-size:11px;font-weight:700}
+#stamps button[aria-pressed=true]{background:#f9e7b6;border:1.5px solid #cc9443;color:#283f36}
+#stamps button:hover{border-color:#d79a37}
+#stamps canvas{width:90%;height:auto;opacity:.34;filter:grayscale(1)}
+#stamps button[aria-pressed=true] canvas{opacity:.8;filter:none}
+#stamps button.collected canvas{opacity:1;filter:none;transform:rotate(-8deg)}
+#stamps button.collected:after{content:'✓';position:absolute;top:-5px;right:-3px;width:19px;height:19px;background:#208669;color:white;border:2px solid var(--paper);border-radius:50%;font:800 13px/19px "Be Vietnam Pro",system-ui}
+#ticket{border-top:2px dashed #d8d6bc;display:grid;grid-template-columns:46% 1fr;align-items:center;gap:18px;margin:20px 0;padding-top:20px}
+#scenePic{aspect-ratio:1.8;background-size:cover;background-position:center;box-shadow:0 1px 6px #6d4d2433;border:5px solid white;transform:rotate(-2deg);border-radius:5px}
+#sceneInfo{display:grid;gap:6px}
+#sceneInfo small{font-size:10px;letter-spacing:.14em;color:#617469;font-weight:800}
+#sceneInfo b{font-size:21px;letter-spacing:-.035em;line-height:1.2}
+#sceneInfo span{display:flex;align-items:center;gap:5px;color:#28755e;font-size:13px;font-weight:700}
+#bookActions{display:flex;justify-content:stretch;gap:10px}
+#bookActions button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1 0 auto;padding:13px 10px;background:none;border:1px solid #b5bfae;border-radius:12px;color:var(--ink);font-weight:700}
+#bookActions button.primary{background:#175352;color:#fffde8;border-color:transparent}
+#bookActions button:hover{box-shadow:inset 0 0 0 2px #cf9d47}
+#storage:not(:empty){display:block;font-size:11px;padding-top:10px}
+#instructions-list{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#instructions-list div{display:flex;align-items:center;font-size:12px;gap:3px}
+#instructions-list kbd{background:#21504a}
+#instructions-list p{grid-column:1/-1;margin:6px 0 0;font-size:12px;line-height:1.6}
+
+@media (min-width:981px) and (pointer:fine){
+ .journey #joy{opacity:.56}
+}
+@media (max-width:1024px){
+ .journey #ui #dock button{padding:0 11px;font-size:12px;gap:5px}
+ .journey #ui #dock #walk{font-size:13px;padding:0 16px}
+ .journey #navbar{width:min(325px,calc(100vw - 46px));top:calc(var(--top) + 68px)}
+}
+@media (max-width:929px),(max-height:575px){
+ .journey{--top:max(10px,env(safe-area-inset-top));--bot:max(10px,env(safe-area-inset-bottom));--edge:max(10px,env(safe-area-inset-left));--end:max(10px,env(safe-area-inset-right));--dockY:var(--bot);--panelY:calc(var(--dockY) + 76px)}
+ .journey #guide,#ui #press kbd{display:none}
+ .journey #ui .title{border-radius:13px;padding:5px 11px 5px 5px;gap:8px}
+ .journey #ui .title img{width:34px;height:34px}
+ .journey #ui .title b{font-size:13px}
+ .journey #ui #district{font-size:10px}
+ .journey #ui #journal{top:calc(var(--top) + 56px);padding:4px 8px;border-radius:12px;gap:5px}
+ #journal .notebook{width:34px;height:39px}
+ #journal .journey-copy{min-width:95px}
+ #journal b{font-size:12px}
+ #journal .stamp-line{margin:2px 0 0}
+ #journal .symbol{display:none}
+ .journey #ui #dock{padding:5px;gap:0;border-radius:18px}
+ .journey #ui #dock button,.journey #ui #dock #walk{min-height:51px;width:74px;font-size:10.5px;flex-direction:column;gap:3px;padding:5px 0 6px;line-height:1.3}
+ .journey #ui #dock .symbol,.journey #ui #dock .hud-icon{width:20px;height:20px}
+ .journey #pocket{gap:6px}
+ #tools,#daybutton,.journey #ui #quick{height:44px;padding:2px;gap:0;border-radius:12px}
+ #ui #tools button,#ui #quick button{height:38px;width:38px}
+ .journey #ui #quick{top:calc(var(--top) + 56px)}
+ #daybutton{padding:0 7px;gap:5px}
+ #daybutton #digital{font-size:12px}
+ #daybutton i{display:none}
+ .journey #tod,body.walking.journey #tod{top:calc(var(--top) + 50px)}
+ .journey #ui #views{grid-template-columns:repeat(3,1fr);width:510px;max-height:calc(100dvh - var(--panelY) - var(--top) - 10px)}
+ .journey #ui #views button[data-v]{font-size:12px;min-height:67px}
+ .journey #navbar{width:300px;font-size:12px;padding:3px 6px}
+ body.journey #side,body.journey #card{top:calc(var(--top) + 55px);max-height:calc(100dvh - var(--top) - var(--panelY) - 56px)}
+ .journey #footacts button{width:47px;height:47px}
+ .journey #joy{width:104px;height:104px;left:var(--edge);bottom:calc(var(--bot) + 86px)}
+ .journey #joy i{width:39%;height:39%}
+ .journey #ui #overflow button.more{font-size:12px;line-height:1.2}
+ .journey.map-shape-circle #mini:not(.big){width:102px!important;height:102px!important;box-sizing:border-box}
+ .journey.map-shape-circle #mini:not(.big) canvas{width:94px!important;height:94px!important}
+ .journey.map-pos-bottom-right #mini:not(.big){right:var(--end)!important}
+ .journey.map-pos-bottom-left.walking #joy{bottom:calc(var(--bot) + 142px)}
+ .journey #press{font-size:12px;padding:11px 13px}
+}
+@media(max-width:779px),(max-height:575px){
+ .journey.map-pos-bottom-right #mini:not(.big),.journey.map-pos-bottom-left #mini:not(.big){bottom:var(--panelY)!important}
+ .journey.map-pos-bottom-right.btn-pos-right #footacts,.journey.map-pos-bottom-right.btn-pos-bottom-right #footacts{bottom:calc(var(--panelY) + 116px)!important;right:var(--end)!important}
+ .journey.map-pos-bottom-left.walking #joy{bottom:calc(var(--panelY) + 118px)}
+ .journey #ui #quick{right:var(--end)}
+ .journey #ui #quick .hud-icon{width:18px;height:18px}
+ .journey #ui #dock .hud-icon{margin:0}
+ .journey #navbar{top:calc(var(--top) + 110px)}
+ .journey #ui #views,.journey #ui #overflow{max-height:calc(100dvh - var(--panelY) - var(--top) - 4px);padding:10px}
+ .journey #ui #views button[data-v]{padding:7px 5px;font-size:11px;white-space:normal;text-align:left}
+ .journey #ui #overflow .more{justify-content:flex-start;font-size:12px;gap:6px;padding:0 8px}
+ #ui #press kbd{display:none}
+ body:has(#navbar:not([hidden])) #journal{visibility:hidden}
+}
+@media(max-width:570px){
+ .journey #ui .title{padding:4px}
+ .journey #ui .title .campus-name{display:none}
+ .journey #ui #journal{top:calc(var(--top) + 52px)}
+ .journey #ui #quick{top:calc(var(--top) + 52px)}
+ .journey #ui #dock{width:calc(100vw - var(--edge) - var(--end))}
+ .journey #ui #dock button,.journey #ui #dock #walk{font-size:clamp(9px,2.69vw,11px);width:20%;padding:5px 0 6px}
+ .journey #ui #views button[data-v]{min-height:66px;font-size:clamp(10px,2.75vw,12px)}
+ .journey #navbar{top:calc(var(--top) + 51px);left:var(--edge);transform:none;width:calc(100vw - var(--edge) - var(--end));gap:2px}
+ body:has(#navbar:not([hidden])) #ui #quick{top:calc(var(--top) + 108px)}
+ .journey #navbar #navt{font-size:12px}
+ .journey #ui #press .symbol{width:17px}
+ .journey #ui #press{font-size:12px}
+ .journey #spd{bottom:calc(var(--panelY) + 24px)}
+ .journey #ui #tools button,.journey #ui #quick button{width:39px}
+ .journey #card,.journey #side{width:calc(100vw - var(--edge) - var(--end))!important}
+ .journey #side #q{font-size:16px}
+ .journey #side #shortlist button{padding:8px 7px}
+ .journey #ui #overflow .more{font-size:11px;padding:0 5px}
+ .journey #ui #overflow .hud-icon{height:17px;width:17px}
+ .journey #footacts{gap:8px}
+ .journey #footacts #sit,.journey #footacts #stand,.journey #footacts #wheelie{margin-bottom:0}
+ .journey #ui #journal .journey-copy{min-width:85px}
+ #bookbody{padding:14px}
+ #stamps{gap:4px}
+ #stamps button{font-size:clamp(8px,2.3vw,10px);border-radius:10px;padding:5px 0;gap:2px}
+ #ticket{gap:12px;margin:15px 0;padding-top:16px}
+ #sceneInfo b{font-size:17px}
+ #sceneInfo span{font-size:12px}
+ .journey dialog header{padding:16px}
+ .journey dialog header b{font-size:22px}
+ #bookActions{gap:6px}
+ #bookActions button{padding:12px 6px;font-size:12px;gap:5px}
+ #bookActions .symbol{width:16px}
+ #instructions-list{grid-template-columns:1fr}
+}
+@media(max-width:360px){
+ #journal .notebook{width:27px}
+ .journey #ui #quick button,.journey #ui #tools button{width:34px}
+ .journey #ui #dock button,.journey #ui #dock #walk{font-size:8.6px}
+ #bookActions button{font-size:11px}
+}
+@media(max-height:575px) and (orientation:landscape){
+ .journey #ui #dock button,.journey #ui #dock #walk{width:65px;font-size:9px;min-height:42px}
+ .journey #ui #views{grid-template-columns:repeat(4,1fr);width:530px}
+ .journey #ui #views button[data-v]{min-height:52px}
+ .journey #navbar{width:275px;top:calc(var(--top) + 54px)}
+ .journey #ui #press{bottom:calc(var(--bot) + 62px)}
+ .journey #ui #journal{top:calc(var(--top) + 53px)}
+ .journey #joy{width:94px;height:94px;bottom:var(--bot)}
+ .journey.map-pos-bottom-right #mini:not(.big){bottom:var(--bot)!important}
+ .journey.map-pos-bottom-right.btn-pos-right #footacts,.journey.map-pos-bottom-right.btn-pos-bottom-right #footacts{bottom:calc(var(--bot) + 116px)!important}
+ .journey #footacts button{width:41px;height:41px}
+ .journey #footacts #sit,.journey #footacts #stand,.journey #footacts #wheelie{margin-bottom:0}
+ .journey #side #shortlist{display:none}
+ .journey #side #dir{min-height:80px}
+ .journey #ui #overflow .more{min-height:38px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .journey dialog[open]{animation:open-journal .16s ease-out}
+ @keyframes open-journal{from{opacity:.2;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+}
+
+/* Bound the minimap before the first canvas repaint, including the expansion frame. */
+body.journey #mini,body.journey #mini.big{transition:none!important}
+.journey #mini.big #mleg{flex-wrap:wrap;gap:4px 14px;line-height:1.4;font-size:11px;padding:5px;box-sizing:border-box;color:#e6f4ed}
+.journey #mini.big #mleg span{white-space:normal}
+.journey #loader .loading-panel{width:min(610px,88vw)}
+.journey #loader .loading-campus{font-size:clamp(23px,5.1vw,50px);letter-spacing:-.04em;white-space:nowrap}
+.journey #loader .loading-meta,.journey #loader #load-status,.journey #loader #load-percent{font-family:inherit}
+.journey #ui #dock .hud-icon,.journey #ui #overflow .hud-icon{margin:0}
+.journey #ui #dock #walk:disabled{opacity:.6}
+.journey #ui #dock .on,.journey #ui #overflow button.on{color:var(--honey)}
+.journey #ui #dock .symbol{display:block}
+.journey #ui #dock #tour .symbol{margin:0}
+.journey #mini:not(.big) #mleg{display:none!important}
+.journey #card .cat{background:#9ce3ce!important;color:#0d3936}
+.journey #joy i{margin:0;translate:-50% -50%}
+.journey #shotmenu button,.journey #settings button:not(.on){color:#fff7e5;background:#234747;border:1px solid #ffffff27}
+.journey #shotmenu button:hover,.journey #settings button:not(.on):hover{border-color:var(--honey)}
+.journey #settings .x{padding:0}
+#ui #tools button,#ui #quick button{cursor:pointer}
+.journey #footacts button{touch-action:none}
+.journey #footacts svg{stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+body:has(#settings:not([hidden]),#dphone.show,#card:not([hidden]),#wardrobe:not([hidden])) #press{display:none!important}
+body:has(#side:not([hidden]),#card:not([hidden])) #navbar{visibility:hidden}
+@media(max-width:779px),(max-height:575px){
+ .journey #ui #press{bottom:calc(var(--panelY) + 72px)}
+ .journey #footacts #sit,.journey #footacts #stand,.journey #footacts #wheelie{margin-bottom:0}
+}
+@media(max-width:570px){
+ .journey #footacts button{width:44px;height:44px}
+ .journey.map-pos-bottom-right.btn-pos-right #footacts,.journey.map-pos-bottom-right.btn-pos-bottom-right #footacts{bottom:calc(var(--panelY) + 108px)!important}
+ .journey #ui #quick button,#ui #tools button{touch-action:manipulation}
+ .journey #mini.big #mleg{font-size:10px}
+ body:has(#card:not([hidden])) #journal{visibility:hidden}
+}
+@media(max-height:575px) and (orientation:landscape){
+ .journey #ui #press{bottom:calc(var(--bot) + 66px)}
+}
+@media(max-width:570px) and (orientation:portrait){
+ .journey #ui #press{left:var(--edge);transform:none;max-width:calc(100vw - 120px);bottom:calc(var(--panelY) + 123px);font-size:12px;padding:10px 14px;gap:6px}
+ .journey.map-pos-bottom-left #ui #press{left:auto;right:var(--end);bottom:var(--panelY)}
+}
+@media (max-height:740px) and (orientation:portrait){
+ .journey #ui #press{bottom:calc(var(--panelY) + 106px);font-size:11px;gap:4px;padding:10px}
+ .journey #footacts button{width:41px;height:41px}
+ .journey #joy{width:87px;height:87px}
+}

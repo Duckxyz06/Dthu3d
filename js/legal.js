@@ -6,7 +6,7 @@ const TERMS_VERSION='1.0',TERMS_DATE='29/11/2026',KEY='dthu_terms';
 const native=()=>{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())};
 // trang web đầy đủ (GitHub Pages) – cũng là URL chính sách quyền riêng tư khai trên Google Play
 const SITE='https://duckxyz06.github.io/Dthu3d/',PAGES=[SITE+'dieu-khoan.html',SITE+'quyen-rieng-tu.html'];
-const openWeb=i=>{const u=location.hostname==='duckxyz06.github.io'?PAGES[i].replace(SITE,''):PAGES[i];
+const openWeb=i=>{const u=native()?PAGES[i]:PAGES[i].replace(SITE,'');
  if(window.openExt)window.openExt(u);else window.open(u,'_blank','noopener')};
 const get=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
 const SECTIONS=[
@@ -17,7 +17,7 @@ const SECTIONS=[
   <p><b>5. Thay đổi.</b> Khi điều khoản thay đổi, ứng dụng sẽ hỏi lại sự đồng ý của bạn.</p>`],
  ['Quyền riêng tư',`<p><b>Không thu thập.</b> Ứng dụng không có tài khoản, quảng cáo, công cụ phân tích hay theo dõi; không gửi dữ liệu cá nhân của bạn đi đâu.</p>
   <p><b>Lưu trên máy.</b> Tên nhân vật, trang phục, cài đặt, ảnh/video tạo từ cảnh 3D và lần đồng ý điều khoản chỉ nằm trên thiết bị của bạn.</p>
-  <p><b>Quyền truy cập.</b> Chỉ dùng Internet để mở website của trường khi bạn bấm vào liên kết. Bản web tải phông chữ và thư viện 3D từ máy chủ bên thứ ba (Google Fonts, jsDelivr).</p>
+  <p><b>Quyền truy cập.</b> Chỉ dùng Internet để mở website của trường khi bạn bấm vào liên kết. Bản web tải phông chữ và thư viện 3D cùng với các tệp game.</p>
   <p><b>Quyền của bạn.</b> Bấm "Xoá dữ liệu trên máy" để xoá toàn bộ dữ liệu ứng dụng đã lưu trên thiết bị này bất cứ lúc nào.</p>`],
  ['Ghi công',`<p><b>Logo, tên trường, hình ảnh khuôn viên.</b> Thuộc Trường Đại học Đồng Tháp.</p>
   <p><b>Logo Đoàn Thanh niên, Hội Sinh viên.</b> Thuộc các tổ chức tương ứng.</p>

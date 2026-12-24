@@ -3,52 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&display=swap" rel="stylesheet">
-<title>University Map Simulator — DThU</title>
-<link rel="stylesheet" href="css/style.css?v=1795977165">
+<title>Đại học Đồng Tháp · Khuôn viên 3D</title>
+<link rel="icon" href="textures/dthu-logo.png">
+<link rel="stylesheet" href="css/be-vietnam-pro.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/campus-hud.css?v=16">
+<link rel="stylesheet" href="css/journey.css?v=16">
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}
 </script>
 </head>
-<body>
+<body class="journey">
 <div id="loader" role="status" aria-live="polite">
  <div class="loading-art" aria-hidden="true"></div>
  <div class="loading-panel">
+  <b class="loading-campus">Đại học Đồng Tháp</b>
+  <span class="loading-caption">Khuôn viên 3D · Hành trình năm con dấu</span>
   <div class="progress-track" role="progressbar" aria-label="Tiến độ chuẩn bị game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="load-fill"></div></div>
-  <div class="loading-meta"><span id="load-status">Đang kết nối thư viện và chuẩn bị tài nguyên…</span><span id="load-percent">0%</span></div>
+  <div class="loading-meta"><span id="load-status">Đang chuẩn bị khuôn viên…</span><span id="load-percent">0%</span></div>
  </div>
 </div>
-<script src="js/boot.js"></script>
+<script src="js/boot.js?v=16"></script>
 <div id="dphone" aria-label="Điện thoại DThU"></div>
 <div id="ui">
-  <div class="title glass"><img src="textures/dthu-logo.png" width="38" height="38" alt="" style="background:#fff;border-radius:50%;flex:none">
-    <div><b>Trường Đại học Đồng Tháp</b><span>783 Phạm Hữu Lầu, P. Cao Lãnh · Mô hình 3D theo sơ đồ 2026</span></div></div>
-  <div class="btns">
-    <button id="phone-toggle" title="Điện thoại" aria-label="Mở điện thoại"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10 5h4M11 18.5h2"/></svg></i></button><button id="dirb" title="Danh mục / tìm kiếm"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></i><span class="t"> Danh mục</span></button>
-    <button id="placesb" class="ico-only" title="Địa điểm"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg></i><span class="t"> Địa điểm</span></button>
-    <button id="tour" title="Tham quan tự động"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7V5Z"/></svg></i><span class="t"> Tham quan</span></button>
-    <button id="view-cycle" class="walkonly" title="Góc nhìn: sau lưng" aria-label="Góc nhìn: sau lưng"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></i><span class="t"> Góc nhìn</span></button><button id="walk" title="Khám phá (đi bộ)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m10 9 3-2 3 3 3 1M13 7l-1 6 3 2 1 5M12 13l-3 3-2 4M10 9 7 13"/></svg></i><span class="t"> Khám phá</span></button>
-    <button id="run" class="walkonly" title="Chạy nhanh"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="m8 10 4-3 4 3 3 1M12 7l-2 6 4 2 2 5M10 13l-4 2-2 4"/></svg></i><span class="t"> Chạy</span></button><button id="bike" class="walkonly" title="Lên / xuống xe đạp (phím E)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="17" r="3.5"/><circle cx="19" cy="17" r="3.5"/><path d="m5 17 5-8 4 8H5Zm9 0 3-8h2M9 9h3"/></svg></i><span class="t"> Xe đạp</span></button><button id="outfit" class="walkonly" title="Nhân vật: trang phục, tên hiển thị (phím O)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></i><span class="t"> Nhân vật</span></button>    <button id="shot" title="Chụp ảnh"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></i><span class="t"> Chụp ảnh</span></button>
+  <button type="button" class="title glass" aria-label="Mở cài đặt game"><img src="textures/dthu-logo.png" width="38" height="38" alt="" style="background:#fff;border-radius:50%;flex:none">
+    <span class="campus-name"><b>Đại học Đồng Tháp</b><span class="subline"><i data-icon="pin"></i><span id="district">Cổng A · Cao Lãnh</span></span></span>
+    <span class="settings-icon" aria-hidden="true" data-icon="settings"></span></button>
+  <div id="pocket">
+    <button id="daybutton" aria-label="Chỉnh giờ trong game" aria-expanded="false"><span id="dayglyph"></span><span id="digital"></span><i data-icon="down"></i></button>
+    <div id="tools"><button id="phone-toggle" title="Điện thoại" aria-label="Mở điện thoại"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10 5h4M11 18.5h2"/></svg></i></button>
+<button id="shot" title="Chụp ảnh"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></i><span class="t"> Chụp ảnh</span></button><button id="sndb" aria-label="Nhạc nền"></button><button id="options" title="Cài đặt" aria-label="Cài đặt" data-icon="settings"></button></div>
+  </div>
+  <button id="journal" title="Mở sổ hành trình (J)" aria-haspopup="dialog">
+    <svg class="notebook" viewBox="0 0 56 58" fill="none" aria-hidden="true">
+      <g transform="rotate(-11 30 26)">
+        <rect x="7" y="6" width="36" height="45" rx="5" fill="#b7793b"/>
+        <rect x="9" y="5" width="33" height="43" rx="4" fill="#fff5d8"/>
+        <rect x="7" y="3" width="36" height="42" rx="4" fill="#ffd386"/>
+        <path d="M14 4v40M18 9h20" stroke="#c08e47" stroke-width="1.6"/>
+        <g fill="none" stroke="#674f31" stroke-width="1.65" stroke-linecap="round">
+         <circle cx="28" cy="23" r="9"/><path d="M19 23h18M28 14q-9 9 0 18 9-9 0-18ZM22 37h12"/>
+        </g>
+        <path d="M33 44v12l4-3 4 3V44" fill="#e97454"/>
+      </g>
+      <g transform="rotate(12 43 34)"><path d="M26 28h26v18H26Z" fill="#fffbe6" stroke="#85673e"/><path d="m26 28 13 11 13-11M26 46l9-10m17 10-9-10" stroke="#d5ad73" stroke-width="1.8"/><circle cx="39" cy="38" r="4" fill="#d95948"/></g>
+    </svg>
+    <span class="journey-copy"><b>Sổ hành trình</b><span class="stamp-line"><span id="segments"></span><small id="score"></small></span></span>
+    <i data-icon="next"></i>
+  </button>
+  <div class="btns" id="dock"><button id="dirb" title="Tìm đường (phím /)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></i><span class="t"> Tìm đường</span></button>
+<button id="placesb" class="ico-only" title="Địa điểm"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg></i><span class="t"> Địa điểm</span></button>
+<button id="walk" title="Khám phá (đi bộ)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m10 9 3-2 3 3 3 1M13 7l-1 6 3 2 1 5M12 13l-3 3-2 4M10 9 7 13"/></svg></i><span class="t"> Khám phá</span></button>
+<button id="tour" title="Tham quan tự động"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7V5Z"/></svg></i><span class="t"> Tham quan</span></button>
+<button id="bike" class="walkonly" title="Lên / xuống xe đạp (phím E)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="17" r="3.5"/><circle cx="19" cy="17" r="3.5"/><path d="m5 17 5-8 4 8H5Zm9 0 3-8h2M9 9h3"/></svg></i><span class="t"> Xe đạp</span></button>
+<button id="moreb" class="ico-only" title="Thêm"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></i><span class="t"> Thêm</span></button></div>
+  <div id="quick"><button id="run" class="walkonly" title="Chạy nhanh"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="m8 10 4-3 4 3 3 1M12 7l-2 6 4 2 2 5M10 13l-4 2-2 4"/></svg></i><span class="t"> Chạy</span></button>
+<button id="view-cycle" class="walkonly" title="Góc nhìn: sau lưng" aria-label="Góc nhìn: sau lưng"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></i><span class="t"> Góc nhìn</span></button>
+<button id="outfit" class="walkonly" title="Nhân vật: trang phục, tên hiển thị (phím O)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></i><span class="t"> Nhân vật</span></button></div>
+  <div class="btns places" id="views">
+    <header>Góc nhìn khuôn viên<button class="dismiss" aria-label="Đóng địa điểm" data-icon="close"></button></header>
+<button data-v="daya1"><span>Dãy A1</span></button>
+<button data-v="loia1"><span>Đường trước A1</span></button>
+<button data-v="congchao"><span>Cổng chào</span></button>
+<button data-v="dongthap"><span>Chữ Đồng Tháp</span></button>
+<button data-v="letraobang"><span>Lễ trao bằng H1</span></button>
+<button data-v="daitan"><span>Sen hồng</span></button>
+<button data-v="quacong"><span>Qua cổng chào</span></button>
+<button data-v="banghoa"><span>Góc chụp kỷ niệm</span></button>
+<button data-v="loihoclieu"><span>Lối sang Học liệu</span></button>
+<button data-v="vienho"><span>Bờ hồ H1</span></button>
+<button data-v="honbo"><span>Hòn non bộ</span></button>
+<button data-v="hacsen"><span>Vườn nhìn về B4</span></button>
+<button data-v="docsoi"><span>Dốc bên trái H1</span></button>
+<button data-v="daosen"><span>Đá và sen</span></button>
+<button data-v="vomxanh"><span>Hướng B5</span></button>
+<button data-v="toancanhh1"><span>Toàn cảnh sân H1</span></button>
+<button data-v="sanhh1"><span>Sảnh H1</span></button>
+<button data-v="hosen"><span>Hồ sen</span></button>
+<button data-v="vuonhac"><span>Vườn hạc</span></button>
+<button data-v="hoclieu"><span>Trung tâm Học liệu</span></button>
+<button data-v="tuh1"><span>Từ bậc thềm</span></button>
+<button data-v="kv"><span>Nhà Khát Vọng</span></button>
+<button data-v="kvdrone"><span>H3 từ trên cao</span></button>
+<button data-v="kvwing"><span>Cánh trái H3</span></button>
+<button data-v="kvlake"><span>Từ Hồ Con Rùa</span></button>
+<button data-v="kvfield"><span>H3 và sân bóng</span></button>
+<button data-v="kvside"><span>Hông nhà H3</span></button>
+<button data-v="kvfoyer"><span>Sảnh H3</span></button>
+<button data-v="condao"><span>Futsal → Cổng B</span></button>
+<button data-v="gatec"><span>Cổng C</span></button>
+<button data-v="nhaxe3"><span>Nhà xe số 3</span></button>
+<button data-v="caheo"><span>Hồ cá heo</span></button>
+<button data-v="campus"><span>Sân trường</span></button>
+<button data-v="glass"><span>Góc kính A1</span></button>
+<button data-v="h1front"><span>Mái vòm H1</span></button>
+<button data-v="h2"><span>Sảnh H2</span></button>
+<button data-v="garden"><span>Sân H1 – A4</span></button>
+<button data-v="gateb"><span>Cổng B</span></button>
+<button data-v="b1"><span>Giảng đường B1</span></button>
+<button data-v="tennis"><span>Sân lưới</span></button>
+<button data-v="store"><span>Cửa hàng</span></button>
+<button data-v="b2"><span>Giảng đường B2</span></button>
+<button data-v="court"><span>Sân B2 – B3</span></button>
+<button data-v="b3"><span>B3 · Truyền thống</span></button>
+<button data-v="b4"><span>Giảng đường B4</span></button>
+<button data-v="b5"><span>Căn tin B5</span></button>
+<button data-v="buoitoi"><span>Cửa hàng tối</span></button>
+<button data-v="b5dem"><span>B5 lên đèn</span></button>
+<button data-v="arch"><span>Vòm cờ</span></button>
+<button data-v="futsal"><span>Sân Futsal</span></button>
+<button data-v="over"><span>Tổng quan</span></button>
+<button data-v="model"><span>Sa bàn</span></button>
+<button data-v="gate"><span>Cổng A</span></button>
+<button data-v="photo"><span>Flycam H1</span></button>
+<button data-v="river"><span>Góc cầu</span></button>
+<button data-v="pitch"><span>Sân bóng</span></button>
+<button data-v="top"><span>Bản đồ phẳng</span></button>
+  </div>
+  <div class="btns" id="overflow">
+    <header>Tiện ích<button class="dismiss" aria-label="Đóng tiện ích" data-icon="close"></button></header>
     <button id="rec" class="more" title="Quay phim"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3Z"/></svg></i><span class="t"> Quay phim</span></button>
-    <button id="lb" class="on more" title="Bật/tắt tên các tòa nhà (phím N)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 9h8M8 13h6"/></svg></i><span class="t"> Tên tòa</span></button>
-    <button id="moreb" class="ico-only" title="Thêm"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></i><span class="t"> Thêm</span></button>
-    <button id="aboutb" class="more" title="Về trường"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></i><span class="t"> Về trường</span></button>
-    <button id="rot" class="more" title="Tự xoay"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8a8 8 0 1 0 1 5M20 4v4h-4"/></svg></i><span class="t"> Tự xoay</span></button>
-    <button id="info" class="more" title="Số liệu"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 16v-5M12 16V5M18 16V9"/></svg></i><span class="t"> Số liệu</span></button>
-    <button id="legalb" class="more" title="Pháp lý: điều khoản, quyền riêng tư, ghi công"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7M19 7l-3 7a3 3 0 0 0 6 0l-3-7"/></svg></i><span class="t"> Pháp lý</span></button>
-    <button id="hideui" class="more" title="Ẩn giao diện (phím H)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10 10a3 3 0 0 0 4 4M9 5c1-.3 2-.4 3-.4 5 0 8 4 9 7.4a13 13 0 0 1-3 4M6.2 6.2C4.5 7.4 3.4 9 3 12c1 3.4 4 7.4 9 7.4 1 0 2-.1 3-.4"/></svg></i><span class="t"> Ẩn giao diện</span></button>
+<button id="lb" class="more" aria-pressed="false" title="Bật/tắt tên các tòa nhà (phím N)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 9h8M8 13h6"/></svg></i><span class="t"> Tên tòa</span></button>
+<button id="rot" class="more" title="Tự xoay"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8a8 8 0 1 0 1 5M20 4v4h-4"/></svg></i><span class="t"> Tự xoay</span></button>
+<button id="hideui" class="more" title="Ẩn giao diện (phím H)"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10 10a3 3 0 0 0 4 4M9 5c1-.3 2-.4 3-.4 5 0 8 4 9 7.4a13 13 0 0 1-3 4M6.2 6.2C4.5 7.4 3.4 9 3 12c1 3.4 4 7.4 9 7.4 1 0 2-.1 3-.4"/></svg></i><span class="t"> Ẩn giao diện</span></button>
+<button id="aboutb" class="more" title="Về trường"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></i><span class="t"> Về trường</span></button>
+<button id="info" class="more" title="Số liệu"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 16v-5M12 16V5M18 16V9"/></svg></i><span class="t"> Số liệu</span></button>
+<button id="legalb" class="more" title="Pháp lý: điều khoản, quyền riêng tư, ghi công"><i class="hud-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7M19 7l-3 7a3 3 0 0 0 6 0l-3-7"/></svg></i><span class="t"> Pháp lý</span></button>
+    <button id="help" class="more"><i data-icon="key"></i><span class="t">Điều khiển</span></button>
   </div>
-  <div class="btns places">
-    <span class="lbl">📍</span>
-    <button data-v="over">Tổng quan</button>
-    <button data-v="kv">Nhà Khát Vọng</button>
-    <button data-v="gate">Cổng A</button>
-    <button data-v="photo">Góc ảnh</button>
-    <button data-v="pitch">Sân bóng</button>
-    <button data-v="top">Bản đồ phẳng</button>
-  </div>
+  <div id="guide"></div>
+  <button id="press" hidden></button>
 </div>
+<dialog id="book" aria-labelledby="book-title">
+  <header><span><small>ĐẠI HỌC ĐỒNG THÁP</small><b id="book-title">Sổ hành trình</b></span><button id="closebook" data-icon="close" aria-label="Đóng sổ"></button></header>
+  <div id="bookbody">
+    <p id="instructions"></p><div id="stamps"></div>
+    <div id="ticket"><div id="scenePic"></div><div id="sceneInfo"></div></div>
+    <div id="bookActions"></div>
+    <small id="storage"></small>
+  </div>
+</dialog>
+<dialog id="keys-help" aria-labelledby="help-title">
+  <header><b id="help-title">Điều khiển</b><button id="closehelp" data-icon="close" aria-label="Đóng hướng dẫn"></button></header>
+  <div id="instructions-list"></div>
+</dialog>
 <div id="legend">
   <div><i style="background:#3d7be0"></i>Tòa nhà học</div>
   <div><i style="background:#39b8e8"></i>Căn tin</div>
@@ -66,13 +164,22 @@
 </div>
 <div id="recind" hidden><i></i>REC <span id="rect">00:00</span> · bấm ⏹ để dừng và lưu</div>
 <button id="showui" title="Hiện lại giao diện (phím H)">👁 Hiện giao diện</button>
-<div id="side" class="glass" hidden><input id="q" placeholder="Tìm tòa nhà, sân, cổng…" autocomplete="off"><div id="dir"></div></div>
-<div id="card" class="glass" hidden><button class="x" id="cx">✕</button><h3 id="ct"></h3><span class="cat" id="cc"></span><div id="cd"></div><div class="acts"><button id="cfly">Bay tới</button><button id="cwalk">Đi bộ tới đây</button><button id="cbike">🚲 Đạp xe tới đây</button><button id="c6" title="Chụp 6 góc tòa nhà này">📷 6 góc</button></div></div>
+<div id="side" class="glass" hidden><header>Tìm đường<button class="dismiss" data-icon="close" aria-label="Đóng tìm kiếm"></button></header>
+<div class="searchbox"><i data-icon="search"></i><input id="q" aria-label="Tìm địa điểm" placeholder="Tìm tòa nhà, sân, cổng…" autocomplete="off"><button id="clearQ" aria-label="Xóa từ khóa" data-icon="close"></button></div>
+<div id="shortlist"></div><div id="dir"></div></div>
+<div id="card" class="glass" hidden><button class="x" id="cx" aria-label="Đóng thông tin" data-icon="close"></button><h3 id="ct"></h3><span class="cat" id="cc"></span><div id="cd"></div><div class="acts"><button id="cfly">Bay tới</button><button id="cwalk">Đi bộ</button><button id="cbike">Đạp xe</button><button id="c6" title="Chụp 6 góc tòa nhà này">Chụp 6 góc</button></div></div>
 <audio id="bgm" preload="none"></audio>
-<button id="sndb" title="Bật/tắt nhạc nền (phím M)" aria-label="Tắt nhạc nền">🔊</button>
-<div id="navbar" class="glass" hidden><span id="navt"></span><button id="navx" title="Hủy dẫn đường">✕</button></div>
-<div id="mini" class="glass" title="Bấm để bay tới vị trí"><canvas id="mc" width="1560" height="786"></canvas><button id="mxb" title="Phóng to / thu nhỏ bản đồ">⤢</button><div id="mleg"><span><b class="me"></b>Vị trí của bạn (mũi nhọn = hướng nhìn)</span><span><b class="ring"></b>Địa điểm đang chọn</span><span>Bấm vào bản đồ để bay tới</span></div></div>
-<div id="tod" class="glass">☀<input id="tr" type="range" min="5" max="23.5" step=".1" value="15.5"><output id="to">15:30</output>☾</div>
+
+<div id="navbar" class="glass" hidden><i id="compass" data-icon="arrow"></i><span id="navt"></span><button id="pauseRoute" title="Tạm dừng" aria-label="Tạm dừng"></button><button id="navx" title="Hủy dẫn đường" aria-label="Hủy dẫn đường" data-icon="close"></button></div>
+<div id="mini" class="glass" title="Bản đồ khuôn viên (B)"><canvas id="mc" width="1056" height="532"></canvas><button id="mxb" title="Phóng to / thu nhỏ bản đồ">⤢</button><div id="mleg"><span><b class="me"></b>Vị trí của bạn (mũi nhọn = hướng nhìn)</span><span><b class="ring"></b>Địa điểm đang chọn</span><span>Chạm để đi tới · Phong bì là trạm dấu</span></div></div>
+<div id="tod" class="glass" hidden>
+  <div class="time-presets" role="group" aria-label="Thời điểm trong ngày">
+    <button type="button" data-campus-hour="10" aria-label="Ban ngày" title="Ban ngày">☀<span>Ngày</span></button>
+    <button type="button" data-campus-hour="16.8" aria-label="Hoàng hôn" title="Hoàng hôn">◐<span>Hoàng hôn</span></button>
+    <button type="button" data-campus-hour="20" aria-label="Ban đêm" title="Ban đêm">☾<span>Đêm</span></button>
+  </div>
+  <div class="time-range"><input id="tr" type="range" min="5" max="23.5" step=".1" value="16.8" aria-label="Giờ trong khuôn viên"><output id="to" for="tr">16:48</output></div>
+</div>
 <div id="about" hidden><div class="glass"><button class="x" id="ax">✕</button>
   <h2>Trường Đại học Đồng Tháp (DThU)</h2>
   <div style="opacity:.75;margin-bottom:10px">Trường công lập trực thuộc Bộ Giáo dục và Đào tạo</div>
@@ -88,13 +195,13 @@
   <p class="note" style="font-size:11px;opacity:.6;margin-bottom:0">Nguồn: trang chủ dthu.edu.vn (truy cập 11/2026). Mô hình là dựng hình minh họa theo sơ đồ chỉ dẫn, không phải bản vẽ kỹ thuật.</p></div></div>
 <div id="spd" hidden>0 km/h</div><div id="wardrobe" hidden><div class="ch-hd"><span class="ch-k">PROFILE</span><b>NHÂN VẬT</b><button id="wardx" title="Đóng">✕</button></div><div class="ch-id"><span class="ch-av">👤</span><div><small>TÊN HIỂN THỊ</small><b id="chname">Sinh viên DThU</b><small id="chgender"></small><small id="choutfit"></small></div></div><div class="ch-tabs"><button data-tab="outfit" class="on">👕 Trang phục</button>
 <button data-tab="gender">👫 Giới tính</button><button data-tab="name">🏷️ Tên hiển thị</button></div><div class="ch-sec" data-sec="outfit"><div class="grid" id="wardgrid"></div></div><div class="ch-sec" data-sec="gender" hidden><div class="grid" id="gendergrid"><button data-g="m"><span class="gi">👨</span><span><b>Nam</b><small>Polo, quần tây, giày da</small></span></button><button data-g="f"><span class="gi">👩</span><span><b>Nữ</b><small>Polo, váy xếp ly, giày búp bê</small></span></button></div><small class="ch-note">Mẫu nam/nữ theo file tham chiếu; trang phục đang chọn được giữ nguyên khi đổi.</small></div>
-<div class="ch-sec" data-sec="name" hidden><label for="nameinp">Tên hiện trên đầu nhân vật (tối đa 20 ký tự)</label><div class="ch-row"><input id="nameinp" type="text" lang="vi" inputmode="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nhập tên của bạn"><button id="namesave">Lưu</button></div><label class="ch-sw"><input type="checkbox" id="nameshow" checked><span class="ch-tg"></span>Hiện tên trên đầu nhân vật</label><small class="ch-note">Tên và lựa chọn bật/tắt được lưu trên trình duyệt này.</small></div></div><button id="liftbtn" hidden>⇅ Thang máy</button><div id="liftpanel" hidden><h4><span id="liftt">⇅ Thang máy</span><button id="liftx" title="Đóng">✕</button></h4><div id="liftgrid"></div></div><div id="footacts"><button id="sit" class="fa-walk" title="Ngồi / đứng dậy (phím C)" aria-label="Ngồi"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button><button id="jump" class="fa-walk" title="Nhảy (phím Space)" aria-label="Nhảy"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/></svg></button><button id="stand" class="fa-bike" title="Gạt chân chống (phím K)" aria-label="Chân chống"><svg viewBox="0 0 24 24"><path d="M9 19V5h4.5a4 4 0 0 1 0 8H9"/></svg></button><button id="wheelie" class="fa-bike" title="Giữ để bốc đầu (phím Space)" aria-label="Bốc đầu"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.5"/><circle cx="17" cy="8.5" r="3.5"/><path d="M6 17l6-5.5 5-3M12 11.5L10 7h-2"/></svg></button><button id="boost" class="fa-bike" title="Giữ để tăng tốc (phím Shift)" aria-label="Tăng tốc"><svg viewBox="0 0 24 24"><path d="M5 17l7-5-7-5M12 17l7-5-7-5"/></svg></button></div><div id="hint">Kéo để xoay · cuộn/chụm để phóng to · bấm vào tòa nhà để xem thông tin · phím N: tên tòa · H: ẩn giao diện · R: quay phim</div>
-<link rel="stylesheet" href="css/fonts.css">
+<div class="ch-sec" data-sec="name" hidden><label for="nameinp">Tên hiện trên đầu nhân vật (tối đa 20 ký tự)</label><div class="ch-row"><input id="nameinp" type="text" lang="vi" inputmode="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nhập tên của bạn"><button id="namesave">Lưu</button></div><label class="ch-sw"><input type="checkbox" id="nameshow" checked><span class="ch-tg"></span>Hiện tên trên đầu nhân vật</label><small class="ch-note">Tên và lựa chọn bật/tắt được lưu trên trình duyệt này.</small></div></div><button id="liftbtn" hidden>⇅ Thang máy</button><div id="liftpanel" hidden><h4><span id="liftt">⇅ Thang máy</span><button id="liftx" title="Đóng">✕</button></h4><div id="liftgrid"></div></div><div id="footacts"><button id="sit" class="fa-walk" title="Ngồi / đứng dậy (phím C)" aria-label="Ngồi"><svg viewBox="0 0 24 24"><circle cx="9" cy="4" r="2"/><path d="M8 9v5h8l2 6h3M5 8v9h8M6 17v4M12 17v4m-4-12 5 2h3"/></svg></button><button id="jump" class="fa-walk" title="Nhảy (phím Space)" aria-label="Nhảy"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M4 2l4 6 4 1 4-1 4-6m-8 7v6l-5 6m5-6 5 6"/></svg></button><button id="stand" class="fa-bike" title="Gạt chân chống (phím K)" aria-label="Chân chống"><svg viewBox="0 0 24 24"><path d="M9 19V5h4.5a4 4 0 0 1 0 8H9"/></svg></button><button id="wheelie" class="fa-bike" title="Giữ để bốc đầu (phím Space)" aria-label="Bốc đầu"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.5"/><circle cx="17" cy="8.5" r="3.5"/><path d="M6 17l6-5.5 5-3M12 11.5L10 7h-2"/></svg></button><button id="boost" class="fa-bike" title="Giữ để tăng tốc (phím Shift)" aria-label="Tăng tốc"><svg viewBox="0 0 24 24"><path d="M5 17l7-5-7-5M12 17l7-5-7-5"/></svg></button></div><div id="hint">Kéo để xoay · cuộn/chụm để phóng to · bấm vào tòa nhà để xem thông tin · phím N: tên tòa · H: ẩn giao diện · R: quay phim</div>
+<link rel="stylesheet" href="css/fonts.css?v=16">
 
-<script type="module" src="js/main.js?v=1795977164"></script>
-<script src="js/hud-layout.js"></script>
-<script src="js/map-modal.js"></script>
-<script src="js/phone.js"></script>
-<script src="js/legal.js"></script>
+
+<script src="js/hud-layout.js?v=16"></script>
+<script src="js/map-modal.js?v=16"></script>
+<script src="js/phone.js?v=16"></script>
+<script src="js/legal.js?v=16"></script>
 </body>
 </html>
