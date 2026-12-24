@@ -117,6 +117,9 @@ body.journey #card #cx{position:absolute;top:10px;right:10px}
 #card .acts button{padding:11px 4px;font:700 12px "Be Vietnam Pro";background:#254849}
 #card .acts #cwalk{grid-area:1/1;background:var(--honey);color:var(--ink)}
 #card .acts #cfly{background:#254849;color:var(--paper);border-color:#fff3}
+#card .acts #cplay{grid-column:1/-1;order:-1;background:#f28a1c;color:#fff}
+#card .acts #cplay[hidden]{display:none}
+#card .acts:has(#cplay:not([hidden])) #cwalk{grid-area:auto}
 #card .acts button:hover,#shortlist button:hover{filter:brightness(1.35)}
 .journey #panel{bottom:var(--panelY);z-index:32;max-height:60dvh;overflow:auto}
 .journey #navbar{display:flex;position:fixed;top:var(--top);width:min(368px,100vw - 24px);padding:7px 9px 8px 12px;overflow:hidden;gap:6px;border-radius:15px;z-index:29;max-width:none;font-size:13px;white-space:nowrap}

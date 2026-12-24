@@ -226,7 +226,7 @@ export function playUI(api){
   updateScore();
   // Keyboard focus stays with text fields and dialogs. Esc closes the top layer first.
   window.addEventListener('keydown',e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||body.classList.contains('pk-on'))return;
+    if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||body.classList.contains('pk-on')||body.classList.contains('bd-on'))return;
     const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
     if(e.key==='Escape'){
       if($('mini').classList.contains('big'))return;

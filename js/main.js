@@ -12,8 +12,11 @@ import {buildRowB} from './row-b.js';
 import {pondDetail,surfaceIndex} from './detail-level.js';
 import {placePresses,stops} from './postmarks.js';
 import {playUI,icon} from './campus-play.js';
-import {frontage,courtFloor,goals,cloister} from './school-buildings.js';
+import {frontage,cloister} from './school-buildings.js';
 import {kerbside} from './avenue-life.js';
+import {buildFutsalHall} from './futsal-hall.js';
+import {createBadminton} from './badminton.js';
+import {decorateFacade} from './futsal-facade.js';
 import * as THREE from 'three';
 import {buildPaving} from './paving.js';
 import {buildCourts} from './courts.js';
@@ -343,7 +346,7 @@ const INFO={
  'GĐ1':{cat:'bieu',d:'Giảng đường GĐ1.',f:['Diện tích bảng dịch vụ: 447 m²; loại diện tích cần xác minh'],ok:1},
  'A1':{cat:'hoc',d:'Dãy A1 hướng ra sân Cổng A, cạnh tháp kính tròn và biển “TRƯỜNG ĐẠI HỌC ĐỒNG THÁP”.'},
  'TT Học liệu':{cat:'tt',d:'Mái đỏ bốn dốc, phù điêu quyển sách và hai mặt trống đồng xanh ở lối vào, bên vườn sen H1.'},
- 'Sân Futsal':{cat:'tt2',d:'Nhà thi đấu mái xanh gần Cổng C. Từ đường nội bộ đi giữa hai hàng cau đến sảnh có biển SÂN FUTSAL.'},
+ 'Sân Futsal':{cat:'tt2',d:'Nhà thi đấu mái xanh gần Cổng C. Từ đường nội bộ đi giữa hai hàng cau đến sảnh có biển SÂN FUTSAL. Bên trong có sân futsal, 4 sân cầu lông và minigame cầu lông.'},
  'H2':{cat:'hoc',d:'Hai cánh giảng đường mái ngói đỏ bao quanh sân lát gạch. Sảnh chính và thang máy nằm ở khối nối màu xanh nhạt.'},
  'Sân thể thao':{cat:'tt2',d:'Cụm sân thể thao ngoài trời mặt cam theo sơ đồ chỉ dẫn.'},
  'P.TH Ô tô':{cat:'hoc',d:'Phòng thực hành Ô tô – Khoa Công nghệ và Kỹ thuật.'},'P.TH Xây dựng':{cat:'hoc',d:'Phòng thực hành Xây dựng – Khoa Công nghệ và Kỹ thuật.'},
@@ -368,8 +371,8 @@ const plain=M(0xe9e7df);
 const INM={};   // vật liệu nội thất dùng chung cho mọi tòa
 function inMats(){if(INM.slab)return INM;Object.assign(INM,{tile:M(0xd8d4ca,{roughness:.4}),cream:M(0xeee7d6),wood:M(0x7a5236,{roughness:.55}),frame:M(0x5d6268),
   slab:M(0xf2f1ec,{emissive:0x9a9890,emissiveIntensity:.45}),lamp:M(0xffffff,{emissive:0xfff0cc,emissiveIntensity:.9}),steel:M(0xb8bdc2,{metalness:.3,roughness:.35}),
-  sign:M(0x1f5fb8),win:M(0x3a4a58,{roughness:.2,metalness:.3}),glass:M(0xa9cde0,{transparent:true,opacity:.35,roughness:.1}),gold:M(0xf3c64a),table:M(0xc9b48f,{roughness:.6}),
-  court:courtFloor()});return INM}
+  sign:M(0x1f5fb8),win:M(0x3a4a58,{roughness:.2,metalness:.3}),glass:M(0xa9cde0,{transparent:true,opacity:.35,roughness:.1}),gold:M(0xf3c64a),table:M(0xc9b48f,{roughness:.6})});return INM}
+let FUTSAL=null;   // nhà thi đấu Futsal: {g, inn, hall, facade}
 function bldIn(o){const{n,x,y,w,h,a=0,f=4,c='blue',wc=0xffffff,roof='flat',rc}=o,W0=w/S,D0=h/S,FH=o.storey||3.4,NF=f,Ht=NF*FH,T=.25;
   const swap=D0>W0,L=swap?D0:W0,Dd=swap?W0:D0;   // L: trục dài (x cục bộ), Dd: bề sâu (z cục bộ); cửa chính giữa mặt +z
   const g=new THREE.Group();g.position.set(X(x),0,Z(y));g.rotation.y=-a*R+(swap?Math.PI/2:0);scene.add(g);
@@ -389,7 +392,7 @@ function bldIn(o){const{n,x,y,w,h,a=0,f=4,c='blue',wc=0xffffff,roof='flat',rc}=o
   if(o.veranda)academicWing(g,boxBatch,o,L,Dd,Ht,addCol,logoTex);
   if(o.row){ /* Dãy B dùng mái và hành lang riêng trong row-b.js */ }
   else if(o.library)learningCentre(g,L,Dd,Ht,logoTex,addCol,addWalk);
-  else if(o.skin==='sports'&&FB)sportsEntrance(g,FB,L,Dd,addCol,addWalk,pl);
+  else if(o.skin==='sports'&&FB){sportsEntrance(g,FB,L,Dd,addCol,addWalk,pl);FUTSAL={g,facade:decorateFacade({parent:g,dz:Dd/2,addCol,logo:logoTex,mobile:MOBILE})}}
   else if(o.skin)frontage({g,batch:boxBatch,o,L,D:Dd,H:Ht,addCol,addWalk,logo:logoTex});
   else if(roof==='gable'){const rh=Math.min(3.2,Dd*.22),sh=new THREE.Shape();sh.moveTo(-Dd/2-.7,0);sh.lineTo(Dd/2+.7,0);sh.lineTo(0,rh);
     const ge=new THREE.ExtrudeGeometry(sh,{depth:L+1.4,bevelEnabled:false});ge.translate(0,0,-(L+1.4)/2);ge.rotateY(Math.PI/2);mesh(ge,M(col,{side:THREE.DoubleSide}),0,Ht,0,g)}
@@ -397,7 +400,7 @@ function bldIn(o){const{n,x,y,w,h,a=0,f=4,c='blue',wc=0xffffff,roof='flat',rc}=o
   else if(o.veranda!=='admin'&&o.veranda!=='two')box(L+.5,.5,Dd+.5,0,Ht+.25,0,o.veranda==='band'?0xd7dfd9:col,g);
   // ----- nội thất (nhóm riêng, chỉ hiện khi camera ở gần)
   const inn=new THREE.Group();g.add(inn);const b=boxBatch(inn),IL0=-L/2+T,IL1=L/2-T,ID0=-Dd/2+T,ID1=Dd/2-T,G0={lo:-5,hi:2.2};
-  b(IL1-IL0,.15,ID1-ID0,0,.075,0,hall&&n==='Sân Futsal'?I.court:I.tile);b(IL1-IL0,.3,ID1-ID0,0,Ht,0,I.slab);                // sàn trệt, trần trên cùng
+  b(IL1-IL0,.15,ID1-ID0,0,.075,0,I.tile);b(IL1-IL0,.3,ID1-ID0,0,Ht,0,I.slab);                // sàn trệt, trần trên cùng
   if(!o.skin&&!o.row&&!o.library){b(2*DW+1.2,.22,2.2,0,DH+.3,Dd/2+1.1,I.slab);for(const s of[-1,1])b(.15,DH+.2,.15,s*(DW+.4),(DH+.2)/2,Dd/2+2,I.steel);}       // mái đón ngoài cửa
   addWalk(g,0,0,(IL1-IL0)/2,(ID1-ID0)/2,.15);
   addCol(g,0,0,L/2+.4,Dd/2+.4,{npc:1});                                                                                        // NPC / cây không vào trong
@@ -405,9 +408,8 @@ function bldIn(o){const{n,x,y,w,h,a=0,f=4,c='blue',wc=0xffffff,roof='flat',rc}=o
   addCol(g,(-L/2-DW)/2,Dd/2-T/2,(L/2-DW)/2,T/2+.05);addCol(g,(L/2+DW)/2,Dd/2-T/2,(L/2-DW)/2,T/2+.05);addCol(g,0,Dd/2-T/2,DW,T/2+.05,{lo:2.2,hi:99});
   if(!o.skin&&!o.row&&!o.library)for(const s of[-1,1])addCol(g,s*(DW+.4),Dd/2+2,.12,.12);
   if(hall){   // 1 gian lớn cao hết nhà
-    for(let x=IL0+2.5;x<IL1-1;x+=4)for(const z of[ID0+Dd*.3,ID1-Dd*.3])b(1.2,.04,1.2,x,Ht-.17,z,I.lamp);
-    if(n==='Sân Futsal'){goals(b,IL1,g,addCol);
-      for(let k=0;k<3;k++)b(L*.6,.45,.8,0,.15+.22+k*.45,ID0+.6+k*.8,I.sign);addCol(g,0,ID0+1.4,L*.3,1.3)}               // 2 khung thành, 3 bậc khán đài
+    if(n!=='Sân Futsal')for(let x=IL0+2.5;x<IL1-1;x+=4)for(const z of[ID0+Dd*.3,ID1-Dd*.3])b(1.2,.04,1.2,x,Ht-.17,z,I.lamp);
+    if(n==='Sân Futsal'){FUTSAL=FUTSAL||{g};FUTSAL.inn=inn;FUTSAL.hall=buildFutsalHall({parent:inn,g,addCol,addWalk,logo:logoTex,mobile:MOBILE,maxAnisotropy:renderer.capabilities.getMaxAnisotropy()})}
     else for(let x=IL0+2;x<IL1-1.5;x+=3.2){b(1.8,.08,.9,x,.15+.8,0,I.table);for(const dx of[-.8,.8])b(.08,.8,.8,x+dx,.15+.4,0,I.frame);addCol(g,x,0,1,.5,G0)}
   }else{   // dãy phòng: hành lang giữa, sảnh phía trước, cầu thang phía sau (đối diện sảnh)
     const CZ=1.2,LB=3,SX0=-4.1,SX1=4.1,ZS1=-CZ,ZS0=ID0,SW=ZS1-ZS0,LDG=1.3,FX0=SX0+LDG,FX1=SX1-LDG,LW=SW/2-.06,ZA=ZS0+SW/4,ZB=ZS1-SW/4,SMZ=(ZS0+ZS1)/2,EX=[LB+1.2,LB+2.9];
@@ -3236,7 +3238,7 @@ function stepWalk(dt){
   const now=performance.now();smoothJoy(dt);
   {const cp=camera.position;for(const n of npcs){const q=n.p.position,dx=q.x-cp.x,dz=q.z-cp.z,d2=dx*dx+dz*dz;n._a=(n._a||0)+dt; // [perf] NPC: gần mỗi khung · tầm trung ~15 Hz · xa ~5 Hz (dt cộng dồn nên tốc độ đi không đổi)
     const iv=d2<3600?0:d2<14400?.033:.1;if(n._a<iv)continue;const ndt=Math.min(.25,n._a);n._a=0;stepNpc(n,ndt)}}stepPlayers(now/1000);BAG.step(dt);
-  if(BIKE&&!BIKE.riding)bikeIdle(dt);if(!walk)return;if(PK.on){PK.step(dt);return}
+  if(BIKE&&!BIKE.riding)bikeIdle(dt);if(BD.on){BD.step(Math.min(.05,dt));return}if(!walk)return;if(PK.on){PK.step(dt);return}
   if(play.blocked()||nav?.paused)return;
   // Keep collision steps short during dropped frames. NPCs and the HUD update only once.
   const steps=Math.ceil(dt/.0334);
@@ -3316,7 +3318,7 @@ function setTime(h){
   stars.visible=dark>.03;
   winMats.forEach(m=>m.emissiveIntensity=lit*1.55);
   if(lampMat)lampMat.emissiveIntensity=.35+lit*4;
-  if(FLOOD)FLOOD(lit,daylight);
+  if(FLOOD)FLOOD(lit,daylight);FUTSAL?.hall?.setNight(Math.max(0,Math.min(1,lit)));
   if(glowPts){glowPts.visible=lit>.01;glowPts.material.opacity=lit*.74}
   if(poolLight)poolLight.opacity=lit*.64;
   guardLamp.emissiveIntensity=.15+lit*3.2;
@@ -3341,6 +3343,7 @@ function select(r,fly){walkPreset=null;sel=r;const cat=CAT[r.cat]||CAT.khac;docu
   document.getElementById('cd').innerHTML=(r.d?`<div>${r.d}</div>`:'')+(r.f.length?'<ul>'+r.f.map(x=>`<li>${x}</li>`).join('')+'</ul>':'')+
    (!r.d&&!r.f.length?'<div><b>Công năng:</b> chưa có dữ liệu đã xác minh.</div>':'')+
    (r.ok?'<div class="note">✔ Mô tả theo tài liệu/ảnh tham chiếu của dự án.</div>':'<div class="note">⚠ Vị trí và hướng theo sơ đồ chỉ dẫn 2026. Số tầng, chiều cao, mái là dựng hình giả định, chưa xác minh.</div>');
+  document.getElementById('cplay').hidden=r.n!=='Sân Futsal';
   card.hidden=false;const rad=radius(r)+3;selRing.scale.set(rad,rad,1);selRing.position.set(r.x,.3,r.z);selRing.visible=selPin.visible=true;selPin.userData.y=r.h+(r.obj?10:6);selPin.position.set(r.x,selPin.userData.y,r.z);
   dirEl.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.n===r.n));if(fly)flyTo(r)}
 function unselect(){sel=null;card.hidden=true;selRing.visible=selPin.visible=false;dirEl.querySelectorAll('a.on').forEach(a=>a.classList.remove('on'))}
@@ -3483,7 +3486,7 @@ const dirb=document.getElementById('dirb');
 const about=document.getElementById('about');document.getElementById('aboutb').onclick=()=>about.hidden=false;document.getElementById('ax').onclick=()=>about.hidden=true;about.onclick=e=>{if(e.target===about)about.hidden=true};
 function pick(e){nd.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(nd,camera);const h=ray.intersectObjects(pickables,true)[0];if(!h)return null;
   let o=h.object;while(o&&!o.userData.reg)o=o.parent;return o?o.userData.reg:null}
-cv.addEventListener('pointerup',e=>{if(!tapEvents.has(e)||PK.on||play.blocked()||gesture.dismissed)return;
+cv.addEventListener('pointerup',e=>{if(!tapEvents.has(e)||PK.on||BD.on||play.blocked()||gesture.dismissed)return;
   if(walk&&play.touchPress(e,camera,ray,nd))return;
   const r=pick(e);if(r){stopTour();select(r,!walk)}else if(walk&&!BIKE?.riding){nd.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(nd,camera);if(ray.ray.intersectPlane(gp,hit)){if(nav)navClear();JB.sit=false;
   if(Math.hypot(me.position.x-hit.x,me.position.z-hit.z)>12&&JB.gt<.55){
@@ -4137,7 +4140,7 @@ const PK=(()=>{if(!SANBONG)return{on:false,step(){},idle(){}};
     $r('.pk-g').textContent=g+'/5';$r('.pk-p').textContent=g*100;$r('.pk-certb').hidden=!win;
     res.classList.remove('play');void res.offsetWidth;res.classList.add('play');res.hidden=false;if(win){sfx('win');conf()}else sfx('lose')}
   $r('.pk-replay').onclick=()=>{res.hidden=true;stopConf();st.turn=0;st.goals=0;st.res=[];resetTurn();camPose()};
-  $r('.pk-exit').onclick=exit;$r('.pk-certb').onclick=()=>pkCert(true);
+  $r('.pk-exit').onclick=exit;$r('.pk-certb').onclick=()=>{cbx.querySelector('h3').textContent='🏅 Giấy chứng nhận “Thể lực tốt” – minigame sút phạt';pkCert(true)};
   // ---- pháo giấy xanh – vàng
   const cc=$r('.pk-conf');let confRAF=0;
   function conf(){const k=cc.getContext('2d'),W=cc.width=innerWidth,H=cc.height=innerHeight,cols=['#ffd23f','#ffb000','#2ec5ff','#1e6bff','#ffe680','#00e0d0'];
@@ -4182,7 +4185,26 @@ const PK=(()=>{if(!SANBONG)return{on:false,step(){},idle(){}};
   let idleT=0;function idle(){if(st.on)return;const now=performance.now();if(now-idleT<200)return;idleT=now;
     let near=false;if(walk&&!(BIKE&&BIKE.riding)){const l=fg.worldToLocal(me.position.clone());near=Math.hypot(l.x-SPOT.x,l.z-SPOT.z)<3.2}
     if(startB.hidden===near)startB.hidden=!near}
-  return{get on(){return st.on},step,idle,start,exit}})();
+  return{get on(){return st.on},step,idle,start,exit,tags,music:pkMusic,sfx,cert(title){cbx.querySelector('h3').textContent=title;pkCert(true)}}})();
+// ===== MINIGAME CẦU LÔNG trong Sân Futsal (js/badminton.js) – dùng chung nhạc, âm thanh, ẩn nhãn và giấy chứng nhận với minigame sút phạt =====
+// tiếng cầu, vợt, lưới tổng hợp bằng Web Audio (không dùng file ngoài)
+const bdSfx=(()=>{let noise=null;const V={hit:[1500,.05,.5,240],smash:[1100,.09,.9,150],drop:[2100,.035,.28,330],serve:[1700,.045,.4,260],net:[620,.13,.35,95]};
+  return n=>{if(n==='win'||n==='lose')return PK.sfx?.(n);if(n==='cheer')return PK.sfx?.('goal');if(!sndOn)return;const A=audGraph();if(!A)return;const c=A.ctx,t=c.currentTime;if(c.state==='suspended')c.resume().catch(()=>{});
+    const out=c.createGain();out.connect(c.destination);if(A.dst)out.connect(A.dst);
+    const tone=(f0,f1,a,d,at=0)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t+at);o.frequency.exponentialRampToValueAtTime(f1,t+at+d);g.gain.setValueAtTime(a,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g);g.connect(out);o.start(t+at);o.stop(t+at+d+.02)};
+    if(n==='point'){tone(660,660,.22,.12);tone(990,990,.22,.18,.11);return}
+    const v=V[n];if(!v)return;if(!noise){noise=c.createBuffer(1,c.sampleRate*.25,c.sampleRate);const b=noise.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}
+    const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=v[0];f.Q.value=1.1;g.gain.setValueAtTime(v[2],t);g.gain.exponentialRampToValueAtTime(.001,t+v[1]);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+v[1]+.02);tone(v[3],v[3]*.6,v[2]*.5,v[1]*1.4)}})();
+const BD=FUTSAL?.hall?createBadminton({THREE,scene,camera,controls,renderer,hall:FUTSAL.g,me,limbs,mobile:MOBILE,
+  makeOpponent:()=>person(0xe84826,0x192d53,0xe2b48c,0x211d1c,false),isWalking:()=>walk&&!(BIKE&&BIKE.riding),enterWalk:()=>setWalk(true,true),
+  dismount(){FUTSAL.inn.visible=true;if(BIKE&&BIKE.riding)bikeDismount();if(nav)navClear();dest=null;dmk.visible=false;tw=null;JB.sit=false;JB.sitT=JB.y=JB.v=0;if(JB.rig){rigOn(false);JB.rig=false}playerView=0;labelView()},
+  isBusy:()=>PK.on||play.blocked()||!document.getElementById('pk-cert').hidden,hideTags:v=>PK.tags?.(v),playSfx:bdSfx,music:v=>PK.music?.(v),
+  openCertificate:()=>PK.cert?.('🏅 Chứng nhận – vô địch cầu lông'),soundOn:()=>sndOn,
+  toggleSound(){window.setSound(!sndOn);if(sndOn&&BD.on)PK.music?.(true)},
+  storage(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}}):{on:false,step(){},idle(){},start(){},exit(){}};
+// Vào thẳng sân từ thẻ công trình: đặt người chơi ở cuối sân trước, để khi thoát vẫn đứng trong nhà thi đấu
+function playBadminton(){if(BD.on||PK.on||!FUTSAL?.hall)return;unselect();if(!walk)setWalk(true,true);tw=null;const at=(x,y,z)=>FUTSAL.g.localToWorld(new THREE.Vector3(x,y,z));me.position.copy(at(-1.2,.15,4.3));camera.position.copy(at(3,2.7,4.3));controls.target.copy(at(-1.2,1.35,4.3));BD.start()}
+document.getElementById('cplay').onclick=playBadminton;
 
 const updatePostmarks=placePresses(scene,colliders,groundY,landscape.trees,X,Z);
 NG.blk=null;
@@ -4244,6 +4266,7 @@ renderer.setAnimationLoop(now=>{
     if(TPOND.detail(camera,window.__gfx.low))TPOND.update(t);
     stepFlags(t);
     rowPlan.ripples(t,camera);
+    if(FUTSAL&&Math.hypot(camera.position.x-FUTSAL.g.position.x,camera.position.z-FUTSAL.g.position.z)<90){FUTSAL.facade?.update(t);if(FUTSAL.inn?.visible)FUTSAL.hall?.update(t)}
   }
   if(sel){selRing.material.opacity=.55+Math.sin(t*3)*.35;selPin.position.y=selPin.userData.y+Math.sin(t*2.5)*.8;selPin.rotation.y=t}
   chat.forEach((p,i)=>{const u=p.userData;u.ra.rotation.x=-.25+Math.sin(t*1.7+i*1.3)*.3;u.la.rotation.x=Math.sin(t*1.1+i)*.08;p.rotation.z=Math.sin(t*.9+i)*.015});
@@ -4251,7 +4274,7 @@ renderer.setAnimationLoop(now=>{
   camRestore();
   stepWalk(fdt);
   if(nav?.promenade&&!nav.freeLook&&playerView===2&&!lookPointer)promenadeLook();
-  PK.idle();
+  PK.idle();if(!BD.on)BD.idle();
   // Gently follow a route after a turn, unless the player took over the view.
   if(nav&&!nav.bike&&!nav.paused&&!play.blocked()&&playerView===0&&!gesture.points.size&&
      !reducedView.matches&&performance.now()-gestureEndT>1800){
@@ -4264,9 +4287,9 @@ renderer.setAnimationLoop(now=>{
     camera.position.x=p.x+dx*Math.cos(angle)+dz*Math.sin(angle);
     camera.position.z=p.z+dz*Math.cos(angle)-dx*Math.sin(angle);
   }
-  controls.enabled=!(walk&&playerView===2)&&!PK.on;
+  controls.enabled=!(walk&&playerView===2)&&!PK.on&&!BD.on;
   if(controls.enabled){controls.update(fdt);if(!walk&&camera.position.y<.72)camera.position.y=.72;camClip()}
-  applyPlayerView();
+  if(!BD.on)applyPlayerView();
   // Small bank visible in the close aerial reference. Ease out of it
   // as the user orbits away from this specific camera position.
   if(!walk&&viewName==='kvdrone'&&controls.enabled){
@@ -4276,7 +4299,7 @@ renderer.setAnimationLoop(now=>{
   }
   bSun(camera.position,hemi,sun,courtyardFill,renderer,hour,THREE.MathUtils.smoothstep(SUN_EL,-.18,.32),SUN_EL,sky,scene);
   landscape.update(camera,t);if(Math.abs(camera.position.x-5)<39&&Math.abs(camera.position.z+19)<39)westPool(t);
-  updatePostmarks(camera,t,walk&&!PK.on,SUN_EL<.08,play.got,window.__gfx.low);
+  updatePostmarks(camera,t,walk&&!PK.on&&!BD.on,SUN_EL<.08,play.got,window.__gfx.low);
   play.refresh(t);
   updateFence(camera);
   if(t-lightTime>=.18||renderer.shadowMap.needsUpdate){updateNearbyLights();lightTime=t}
