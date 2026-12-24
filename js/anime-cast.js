@@ -57,6 +57,7 @@ attribute vec4 skinWeight;
 attribute float castSkin;
 uniform highp sampler2D castBones;
 varying float vCastSkin;
+varying float vCastFlf;
 vec4 castFetch(int x,int y){return texelFetch(castBones,ivec2(x,y),0);}
 mat4 castAt(int x,int y){
  return mat4(castFetch(x,y),castFetch(x+1,y),castFetch(x+2,y),castFetch(x+3,y));
@@ -74,13 +75,21 @@ mat4 castBone(float idx){
 const batchColor=`
  int row=int(castRow.x);
  vec3 mask=color.rgb;
- vec3 dye=(1.0-dot(mask,vec3(1.0)))*vec3(1.0)+
-    mask.r*castFetch(128,row).rgb+mask.g*castFetch(129,row).rgb+mask.b*castFetch(130,row).rgb;
+ // Chỉ nhuộm tóc. Áo lấy thẳng từ ảnh đồng phục để giữ đúng màu và logo.
+ vec3 dye=mix(vec3(1.0),castFetch(128,row).rgb,mask.r);
+ vCastFlf=castFetch(129,row).r;
  vCastSkin=castSkin*(1.0-clamp(dot(mask,vec3(1.0)),0.0,1.0));
  vColor.rgb=dye*mix(vec3(1.0),castFetch(131,row).rgb,vCastSkin);
  #ifdef USE_COLOR_ALPHA
  vColor.a=1.0;
  #endif
+`;
+// Atlas mid/far: ảnh áo 600×600 đặt tại (0,424) trong khung 1024.
+const batchMap=`
+ vec4 sampledDiffuseColor=texture2D(map,vMapUv);
+ vec4 flfColor=texture2D(castFlfMap,vec2(vMapUv.x*1024.0/600.0,(vMapUv.y*1024.0-424.0)/600.0));
+ if(vCastFlf>0.5&&vMapUv.x<0.5859&&vMapUv.y>0.4141&&flfColor.a>0.5)sampledDiffuseColor=vec4(flfColor.rgb,1.0);
+ diffuseColor*=sampledDiffuseColor;
 `;
 function batchShader(v,far){
   return (far?'#define CAST_FAR\n':'')+batchDecl+v
@@ -104,14 +113,15 @@ function toon(ctx,src,kind,batch=0){
     shader.uniforms.castNight=ctx.night;
     if(batch){
       shader.uniforms.castBones=ctx.uniform;
+      shader.uniforms.castFlfMap={value:ctx.textures[src.name.slice(0,2)+'flf']||src.map};
       shader.vertexShader=batchShader(shader.vertexShader,batch===2);
     }
     // Giữ đường chiếu sáng, đổ bóng, sương và chuyển màu của Three.
     const direct=T.ShaderChunk.lights_toon_pars_fragment.replace(
       'getGradientIrradiance( geometryNormal, directLight.direction )',
       'vec3(0.085+0.835*smoothstep(0.045,0.32,dot(geometryNormal,directLight.direction)))');
-    shader.fragmentShader='uniform float castNight;\n'+(batch?'varying float vCastSkin;\n':'')+
-      shader.fragmentShader.replace('#include <lights_toon_pars_fragment>',direct)
+    shader.fragmentShader='uniform float castNight;\n'+(batch?'varying float vCastSkin;\nvarying float vCastFlf;\nuniform sampler2D castFlfMap;\n':'')+
+      (batch?shader.fragmentShader.replace('#include <map_fragment>',batchMap):shader.fragmentShader).replace('#include <lights_toon_pars_fragment>',direct)
       .replace('#include <opaque_fragment>',`
        float skinAmount=${batch?'vCastSkin':skin?'1.0':'0.0'};
        vec3 shade=mix(vec3(0.86,0.91,1.055),vec3(1.07,0.905,0.846),skinAmount);
@@ -123,7 +133,7 @@ function toon(ctx,src,kind,batch=0){
          vec3 sunTint=min(directionalLights[0].color,vec3(3.4))*(1.0-0.94*castNight);
          float edge=1.0-clamp(dot(normal,geometryViewDir),0.0,1.0);
          float facing=smoothstep(-0.34,0.68,dot(normal,sunDir));
-         outgoingLight+=sunTint*edge*edge*edge*facing*0.088;
+         outgoingLight+=sunTint*edge*edge*edge*facing*0.088*mix(0.12,1.0,smoothstep(0.01,0.22,dot(diffuseColor.rgb,vec3(0.333))));   // vải tối: viền sáng nhẹ
          ${hair?`
           vec3 halfDir=normalize(geometryViewDir+sunDir+vec3(0.00001));
           float stripe=1.0-smoothstep(0.025,0.185,abs(dot(normal,halfDir)-0.76));
@@ -151,7 +161,7 @@ function inkMaterial(T){
 // Đọc cả node nhiều primitive (GLTFLoader tạo Group cho body0).
 function readModel(T,gltf,P){
   const scene=gltf.scene;
-  const meshes={},model={P,meshes,clips:[],stride:[0,1.38,2.28,3.58]};
+  const meshes={},model={P,meshes,clips:[],stride:[0,0,0,0]};
   const parts=['body0','cloth0','tie0','lanyard0','jacket0'];
   for(const k of ['hair0_','mid_','far_'])for(const h of 'abc')parts.push(k+h);
   for(const k of parts){
@@ -168,7 +178,6 @@ function readModel(T,gltf,P){
   model.base=root.parent.matrixWorld.clone();
   model.parents=all.map(b=>all.indexOf(b.parent));
   model.count=names.length;model.span=4*names.length+3;
-  model.headHeight=P==='F_'?1.64:1.76;
   for(const id of ids){
     const c=gltf.animations.find(c=>c.name===P+id||c.name===id);
     if(!c)throw Error('Thiếu clip '+P+id);
@@ -188,7 +197,94 @@ function readModel(T,gltf,P){
     }
     model.clips.push({frames,data,duration:c.duration||1/24});
   }
+  dimensions(T,model);
   return model;
+}
+
+// Các kích thước đều ở hệ driver. Chỉ duyệt đỉnh khi nạp.
+function dimensions(T,m){
+  const v=new T.Vector3(),p=new T.Vector3();
+  const at=n=>new T.Vector3().setFromMatrixPosition(m.ref.bones[m.names.indexOf(n)].matrixWorld);
+  const hip=at('upperLegL'),knee=at('lowerLegL'),shoulder=at('upperArmL'),wrist=at('handL');
+  const leg=new T.Line3(hip,knee),arm=new T.Line3(at('lowerArmL'),wrist);
+  const size=m.size={hip,knee,shoulder,foot:at('footL'),palm:[new T.Vector3(),new T.Vector3()]};
+  const body=[],coat=[],fore=[],sleeve=[],thigh=[],palm=[0,0],shoe=new T.Box3(),skirt=new T.Box3();
+  let top=0;
+  for(const key of ['body0','cloth0','hair0_a','jacket0'])for(const mesh of m.meshes[key]){
+    const {position,skinWeight:w,skinIndex:j}=mesh.geometry.attributes;
+    const jacket=key==='jacket0';
+    for(let i=0;i<position.count;i++){
+      let main=0;
+      for(let k=1;k<4;k++)if(w.getComponent(i,k)>w.getComponent(i,main))main=k;
+      const n=m.names[j.getComponent(i,main)];
+      v.fromBufferAttribute(position,i).applyMatrix4(mesh.bindMatrix);
+      top=Math.max(top,v.y);
+      if(/^hand/.test(n)&&key==='body0'){
+        const side=+n.endsWith('R');size.palm[side].add(v);palm[side]++;
+      }
+      v.x=Math.abs(v.x);
+      if(/^(hips|chest|spine)$/.test(n)&&v.y>hip.y)(jacket?coat:body).push(Math.hypot(v.x,v.z));
+      if(/^lowerArm/.test(n))(jacket?sleeve:fore).push(arm.closestPointToPoint(v,true,p).distanceTo(v));
+      if(/^upperLeg/.test(n)&&v.y<hip.y-.1*(hip.y-knee.y))thigh.push(leg.closestPointToPoint(v,true,p).distanceTo(v));
+      if(/^(foot|toes)/.test(n)&&key==='cloth0')shoe.expandByPoint(v);
+      if(/^skirt/.test(n))skirt.expandByPoint(v);
+    }
+  }
+  const radius=(arr,fallback)=>arr.length?arr.sort((a,b)=>a-b)[Math.floor(arr.length*.98)]:fallback;
+  size.body=radius(body,shoulder.x);size.coat=Math.max(size.body,radius(coat,0));
+  size.arm=radius(fore,size.body*.25);size.sleeve=Math.max(size.arm,radius(sleeve,0));
+  size.thigh=radius(thigh,hip.x*.76);
+  size.hem=skirt.isEmpty()?0:skirt.max.x;
+  size.skirtLength=skirt.isEmpty()?0:hip.y-skirt.min.y;
+  size.back=skirt.isEmpty()?0:hip.z-skirt.min.z;
+  size.ankle=shoe.isEmpty()?size.foot.y:size.foot.y-shoe.min.y;
+  size.toe=shoe.isEmpty()?size.ankle:shoe.max.z-size.foot.z;
+  size.heel=shoe.isEmpty()?size.ankle:size.foot.z-shoe.min.z;
+  for(let i=0;i<2;i++){
+    const b=m.ref.bones[m.names.indexOf('hand'+sides[i])];
+    if(palm[i])size.palm[i].divideScalar(palm[i]).applyMatrix4(b.matrixWorld.clone().invert());
+  }
+  m.headHeight=top;
+  for(let id=1;id<4;id++)m.stride[id]=(hip.y-size.ankle)*(1.55+1.35*(id-1));
+  m.adapted=new Map();
+  // Dùng lại bốn xương váy làm bốn góc trước/sau × trái/phải. Giữ nguyên phần cạp.
+  const corners=['skirtF','skirtL','skirtB','skirtR'].map(n=>m.names.indexOf(n));
+  for(const key in m.meshes)for(const src of m.meshes[key]){
+    const cloth=key==='cloth0'||key.startsWith('mid_')||key.startsWith('far_');
+    const tag=key==='tie0'||key==='lanyard0';
+    const hair=key.startsWith('hair0_')&&m.names.includes('hair3');
+    if(!(cloth&&corners.every(i=>i>=0)||tag||hair))continue;
+    const g=src.geometry.clone(),{skinIndex:j,skinWeight:w,position}=g.attributes;
+    m.adapted.set(src,g);
+    const inv=src.bindMatrix.clone().invert();
+    for(let i=0;i<position.count;i++){
+      v.fromBufferAttribute(position,i).applyMatrix4(src.bindMatrix);
+      if(hair){
+        // Giữ tóc dài phía sau cổ áo, ngay cả ở chỗ trọng số head còn cao.
+        const n=smooth(shoulder.y+size.body,shoulder.y-size.arm,v.y)*smooth(0,-size.arm,v.z);
+        v.z-=n*Math.max(0,v.z+size.body*.89);
+        v.applyMatrix4(inv);position.setXYZ(i,v.x,v.y,v.z);
+        continue;
+      }
+      if(tag){
+        // Chừa khoảng cách tới cả lớp áo ngoài. Phần cổ vẫn bám áo.
+        v.z+=size.body*.09*smooth(shoulder.y+size.arm,shoulder.y-size.arm*2,v.y);
+        v.applyMatrix4(inv);position.setXYZ(i,v.x,v.y,v.z);continue;
+      }
+      let total=0;
+      for(let k=0;k<4;k++)if(corners.includes(j.getComponent(i,k)))total+=w.getComponent(i,k);
+      if(total<.001)continue;
+      const x=smooth(-hip.x*.84,hip.x*.84,v.x),z=smooth(-hip.x*.86,hip.x*.86,v.z-hip.z);
+      // Gần cạp còn trọng số hips, bỏ góc có trọng số nhỏ nhất.
+      const weights=[z*x,z*(1-x),(1-z)*x,(1-z)*(1-x)];
+      const skip=total<.999?weights.indexOf(Math.min(...weights)):-1;
+      const f=skip<0?1:total/(1-weights[skip]);
+      for(let k=0;k<4;k++){
+        j.setComponent(i,k,k===skip?m.names.indexOf('hips'):corners[k]);
+        w.setComponent(i,k,k===skip?1-total:weights[k]*f);
+      }
+    }
+  }
 }
 
 function makeRig(T,m){
@@ -208,19 +304,34 @@ function makeRig(T,m){
       lower=map[(arm?'lowerArm':'lowerLeg')+k],tip=map[(arm?'hand':'foot')+k];
     const rest=new T.Quaternion(),scale=new T.Vector3(),pos=new T.Vector3();
     tip.matrixWorld.decompose(pos,rest,scale);
-    rig.chains.push({upper,lower,tip,rest,pos,pv:keys[i]});
+    const start=new T.Vector3().setFromMatrixPosition(upper.matrixWorld);
+    const joint=new T.Vector3().setFromMatrixPosition(lower.matrixWorld);
+    const a=start.distanceTo(joint),b=joint.distanceTo(pos),side=i%2?-1:1;
+    const reach=a+b,min=Math.sqrt(a*a+b*b+2*a*b*Math.cos((arm?144.8:139.8)*Math.PI/180));
+    const down=new T.Vector3(0,-1,0);
+    const neutral=(bone,dir)=>new T.Quaternion().setFromUnitVectors(dir.normalize(),down)
+      .multiply(new T.Quaternion().setFromRotationMatrix(bone.matrixWorld));
+    rig.chains.push({upper,lower,tip,rest,pos,pv:keys[i],a,b,side,start,arm,reach,min,
+      neutralU:neutral(upper,joint.clone().sub(start)),neutralL:neutral(lower,pos.clone().sub(joint)),
+      target:new T.Vector3(),lock:new T.Vector3(),from:new T.Vector3(),last:pos.clone(),
+      plant:false,lift:0,yaw:0,roll:0,angle:0,grip:null,restTip:tip.quaternion.clone()});
   }
   rig.hipY=map.upperLegL.matrixWorld.elements[13];
   rig.up=new T.Vector3(0,1,0).applyMatrix4(m.base.clone().invert()).sub(new T.Vector3().applyMatrix4(m.base.clone().invert()));
   rig.locks=bones.filter(b=>/hair[1-4]$/.test(b.name));
   rig.skirts=bones.filter(b=>/skirt[FBLR]$/.test(b.name));
   // Trục của Blender có thể khác trục của nhân vật ngay ở tư thế nghỉ.
-  for(const bone of [map.chest,map.head,...rig.locks,...rig.skirts]){
+  for(const bone of bones){
     const inv=bone.matrixWorld.clone().invert();
+    bone.userData.bind=bone.quaternion.clone();bone.userData.origin=bone.position.clone();
     bone.userData.x=new T.Vector3(1,0,0).transformDirection(inv);
     bone.userData.y=new T.Vector3(0,1,0).transformDirection(inv);
     bone.userData.z=new T.Vector3(0,0,1).transformDirection(inv);
   }
+  rig.unbase=new T.Matrix3().setFromMatrix4(m.base.clone().invert());
+  rig.level=new T.Quaternion();
+  for(const c of rig.chains){c.gripPoint=new T.Vector3();c.previous=new T.Vector3()}
+  rig.corners=[map.skirtF,map.skirtL,map.skirtB,map.skirtR];
   return rig;
 }
 
@@ -252,11 +363,8 @@ function writeBones(a,row){
 function precalc(ctx,model){
   const T=ctx.T,rig=makeRig(T,model),a={ctx,model,rig,mass:0};
   const p=new T.Vector3();
-  for(let i=0;i<baked;i++){
-    a.mass=0;
-    mixPose(a,i===0?0:i===9?4:1,(i-1)/8,1);
-    rig.base.updateMatrixWorld(true);writeBones(a,model.row+i);
-  }
+  mixPose(a,4,0,1);
+  rig.base.updateMatrixWorld(true);writeBones(a,model.row+9);
   // Đo vận tốc lùi của cổ chân lúc thấp nhất, khớp pha chân trái của ba clip.
   model.align=[0,0,0,0];
   for(let id=1;id<=3;id++){
@@ -281,174 +389,399 @@ function precalc(ctx,model){
   model.align[2]=(model.align[2]-model.align[1]+1)%1;
   model.align[3]=(model.align[3]-model.align[1]+1)%1;
   model.align[1]=0;
+  bakeSteps(ctx,model,rig);
   rig.skeleton.dispose();
 }
 
 
-// Theo dõi cả những khung NPC ngừng dịch chuyển do stepNpc chạy thưa.
+const tau=Math.PI*2,rad=Math.PI/180;
+function cadence(v,tempo){
+  // Đơn vị là bước của CẢ HAI chân mỗi giây.
+  const walk=Math.min(2.3,(1.25+.41*v)*tempo)*smooth(0,.48,v);
+  const run=Math.min(4.2,(2.36+.175*v)*tempo);
+  return walk+(run-walk)*smooth(2.9,4.9,v);
+}
+function resetFeet(a){
+  for(let i=0;i<2;i++){
+    const c=a.rig.chains[i];c.plant=false;c.lift=0;c.last.copy(c.pos);c.from.set(0,0,0);c.roll=c.yaw=c.angle=0;
+  }
+  a.march=-1;a.windup=0;a.struck=false;a.swing=0;a.hipLag=a.chestLag=a.headLag=0;
+  a.move=a.strideV=a.kick=a.runUp=a.stroke=a.lean=a.seat=0;
+  a.batReady=false;a.pedals=null;a.grips=null;
+}
 function measure(a,dt){
   const d=a.driver,e=d.matrixWorld.elements,s=a.state;
   const dx=e[12]-a.x,dz=e[14]-a.z,dy=e[13]-a.y,dist=Math.sqrt(dx*dx+dz*dz);
   const yaw=Math.atan2(e[8],e[10]);
   const limit=a.hero?(s.riding?32:14)*dt+.09:Math.max(.32,6*(dt+(a.held||0))+.08);
-  const reset=!a.ready||d.parent!==a.parent||dist>limit||Math.abs(dy)>1.65;
-  a.reset=reset;
+  const reset=!a.ready||d.parent!==a.parent||dist>limit||Math.abs(dy)>1.65||a.riding!==!!s.riding;
+  a.reset=reset;a.riding=!!s.riding;
   if(reset){
-    a.speed=a.turn=a.held=a.accel=a.look=a.pitch=0;
+    resetFeet(a);a.speed=a.turn=a.held=a.accel=a.look=a.pitch=0;
     a.hairSpring.x=a.hairSpring.v=a.skirtSpring.x=a.skirtSpring.v=0;
     a.air=0;a.land=0;a.inAir=false;a.ready=true;a.force=true;
+    if(s.riding&&d.parent){
+      // Nếu xe còn nguyên node thì đọc trực tiếp bàn đạp và hai mốc do riderPose dùng.
+      const fork=d.parent.getObjectByName('B_fork'),pl=d.parent.getObjectByName('B_pedalL'),pr=d.parent.getObjectByName('B_pedalR');
+      if(pl&&pr)a.pedals=[pl,pr];
+      const grips=fork?.children.filter(o=>o.type==='Object3D'&&!o.name&&!o.children.length);
+      if(grips?.length===2)a.grips=grips.sort((l,r)=>r.position.x-l.position.x);
+    }
   }else{
-    const old=a.speed;
+    const old=a.speed,delta=wrap(yaw-a.yaw);
     a.held+=dt;
     if(dist>1e-6){
-      const v=dist/a.held;
-      a.speed=damp(a.speed,v,18,a.held);a.held=0;
+      a.speed=damp(a.speed,dist/a.held,18,a.held);a.held=0;
     }else if(a.hero||a.distance<56||a.held>.12){
       a.speed=damp(a.speed,0,20,dt);a.held=0;
     }
-    a.turn=damp(a.turn,clamp(wrap(yaw-a.yaw)/dt,-5,5),9,dt);
-    a.accel=damp(a.accel,clamp((a.speed-old)/dt,-14,14),8,dt);
+    a.turn=damp(a.turn,clamp(delta/dt,-6,6),10,dt);
+    a.accel=damp(a.accel,clamp((a.speed-old)/dt,-18,18),9,dt);
+    // Giữ hướng tuyệt đối rồi đuổi theo driver ở ba tốc độ.
+    if(!s.riding){
+      a.headLag=damp(clamp(a.headLag-delta,-1.7,1.7),0,32,dt);
+      a.chestLag=damp(clamp(a.chestLag-delta,-1.7,1.7),0,13,dt);
+      a.hipLag=damp(clamp(a.hipLag-delta,-1.7,1.7),0,7+smooth(0,4,a.speed)*5,dt);
+    }
   }
   a.x=e[12];a.y=e[13];a.z=e[14];a.yaw=yaw;a.parent=d.parent;
-  const w=a.weights;
-  gait(s.riding?0:a.speed,w);
-  const strides=a.model.stride;
-  const cycle=w[1]*strides[1]+w[2]*strides[2]+w[3]*strides[3];
-  if(!reset&&!s.riding&&!s.airborne&&cycle>.001)a.phase=(a.phase+dist*(1-w[0])/cycle)%1;
+  const v=s.riding?0:a.speed;
+  gait(v,a.weights);
+  a.rate=cadence(v,a.tempo);
+  const moving=v>.05&&!s.airborne&&!s.sitT;
+  a.move=damp(a.move,smooth(.04,1.12,v),moving?16:13,dt);
+  if(a.move<.001)a.move=0;
+  a.strideV=damp(a.strideV,v,16,dt);
+  if(!reset&&moving)a.phase=(a.phase+dt*a.rate*.5)%1;
+  a.translating=!reset&&dist>1e-6;
+  if(a.hero&&s.penalty){
+    a.runUp=a.translating?a.runUp+dt:0;
+    if(a.runUp>0&&a.runUp<=.45)a.phase=a.runUp;
+    const kick=clamp((-(d.userData.rl?.rotation.x||0)-.74)/.51,0,1);
+    if(kick>0)a.struck=true;
+    if(a.struck&&kick===0){a.runUp=0;a.struck=false}
+    a.kick=damp(a.kick,kick,kick>a.kick?16:12,dt);
+  }else a.kick=a.runUp=0;
+  a.windup=damp(a.windup||0,a.runUp>0?smooth(.16,.42,a.runUp)*(1-a.kick):0,20,dt);
   a.clock+=dt;
   if(s.airborne){
     if(!a.inAir)a.air=0;
     a.air+=dt;a.land=0;
-  }else if(a.inAir)a.land=.25;
+  }else if(a.inAir)a.land=.29;
   else a.land=Math.max(0,a.land-dt);
   a.inAir=!!s.airborne;
   a.elapsed+=dt;
 }
-function animate(a,dt,close){
-  const s=a.state,w=a.weights,rig=a.rig,b=rig.map,time=a.clock,ctx=a.ctx;
-  const chat=a.chat||s.talk,sit=s.riding?0:clamp(s.sitT||0,0,1);
-  const air=a.inAir,landing=a.land>0;
+// Xoay từ tư thế nghỉ theo trục của nhân vật.
+function pose(b,x,y=0,z=0){
+  const u=b.userData;b.quaternion.copy(u.bind);
+  if(y)b.rotateOnAxis(u.y,y);
+  if(x)b.rotateOnAxis(u.x,x);
+  if(z)b.rotateOnAxis(u.z,z);
+}
+function updateBone(b){
+  b.matrix.compose(b.position,b.quaternion,b.scale);
+  b.matrixWorld.multiplyMatrices(b.parent.matrixWorld,b.matrix);
+}
+function locomotion(a,dt){
+  const s=a.state,b=a.rig.map,ctx=a.ctx,time=a.clock,w=a.weights;
+  const talk=a.chat||s.talk,who=ctx.speaker,active=talk&&(!a.chat||who===a);
+  a.voice=damp(a.voice||0,active?1:0,10,dt);
+  a.speaking=active;
+  const sit=a.sit=s.riding?0:clamp(s.sitT||0,0,1);
+  // sitT của game tăng theo hàm mũ. Làm mượt tư thế, bù gốc đúng từng khung.
+  a.seat=a.reset?sit:damp(a.seat,sit,10,dt);
+  if(a.seat<.0001)a.seat=0;
+  const seat=a.seat,air=a.inAir,landing=a.land>0;
+  const clips=a.model.clips;
   a.mass=0;
-  const rest=chat?4:0,clips=a.model.clips;
-  mixPose(a,rest,(time/clips[rest].duration)%1,w[0]);
+  mixPose(a,0,time/clips[0].duration%1,w[0]*(1-a.voice));
+  if(talk||a.voice>.001)mixPose(a,4,time/clips[4].duration%1,w[0]*a.voice);
   for(let i=1;i<4;i++)if(w[i]>0)mixPose(a,i,(a.phase+a.model.align[i])%1,w[i]);
-  a.action=chat?'talk':w[0]>.5?'idle':w[1]>.5?'walk':w[2]>.5?'jog':'run';
+  a.action=active?'talk':w[0]>.5?'idle':w[1]>.5?'walk':w[2]>.5?'jog':'run';
+  const vy=s.vy||0;
+  a.flight=air?smooth(.025,.207,a.air)*smooth(-5.05,-1.28,vy):0;
+  a.crouch=air?.44*Math.sin(Math.PI*clamp(a.air/.115,0,1)):landing?Math.sin(Math.PI*(a.land/.29)**1.7)**2:0;
   if(air||landing){
-    const start=air&&s.vy>0?1-smooth(.07,.19,a.air):0;
-    const blend=air?1:smooth(0,.135,a.land);
-    if(blend>=1)a.mass=0;else a.mass*=1-blend;
-    mixPose(a,5,a.air/clips[5].duration,start);
-    mixPose(a,6,clamp(.5-(s.vy||0)/12,0,1),air?1-start:0);
-    mixPose(a,7,1-a.land/.25,landing?blend:0);
+    const start=air&&vy>0?1-smooth(.07,.16,a.air):0;
+    const blend=air?smooth(0,.105,a.air):smooth(0,.20,a.land);
+    a.mass*=1-blend;
+    mixPose(a,5,a.air/.145,start*blend);
+    mixPose(a,6,clamp(.5-vy/9,0,1),air?(1-start)*blend:0);
+    mixPose(a,7,1-a.land/.29,landing?blend:0);
     a.action=landing?'jumpLand':start>.5?'jumpStart':'jumpAir';
   }
-  if(sit>0){
-    a.mass*=1-sit;mixPose(a,8,(time/clips[8].duration)%1,sit);
-    // JB đã hạ gốc .62 m: bù đúng phần hạ hông có sẵn trong clip.
-    const drop=rig.restHips.y-clips[8].data[a.model.span-2];
-    b.hips.position.y+=drop*sit;
+  if(seat>0){
+    a.mass*=1-seat;mixPose(a,8,time/clips[8].duration%1,seat);
     if(sit>.5)a.action='sit';
   }
-  if(s.riding){
-    const rigOld=a.rigOld;
-    b.hips.position.copy(rig.restHips);
-    if(rigOld?.hipY){
-      const dy=rigOld.hipY-a.rig.hipY;
-      b.hips.position.addScaledVector(rig.up,dy);
-    }
-    a.action='bike';
-  }
-  const turn=a.turn*(s.riding?.024:.052);
-  let look=turn,pitch=0;
-  if(a.hero&&w[0]>.03&&!s.riding&&!s.badminton&&!s.penalty){
+  const size=a.model.size,L=a.rig.chains[0].reach,turn=clamp(a.turn,-5,5);
+  const push=a.move*(1-seat)*(1-a.flight)*(1-a.kick);
+  const run=a.run=smooth(2.6,6.5,a.strideV);
+  const swing=a.swing=Math.sin(tau*a.phase)*push*a.amp;
+  const brake=Math.min(1,Math.abs(turn)*.18);
+  let look=turn*.067,pitch=0;
+  if(talk&&who&&who!==a){
+    look=clamp(wrap(Math.atan2(who.x-a.x,who.z-a.z)-a.yaw),-1.85,1.85);
+    pitch=clamp((size.shoulder.y-who.model.size.shoulder.y)*.7,-.15,.15);
+  }else if(a.hero&&w[0]>.03&&!s.riding&&!s.badminton&&!s.penalty){
     const dx=ctx.eye.x-a.x,dz=ctx.eye.z-a.z,delta=wrap(Math.atan2(dx,dz)-a.yaw);
     const follow=(1-smooth(1.48,2.62,Math.abs(delta)))*w[0];
-    look+=clamp(delta,-.62,.62)*follow;
+    look+=clamp(delta,-1.05,1.05)*follow;
     pitch=clamp(-Math.atan2(ctx.eye.y-a.y-a.model.headHeight+.16,Math.sqrt(dx*dx+dz*dz)),-.25,.26)*follow;
   }
-  a.look=damp(a.look,look,6,dt);a.pitch=damp(a.pitch,pitch,6,dt);
-  const breath=Math.sin(time*2.41);
-  const chestAxes=b.chest.userData,headAxes=b.head.userData;
-  b.chest.rotateOnAxis(chestAxes.z,-turn*.56).rotateOnAxis(chestAxes.y,a.look*.28).rotateOnAxis(chestAxes.x,.012*breath);
-  b.head.rotateOnAxis(headAxes.y,a.look*.72).rotateOnAxis(headAxes.x,a.pitch-.007*breath-(s.riding?.18:0));
-  if(close){
-    a.blinkIn-=dt;
-    if(a.blinkIn<-.16)a.blinkIn=1.8+random(a)*4.1;
-    const blink=a.blinkIn>0?0:Math.sin(-a.blinkIn*Math.PI/.16);
-    for(let i=0;i<a.faces.length;i++){
-      const m=a.faces[i],map=m.morphTargetDictionary,f=m.morphTargetInfluences;
-      if(map.blink!==undefined)f[map.blink]=Math.max(0,blink);
-      if(map.talk!==undefined)f[map.talk]=chat?.32+.25*Math.sin(time*18):0;
-      if(map.smile!==undefined)f[map.smile]=chat?.34:.075;
+  a.look=damp(a.look,look,10,dt);a.pitch=damp(a.pitch,pitch,7,dt);
+  const breath=Math.sin(time*2.41),bat=s.badminton;
+  const arm=a.driver.userData.ra;
+  a.stroke=damp(a.stroke,bat&&arm?clamp(.7-arm.rotation.y+.32*(arm.rotation.x+1),-1,1):0,16,dt);
+  const twist=a.stroke*.54+a.kick*.41;
+  const targetLean=(.047+.149*run)*push+clamp(a.accel*.006,-.078,.115)+a.crouch*.27+
+    .12*a.flight+.085*seat+(bat?.1:0)+a.kick*.13;
+  a.lean=damp(a.lean,s.riding?0:targetLean,16,dt);
+  const roll=-turn*.028*push;
+  const hipYaw=a.hipLag-(.082+.046*run)*swing+twist*.36;
+  const chestYaw=a.chestLag+.5*a.look+(.085+.09*run)*swing+twist;
+  const headYaw=a.headLag+a.look+twist*.16;
+  const l=a.lean;
+  ctx.clipSpine.copy(b.chest.quaternion);
+  ctx.clipHead.copy(b.head.quaternion);
+  pose(b.hips,l*.51,hipYaw,roll*.38+.026*swing);
+  pose(b.spine,l*.42-(s.riding?.13:0),(chestYaw-hipYaw)*.38,roll*.39);
+  pose(b.chest,l*.47+.012*breath,(chestYaw-hipYaw)*.62,roll*.5-.045*swing);
+  const neck=clamp(headYaw-chestYaw,-65*rad,65*rad);
+  const up=(s.riding?.13-a.driver.rotation.x:0)-l*1.21+a.pitch-.007*breath;
+  pose(b.neck,up*.48,neck*.58,-roll*.55);
+  pose(b.head,up*.52,neck*.42,-roll*.45);
+  // Giữ nét riêng của clip, hạn chế độ gập quá lớn trên bộ cũ.
+  const accent=seat*.25+a.voice*.13+a.flight*.11;
+  b.chest.quaternion.slerp(ctx.clipSpine,accent+.018*push);
+  b.head.quaternion.slerp(ctx.clipHead,accent);
+  // Giữ nhấp nhô nhẹ từ clip. Phần hạ hông của sit vẫn do clip quyết định.
+  const h=b.hips.position,base=a.rig.restHips;
+  h.lerp(base,(1-seat)*.94);
+  const vertical=(1-run)*(.018+.019*Math.sin(tau*a.phase)**2);
+  h.addScaledVector(a.rig.up,.62*sit-L*((.026+.092*run+vertical)*push+
+    .045*brake+.135*a.crouch+(bat?.072:0)+a.kick*.06));
+  if(s.riding){
+    a.action='bike';
+    const hy=a.rigOld?.hipY||size.hip.y,lean=a.driver.rotation.x;
+    // riderPose() tính ghế trước khi xoay tay lái. Khử cả độ lệch ngang đó.
+    ctx.tmp.set(0,hy*Math.cos(lean),hy*Math.sin(lean)).applyQuaternion(ctx.q0.copy(a.driver.quaternion).invert());
+    h.copy(base).add(ctx.tmp.sub(ctx.go.set(0,size.hip.y,0)).applyMatrix3(a.rig.unbase));
+  }
+  for(let i=0;i<2;i++)pose(a.rig.chains[i+2].upper.parent,0,0,s.riding?-a.rig.chains[i].side*.083:0);
+  spring(a.hairSpring,clamp(a.accel*.008+a.speed*.021-vy*.018,-.1,.30),12,dt);
+  spring(a.skirtSpring,clamp(a.accel*.004+turn*.012+.03*Math.sin(time*8)*push,-.1,.11),17,dt);
+}
+// Hệ số h là nửa khoảng chống chân trong một chu kỳ hai bước.
+// Đoạn chống có vận tốc -v, đoạn vung nối tiếp cùng tiếp tuyến rồi đưa gối lên.
+function strideTarget(a,c,i){
+  const {run,move,phase,strideV:v,rate}=a,L=c.reach,p=c.target;
+  const u=(phase+i*.5)%1-.5,abs=Math.abs(u),cycle=2*v/Math.max(rate,.6);
+  const h=Math.min(.253,(.368+.076*run)*L/Math.max(cycle,.001));
+  const f=clamp((abs-h)/(.5-h),0,1),rear=u>0;
+  const edge=cycle*h,osc=Math.sin(f*Math.PI);
+  const z=edge*(1-f*f*(3-2*f))+cycle*(.5-h)*f*(1-f)**(4+run*3)+osc*L*.029;
+  const lift=Math.sin(f*Math.PI/2);
+  p.copy(c.pos);
+  p.x*=1-move*(.13+.08*run);
+  p.z+=move*(abs<h?-cycle*u:(rear?-z:z));
+  p.y+=L*move*lift*(.124+.256*run)*(rear?1+.44*osc:1-.47*osc);
+  c.angle=move*lift*(.36+run*.57+(rear?.5:-.66)*osc);
+  c.clearance=L*move*Math.min(.024,abs>h?(abs-h)*1.7:0);
+  c.contact=abs<=h;c.yaw=0;
+}
+function inPlace(a,c,i,dt){
+  const {ctx,driver}=a,p=c.target;
+  if(!c.plant){
+    c.lock.copy(c.last).applyMatrix4(driver.matrixWorld);
+    c.lockYaw=a.yaw;c.plant=true;
+  }
+  p.copy(c.lock).applyMatrix4(ctx.inverse);
+  p.y=Math.max(c.pos.y,c.last.y-dt*2.8*c.reach);
+  c.yaw=wrap(c.lockYaw-a.yaw);
+  const dist=Math.hypot(p.x-c.pos.x,p.z-c.pos.z);
+  if(a.march===-1&&(Math.abs(c.yaw)>.18||dist>c.reach*.037)){
+    a.march=i;c.from.copy(c.lock);c.fromYaw=c.lockYaw;c.lift=.0001;
+  }
+  if(a.march===i){
+    c.lift=Math.min(1,c.lift+dt*(6+Math.abs(a.turn)*.45));
+    const f=smooth(.07,.93,c.lift);
+    if(c.lift>=.76&&c.lift-dt*(6+Math.abs(a.turn)*.45)<.76){
+      c.lock.copy(c.pos).applyMatrix4(driver.matrixWorld);c.lockYaw=a.yaw;
+    }
+    const goal=c.lift<.76?c.pos:ctx.tmp.copy(c.lock).applyMatrix4(ctx.inverse);
+    p.copy(c.from).applyMatrix4(ctx.inverse).lerp(goal,f);
+    p.y=Math.max(c.last.y-dt*2.8*c.reach,c.pos.y+c.reach*.089*Math.sin(c.lift*Math.PI));
+    c.yaw=wrap(c.fromYaw-a.yaw)*(1-f)+(c.lift<.76?0:wrap(c.lockYaw-a.yaw)*f);
+    if(c.lift>=1){
+      c.lift=0;a.march=-1;
     }
   }
-  spring(a.hairSpring,clamp(a.accel*.019+a.speed*.035-(s.vy||0)*.032,-.36,.55),12,dt);
-  spring(a.skirtSpring,clamp(a.accel*.009+turn*.32+.042*Math.sin(time*8)*(1-w[0]),-.22,.24),17,dt);
-  for(let i=0;i<rig.locks.length;i++){
-    const lock=rig.locks[i];
-    lock.rotateOnAxis(lock.userData.x,a.hairSpring.x*(.54+.12*i)).rotateOnAxis(lock.userData.z,-a.turn*.036);
+  c.contact=!c.lift;c.angle=0;
+}
+function legTarget(a,c,i,dt){
+  const {ctx,driver,seat,flight,kick}=a,s=a.state,p=c.target,L=c.reach;
+  const size=a.model.size;
+  c.clearance=c.angle=c.yaw=0;c.contact=false;
+  if(s.riding){
+    const r=a.rigOld?.[c.pv];
+    if(r?.b1){
+      r.b1.updateWorldMatrix(true,false);
+      p.set(0,-r.b,0).applyMatrix4(r.b1.matrixWorld).applyMatrix4(ctx.inverse);
+      if(a.pedals){
+        const pedal=a.pedals[i];pedal.updateWorldMatrix(true,false);
+        const real=ctx.tmp.set(0,.075,-.03).applyMatrix4(pedal.matrixWorld).applyMatrix4(ctx.inverse);
+        // Lúc chống chân trái, mốc RIG đã xa bàn đạp.
+        if(i||real.distanceToSquared(p)<L*L*.0625)p.copy(real);
+      }
+      const bend=ctx.tmp.copy(p).sub(ctx.go.setFromMatrixPosition(c.upper.matrixWorld)).applyQuaternion(driver.quaternion);
+      c.angle=.075+.22*clamp(-bend.y/L-.57,-.45,.5)+.10*bend.z/L;
+      // Mốc RIG đã nâng cổ chân 75 mm và lùi 30 mm so với tâm bàn đạp.
+      p.add(ctx.tmp.set(0,size.ankle-.075+size.toe*.32*Math.sin(c.angle),.03-size.toe*.32)
+        .applyQuaternion(ctx.q0.copy(driver.quaternion).invert()));
+    }else p.copy(c.pos);
+    c.plant=false;return;
   }
-  rig.base.updateMatrixWorld(true);
-  if(close&&!s.riding&&!air&&!landing&&!sit&&!s.penalty&&!s.badminton&&w[0]>.995){
-    // Hạ hông nếu nhịp thở của clip kéo gót ra ngoài tầm chân.
-    let down=0;
-    for(let i=0;i<2;i++){
-      const c=rig.chains[i],p=ctx.cur.setFromMatrixPosition(c.upper.matrixWorld);
-      const reach=ctx.axis.setFromMatrixPosition(c.lower.matrixWorld).distanceTo(p)
-        +ctx.go.setFromMatrixPosition(c.tip.matrixWorld).distanceTo(ctx.axis);
-      const h2=reach*reach-(p.x-c.pos.x)**2-(p.z-c.pos.z)**2;
-      down=Math.max(down,p.y-c.pos.y-Math.sqrt(Math.max(0,h2)));
+  const home=!a.translating&&!a.baking&&!s.badminton&&!s.penalty&&!s.airborne&&!a.land&&!seat;
+  if(home){
+    inPlace(a,c,i,dt);
+  }else{
+    strideTarget(a,c,i);
+    if(s.badminton){
+      p.x=c.side*size.shoulder.x*1.12;
+      p.z+=c.side*L*.058;
+      // Driver nghiêng trên sân nhưng giày vẫn nằm ngang.
+      p.applyQuaternion(a.rig.level);
     }
-    if(down>1e-6){b.hips.position.addScaledVector(rig.up,-down);rig.base.updateMatrixWorld(true)}
-  }
-  if(close)poseIK(a,s);
-  if(rig.skirts.length){
-    const left=rig.chains[0],right=rig.chains[1];
-    const fL=thigh(left),fR=thigh(right);
-    for(let i=0;i<rig.skirts.length;i++){
-      const bone=rig.skirts[i],kind=bone.name.slice(-1);
-      const bend=kind==='F'?Math.max(fL,fR):kind==='B'?Math.min(fL,fR)*.38:kind==='L'?fL:fR;
-      const extra=s.riding||s.penalty?-clamp(bend,-.36,1.48)*.93:0;
-      bone.rotateOnAxis(bone.userData.x,extra+a.skirtSpring.x*(kind==='B'?1:.56)).rotateOnAxis(bone.userData.z,turn*.21);
-      bone.updateMatrixWorld(true);
+    if(seat){
+      // Lần lượt đặt chân, giữ đích đo từ cuối clip.
+      const t=clamp((seat-.09-i*.16)/.63,0,1),end=a.model.sitting[i];
+      p.lerp(end,smooth(.066,.934,t));
+      p.y+=.62*a.sit+L*.094*Math.sin(Math.PI*t);
+      c.angle*=1-t;c.contact=t===0||t===1;
+    }
+    if(s.airborne||a.land){
+      p.y+=L*flight*(i?.21:.37);p.z+=L*flight*(i?-.26:.16);
+      c.angle+=flight*(i?.68:.29);c.contact=!s.airborne&&c.contact;
+    }
+    if(s.penalty){
+      const load=a.windup,side=i===1;
+      if(side){
+        const pull=load*(1-kick);
+        p.lerp(ctx.tmp.set(c.pos.x,c.pos.y+L*.29,c.pos.z-L*.45),load);
+        p.lerp(ctx.tmp.set(c.pos.x*1.12,c.pos.y+L*.43,c.pos.z+L*.75),kick);
+        c.angle=c.angle*(1-load)+.63*pull+.38*kick;
+        if(kick>.001||load>.01)c.contact=false;
+      }else{
+        const support=Math.max(load,Math.min(1,kick*4));
+        p.x+=(c.pos.x*1.14-p.x)*support;
+        p.z+=(c.pos.z+L*.13-p.z)*support;p.y+=(c.pos.y-p.y)*support;
+        c.angle*=1-support;c.clearance*=1-support;
+        if(support>.96)c.contact=true;
+      }
+    }
+    if(!a.baking){
+      if(!seat&&!s.airborne&&!s.badminton&&p.y-c.pos.y<.009&&c.clearance<.008&&Math.abs(c.angle)<.065){
+        c.contact=true;
+      }
+      if(c.contact&&!c.plant){
+        c.lock.copy(p).applyMatrix4(driver.matrixWorld);c.lockYaw=a.yaw;
+      }
+      if(c.contact){
+        const fixed=ctx.cur.copy(c.lock).applyMatrix4(ctx.inverse);
+        if(Math.hypot(fixed.x-c.pos.x,fixed.z-c.pos.z)<L*.54){
+          p.x=fixed.x;p.z=fixed.z;c.yaw=clamp(wrap(c.lockYaw-a.yaw),-.57,.57);
+        }else {
+          // Khi quá tầm phải nhấc chân rồi mới đổi mốc.
+          c.contact=false;p.y=Math.max(p.y,c.pos.y+L*.031);
+        }
+      }
+      c.plant=c.contact;
     }
   }
+  if(!a.baking&&!a.reset){
+    // Chặn bước nhảy đích do kẹt tường, tiếp đất hoặc đổi pha sút.
+    const max=dt*L*(s.penalty?8.4:seat?4.9:5+1.12*a.speed);
+    const dist=p.distanceTo(c.last);
+    if(dist>max&&(!c.plant||a.translating&&dist>dt*(a.speed+3))){
+      p.lerp(c.last,1-max/dist);
+      if(c.plant){
+        c.plant=false;p.y=Math.max(p.y,c.pos.y+L*.028);
+      }
+    }
+  }
+  // Khoảng hở khi mũi giày chúc xuống hoặc gót giày chạm đất.
+  const floor=.62*a.sit+size.ankle*Math.cos(c.angle)+(c.angle>=0?size.toe:-size.heel)*Math.sin(c.angle);
+  if(!s.badminton)p.y=Math.max(p.y,floor+c.clearance);
+  else{
+    const up=ctx.tmp.copy(ctx.up).applyQuaternion(a.rig.level);
+    p.addScaledVector(up,Math.max(0,floor+c.clearance-p.dot(up)));
+  }
+  c.last.copy(p);
 }
-function thigh(c){
-  const u=c.upper.matrixWorld.elements,v=c.lower.matrixWorld.elements;
-  return Math.atan2(v[14]-u[14],u[13]-v[13]);
-}
-function worldPos(point,bone,world){
-  return point.setFromMatrixPosition(bone.matrixWorld).applyMatrix4(world);
-}
-function aimBone(ctx,bone,from,to,world){
-  const cur=ctx.cur.setFromMatrixPosition(bone.matrixWorld);
-  const axis=ctx.axis.setFromMatrixPosition(from.matrixWorld).sub(cur).normalize();
-  const goal=ctx.go.copy(to).applyMatrix4(world).sub(cur).normalize();
-  if(goal.lengthSq()<.5)return;
-  const q=ctx.q0.setFromUnitVectors(axis,goal);
-  bone.parent.matrixWorld.decompose(ctx.tmp,ctx.q1,ctx.scale);
-  q.multiply(ctx.q1);ctx.q1.invert();
-  bone.quaternion.premultiply(q.premultiply(ctx.q1));
-  bone.updateMatrixWorld(true);
-}
-function fitChain(a,c,target,arm,flat){
-  const {ctx,driver}=a,world=driver.matrixWorld;
-  const root=worldPos(ctx.root,c.upper,world);
-  const mid=worldPos(ctx.mid,c.lower,world),end=worldPos(ctx.end,c.tip,world);
-  const side=c.pv==='la'||c.pv==='ll'?1:-1;
-  const pole=ctx.pole.set((arm?.38:.095)*side,arm?-.36:0,arm?-1:1).transformDirection(world);
-  solveIK(root,target,pole,root.distanceTo(mid),mid.distanceTo(end),mid,end);
-  aimBone(ctx,c.upper,c.lower,mid,ctx.inverse);
-  aimBone(ctx,c.lower,c.tip,end,ctx.inverse);
-  if(flat){
-    c.lower.matrixWorld.decompose(ctx.tmp,ctx.q1,ctx.scale);
-    c.tip.quaternion.copy(ctx.q1.invert());
-    // Giữ đế giày song song khung xe khi người cúi.
-    if(a.state.riding)c.tip.quaternion.multiply(ctx.q0.copy(driver.quaternion).invert());
-    c.tip.quaternion.multiply(c.rest);
+function feet(a,dt){
+  const {ctx,rig,state:s}=a,b=rig.map;
+  ctx.inverse.copy(a.driver.matrixWorld).invert();
+  // Khử pitch và roll của driver sân cầu lông, giữ yaw thế giới.
+  rig.level.copy(a.driver.quaternion).invert().multiply(ctx.q0.setFromAxisAngle(ctx.up,a.yaw));
+  if(a.translating||s.sitT||s.airborne||s.riding||s.badminton||s.penalty)a.march=-1;
+  let down=0;
+  for(let i=0;i<2;i++){
+    const c=rig.chains[i];
+    legTarget(a,c,i,dt);
+    if(!s.riding&&!s.airborne){
+      const p=c.target,r=ctx.root.setFromMatrixPosition(c.upper.matrixWorld);
+      const h2=(c.reach*.9995)**2-(p.x-r.x)**2-(p.z-r.z)**2;
+      if(h2>0)down=Math.max(down,r.y-p.y-Math.sqrt(h2));
+    }
+  }
+  if(down>0){
+    b.hips.position.addScaledVector(rig.up,-down);
+    updateBone(b.hips);updateBone(b.spine);updateBone(b.chest);updateBone(b.neck);updateBone(b.head);
+    for(let j=0;j<2;j++){updateBone(rig.chains[j].upper);updateBone(rig.chains[j+2].upper.parent)}
+  }
+  for(let i=0;i<2;i++){
+    const c=rig.chains[i];
+    ctx.pole.set(c.side*.012,a.seat*2.2,1);   // ngồi bệt: gối hướng lên trên
+    if(s.riding)ctx.pole.applyQuaternion(ctx.q0.copy(a.driver.quaternion).invert());
+    else if(s.badminton)ctx.pole.applyQuaternion(rig.level);
+    fitChain(a,c,c.target);
+    const q=ctx.q0.setFromAxisAngle(ctx.up,c.yaw).multiply(ctx.q1.setFromAxisAngle(ctx.right,c.angle));
+    if(s.riding)q.premultiply(ctx.q1.copy(a.driver.quaternion).invert());
+    if(s.badminton)q.premultiply(rig.level);
+    c.tip.quaternion.copy(ctx.q1.setFromRotationMatrix(c.lower.matrixWorld).invert()).multiply(q).multiply(c.rest);
     c.tip.updateMatrixWorld(true);
   }
+}
+// Đặt trục mỗi đốt từ tư thế nghỉ. Góc gập được giới hạn bằng khoảng cách hai đầu.
+function direct(ctx,b,neutral,from,to,twist){
+  const v=ctx.axis.subVectors(to,from).normalize();
+  const q=ctx.q0.setFromAxisAngle(ctx.right,Math.atan2(-v.z,-v.y));
+  q.multiply(ctx.q1.setFromAxisAngle(ctx.forward,Math.asin(clamp(v.x,-1,1))));
+  if(twist)q.multiply(ctx.q1.setFromAxisAngle(ctx.down,twist));
+  q.multiply(neutral);
+  b.quaternion.copy(ctx.q1.setFromRotationMatrix(b.parent.matrixWorld).invert()).multiply(q);
+  updateBone(b);
+}
+function fitChain(a,c,target){
+  const {ctx}=a;
+  const root=ctx.root.setFromMatrixPosition(c.upper.matrixWorld);
+  const delta=ctx.go.subVectors(target,root),len=delta.length();
+  const capped=clamp(len,c.min,c.reach*(c.arm?.991:1));
+  if(len<1e-7)delta.copy(ctx.down);else delta.divideScalar(len);
+  const goal=ctx.cur.copy(root).addScaledVector(delta,capped);
+  solveIK(root,goal,ctx.pole,c.a,c.b,ctx.mid,ctx.end);
+  if(c.arm){
+    // Khuỷu và cổ tay ở ngoài thân kể cả khi cán vượt qua đường giữa ngực.
+    const x=ctx.mid.x*c.side;
+    if(x<c.clear&&Math.abs(ctx.mid.z-a.trunkZ)<a.radius+c.r){
+      ctx.pole.x+=c.side*1.4;
+      solveIK(root,goal,ctx.pole,c.a,c.b,ctx.mid,ctx.end);
+    }
+  }
+  direct(ctx,c.upper,c.neutralU,root,ctx.mid,0);
+  direct(ctx,c.lower,c.neutralL,ctx.mid,ctx.end,c.roll*.64);
 }
 function gripOf(node,tag){
   if(!node)return null;
@@ -461,44 +794,291 @@ function gripOf(node,tag){
   }
   return null;
 }
-function poseIK(a,s){
-  const {ctx,driver}=a,u=driver.userData,world=driver.matrixWorld;
-  const target=ctx.target,rig=a.rigOld;
-  ctx.inverse.copy(world).invert();
-  for(let i=0;i<4;i++){
-    const c=a.rig.chains[i],key=c.pv,pv=u[key],arm=i>=2,r=rig?.[key];
-    if(s.riding&&r?.b1){
-      // Độ lệch ngang hx theo mkRIG.
-      r.b1.updateWorldMatrix(true,false);
-      target.set(arm?r.hx||0:0,-r.b,0).applyMatrix4(r.b1.matrixWorld);
-      fitChain(a,c,target,arm,!arm);
-    }else if(!arm){
-      if(s.penalty&&pv){
-        pv.updateWorldMatrix(true,false);
-        const len=a.rig.hipY-c.pos.y;
-        target.set(0,-len,0).applyMatrix4(pv.matrixWorld);
-        fitChain(a,c,target,false,false);
-      }else if(!s.riding&&!s.airborne&&!s.badminton&&!(s.sitT>.01)&&a.land===0&&a.weights[0]>.995){
-        // Lấy độ cao cổ chân lúc nghỉ so với đế (y=0).
-        target.copy(c.pos).applyMatrix4(world);
-        fitChain(a,c,target,false,true);
+function releaseGrip(c){
+  if(!c.grip)return;
+  c.grip.matrixAutoUpdate=c.auto;c.grip.updateMatrix();c.grip=null;
+}
+function placeGrip(a,c,i){
+  const {ctx}=a,o=c.grip;
+  // Đọc các tham số gốc do BAG.wear và pose() ghi. Không hồi tiếp ma trận đã sửa.
+  const hand=ctx.tmp.copy(a.model.size.palm[i]).applyMatrix4(c.tip.matrixWorld)
+    .applyMatrix4(a.driver.matrixWorld).applyMatrix4(ctx.mat.copy(o.parent.matrixWorld).invert());
+  if(o.userData.castProp==='thermos')hand.sub(ctx.axis.set(0,.15,0).multiply(o.scale).applyQuaternion(o.quaternion));
+  o.matrix.compose(hand,o.quaternion,o.scale);o.matrixWorldNeedsUpdate=true;
+}
+function handTarget(a,c,i,dt){
+  const {driver,state:s,rig,ctx,model}=a,side=c.side;
+  const arm=driver.userData[c.pv],r=a.rigOld?.[c.pv],p=c.target;
+  const bat=s.badminton&&i===1,tag=bat?'racket':i?'torch':'thermos';
+  const prop=s.riding?null:gripOf(arm,tag)||gripOf(r?.b1,tag);
+  if(c.grip!==prop){
+    releaseGrip(c);
+    if(prop){c.grip=prop;c.auto=prop.matrixAutoUpdate;prop.matrixAutoUpdate=false}
+  }
+  const rest=a.seat>.001&&!prop&&!s.riding;   // ngồi, tay không: dùng đúng dáng tay của clip
+  if(rest){
+    const T=ctx.T,k=c.sit||(c.sit={hand:new T.Vector3(),elbow:new T.Vector3(),turn:new T.Quaternion()});
+    k.hand.setFromMatrixPosition(c.tip.matrixWorld);k.turn.setFromRotationMatrix(c.tip.matrixWorld);
+    k.elbow.setFromMatrixPosition(c.lower.matrixWorld).sub(ctx.go.setFromMatrixPosition(c.upper.matrixWorld));
+  }
+  const shoulder=ctx.root.setFromMatrixPosition(c.upper.matrixWorld);
+  const size=model.size,reach=c.reach,palm=size.palm[i].length();
+  const swing=a.swing*side,run=a.run,push=a.move*(1-a.seat)*(1-a.kick);
+  const flex=.29+push*(.16+run*.98)-swing*(.09+.17*run)+.4*a.flight;
+  const angle=-flex*.42-swing*(.39+.44*run)+a.flight*(1.76+side*.27)-.25*a.crouch;
+  const forward=angle+flex;
+  p.set(shoulder.x+side*reach*.082,shoulder.y-c.a*Math.cos(angle)-c.b*Math.cos(forward),
+    shoulder.z+c.a*Math.sin(angle)+c.b*Math.sin(forward));
+  // Dùng đích tay của clip khi trò chuyện và khi ngồi.
+  const gesture=Math.max(a.voice,a.seat,a.flight*.21);
+  if(gesture>0)p.lerp(ctx.tmp.setFromMatrixPosition(c.tip.matrixWorld),gesture);
+  const balance=i===0?Math.min(1,a.kick+a.windup):a.kick*.42;
+  if(balance>0)p.lerp(ctx.tmp.set(shoulder.x+side*reach*.71,shoulder.y-reach*.48,shoulder.z+side*reach*.39),balance);
+  if(s.badminton&&!bat)p.set(shoulder.x+reach*.57,shoulder.y-reach*(.26+.18*a.stroke),shoulder.z+reach*.56);
+  if(s.riding&&r?.b1){
+    r.b1.updateWorldMatrix(true,false);
+    p.set(r.hx||0,-r.b,0).applyMatrix4(r.b1.matrixWorld).applyMatrix4(ctx.inverse);
+    // Bám bằng tâm lòng bàn tay.
+    if(a.grips){
+      a.grips[i].updateWorldMatrix(true,false);
+      p.setFromMatrixPosition(a.grips[i].matrixWorld).applyMatrix4(ctx.inverse);
+    }else p.x=side*Math.abs(p.x);
+    c.gripPoint.copy(p);
+    p.addScaledVector(ctx.tmp.subVectors(shoulder,p).normalize(),palm);
+  }else if(prop||bat&&arm){
+    const parent=prop?.parent||arm;
+    parent.updateWorldMatrix(true,false);
+    if(prop){
+      p.set(0,tag==='thermos'?.15:0,0).multiply(prop.scale).applyQuaternion(prop.quaternion).add(prop.position);
+    }else p.set(0,-.58,0);
+    p.applyMatrix4(parent.matrixWorld).applyMatrix4(ctx.inverse);
+    // Khung cũ có thể gắn armR ở +X. Đưa cán vượt thân ra phía trước.
+    if(bat){
+      if(p.x>-.8*a.radius)p.z=Math.max(p.z,a.trunkZ+a.radius+reach*.27);
+      p.x=Math.min(p.x,reach*.21);
+      if(a.batReady&&!a.reset){
+        const d=p.distanceTo(c.last);
+        if(d>0)p.lerp(c.last,Math.max(.16,1-dt*7.1/d));
       }
+      c.last.copy(p);a.batReady=true;
     }else{
-      const racket=s.badminton&&i===3,tag=racket?'racket':i===2?'thermos':'torch';
-      const prop=gripOf(pv,tag)||gripOf(r?.b1,tag);
-      if(prop){
-        prop.updateWorldMatrix(true,false);
-        target.set(0,tag==='thermos'?.15:0,0).applyMatrix4(prop.matrixWorld);
-        fitChain(a,c,target,true,false);
-      }else if(s.badminton&&pv){
-        pv.updateWorldMatrix(true,false);
-        target.set(0,-.58,0).applyMatrix4(pv.matrixWorld);
-        fitChain(a,c,target,true,false);
+      p.x=side*Math.max(Math.abs(p.x),a.radius+c.r+size.arm*.45);
+      if(a.seat)p.y+=a.seat*(rig.hipY-rig.restHips.y)+rig.map.hips.position.y-rig.restHips.y;
+      p.lerp(ctx.tmp.set(shoulder.x+side*reach*.12,shoulder.y-reach*.72,shoulder.z+reach*.28),.28);
+    }
+    p.addScaledVector(ctx.tmp.subVectors(shoulder,p).normalize(),palm);
+  }else if(i===1){a.batReady=false;c.from.set(0,0,0)}
+  // Đẩy tay ra ngoài thân và đùi trong hệ driver.
+  const hip=ctx.hip,clear=c.clear,extra=size.arm*.32;
+  if(!s.riding){
+    const lower=p.y<hip.y+size.arm;
+    const front=a.trunkZ+a.radius+c.r+extra;
+    if(bat&&side*p.x<clear)p.z=Math.max(p.z,front+reach*.18);
+    else if(!bat||p.z<front){
+      let x=clear+Math.abs(hip.x);
+      if(lower){
+        const k=rig.chains[i].lower.matrixWorld.elements;
+        const skirt=Math.min(size.hem,size.hip.x*1.99);
+        x=Math.max(x,side*k[12]+size.thigh+c.r+extra,skirt+c.r+extra);
       }
+      if(a.hasPack&&p.z<hip.z)x=Math.max(x,a.packWidth+c.r+extra);
+      // Tính cả ngón tay nhô qua tâm lòng bàn tay ở gần đùi.
+      const low=1-smooth(hip.y+size.arm*2,hip.y+size.arm*6,p.y);
+      const finger=size.palm[i].length();
+      x=Math.max(x,clear+low*finger*.84,(size.hip.x+size.thigh+finger*1.02)*low);
+      const f=1-smooth(a.radius+c.r,front+reach*.23,p.z);
+      p.x=side*(side*p.x+Math.max(0,x-side*p.x)*f);
+    }
+    if(bat&&p.y>shoulder.y-size.arm&&p.x>-.55*clear)p.z=Math.max(p.z,front+size.arm*2.4);
+  }
+  if(rest)p.lerp(c.sit.hand,a.seat);
+  if(bat){
+    if(a.batReady&&!a.reset&&c.from.lengthSq()>0){
+      const dist=p.distanceTo(c.from);
+      p.lerp(c.from,Math.max(0,1-5.8*dt/dist));
+    }
+    c.from.copy(p);
+  }
+  if(!bat&&!s.riding&&!a.baking){
+    if(c.recent&&!a.reset){
+      const dist=p.distanceTo(c.previous);
+      if(dist>reach*dt*10)p.lerp(c.previous,1-reach*dt*10/dist);
+    }
+    c.previous.copy(p);c.recent=true;
+  }else c.recent=false;
+  const lift=Math.atan2(Math.hypot(p.x-shoulder.x,p.z-shoulder.z),shoulder.y-p.y);
+  const shrug=clamp(lift-60*rad,0,1.65);
+  const collar=c.upper.parent;
+  pose(collar,0,-side*clamp((p.z-shoulder.z)/reach,0,1)*.19,side*(s.riding?-.10:shrug*.32));
+  updateBone(collar);updateBone(c.upper);
+  c.roll=side*(s.riding?.97:bat?.52-.3*a.stroke:prop?.39:.16+.22*run);
+  ctx.pole.set(side*(s.riding?.39:bat?1.52:.31),s.riding?-1.15:bat?-.63:-.32,-1);
+  if(s.riding)ctx.pole.applyQuaternion(ctx.q0.copy(driver.quaternion).invert());
+  if(rest)ctx.pole.lerp(c.sit.elbow.normalize(),a.seat);
+  fitChain(a,c,p);
+  const twist=ctx.axis.copy(c.tip.position).normalize();
+  c.tip.quaternion.copy(c.restTip).premultiply(ctx.q0.setFromAxisAngle(twist,c.roll*.36));
+  c.tip.rotateOnAxis(c.tip.userData.x,clamp(bat?.26*a.stroke:s.riding?.17:-.065,-.39,.39));
+  if(rest)c.tip.quaternion.slerp(ctx.q0.setFromRotationMatrix(c.lower.matrixWorld).invert().multiply(c.sit.turn),a.seat);
+  updateBone(c.tip);
+  if(s.riding&&r?.b1){
+    // Hiệu chỉnh lại sau khi đã biết hướng cổ tay.
+    for(let j=0;j<7;j++){
+      ctx.tmp.copy(size.palm[i]).applyMatrix4(c.tip.matrixWorld);
+      if(ctx.tmp.distanceToSquared(c.gripPoint)<1e-8)break;
+      p.add(c.gripPoint).sub(ctx.tmp);
+      fitChain(a,c,p);updateBone(c.tip);
+    }
+  }
+  if(prop)placeGrip(a,c,i);
+}
+function poseIK(a,dt){
+  const {rig,model,ctx}=a,b=rig.map,size=model.size;
+  feet(a,dt);
+  const neck=b.neck.matrixWorld.elements;
+  ctx.hip.setFromMatrixPosition(b.hips.matrixWorld);
+  a.trunkZ=(neck[14]+ctx.hip.z)*.5;
+  a.radius=a.jacket?size.coat:size.body;
+  a.hasPack=false;
+  for(let i=0;i<a.bags.length;i++)if(a.bags[i].o.visible){a.hasPack=true;break}
+  for(let i=0;i<2;i++){
+    const c=rig.chains[i+2];
+    updateBone(c.upper);
+    c.r=a.jacket?size.sleeve:size.arm;
+    c.clear=a.radius+c.r+size.arm*.32+Math.abs(neck[12])*.45;
+    handTarget(a,c,i,dt);
+  }
+}
+function clothPose(a){
+  const {rig,ctx,model}=a,size=model.size;
+  for(let i=0;i<rig.locks.length;i++){
+    const lock=rig.locks[i],back=i>=2;
+    // Hai lọn mái trước không được hất ra sau xuyên qua đầu.
+    const pitch=a.state.riding?a.driver.rotation.x-.13:a.lean*1.13;
+    const protect=back?(a.hasPack?.67:a.jacket?.18:.088):-.055;
+    pose(lock,protect+(back?1:.17)*Math.max(-.038,a.hairSpring.x)+(back?pitch-a.pitch:0),
+      -a.look*.43,-a.turn*(back?.018:.006));
+    updateBone(lock);
+  }
+  if(!rig.skirts.length)return;
+  // Ngồi: trả lưới váy về trọng số gốc và dùng thẳng khóa xương váy của clip.
+  const sitting=a.seat>.02&&!a.baking;
+  if(a.sitGeo&&a.sitGeo.on!==sitting){
+    a.sitGeo.on=sitting;for(const m of a.sitGeo.list)m.geometry=sitting?a.sitGeo.src:a.sitGeo.walk;
+  }
+  if(sitting){
+    for(const bone of rig.skirts){bone.position.copy(bone.userData.origin);bone.scale.set(1,1,1);updateBone(bone)}
+    return;
+  }
+  const inv=ctx.mat.copy(rig.map.hips.matrixWorld).invert();
+  for(let i=0;i<2;i++){
+    const c=rig.chains[i],other=rig.chains[1-i];
+    const hip=ctx.root.setFromMatrixPosition(c.upper.matrixWorld).applyMatrix4(inv);
+    const knee=ctx.mid.setFromMatrixPosition(c.lower.matrixWorld).applyMatrix4(inv);
+    const ankle=ctx.end.setFromMatrixPosition(c.tip.matrixWorld).applyMatrix4(inv);
+    const t=Math.atan2(knee.z-hip.z,hip.y-knee.y);
+    const back=Math.atan2(ankle.z-knee.z,knee.y-ankle.y);
+    const nearHip=ctx.axis.setFromMatrixPosition(other.upper.matrixWorld).applyMatrix4(inv);
+    const alt=ctx.cur.setFromMatrixPosition(other.lower.matrixWorld).applyMatrix4(inv);
+    const u=Math.atan2(alt.z-nearHip.z,nearHip.y-alt.y);
+    // Giới hạn khoảng tách vạt và chừa chỗ cho đầu cẳng chân.
+    const front=Math.max(t,u-.44,0),rear=Math.min(t,u+.49,t*.7+back*.30,0);
+    const wide=Math.max(0,c.side*(knee.x-hip.x)-size.thigh*.48);
+    for(let k=0;k<2;k++){
+      const bone=rig.corners[i+k*2];
+      if(!bone)continue;
+      const bend=k?Math.min(rear,Math.atan2(ankle.z-hip.z,hip.y-ankle.y)*.92):front;
+      const open=smooth(.18,1.42,t);
+      const angle=-bend+(k?.046:-.046)+a.skirtSpring.x*(k?.62:.21);
+      pose(bone,angle,0,c.side*(wide/c.a+.026));
+      // Chuyển tâm xoay từ cạp váy về khớp háng.
+      const q=ctx.q0.copy(bone.quaternion).multiply(ctx.q1.copy(bone.userData.bind).invert());
+      bone.position.copy(bone.userData.origin).sub(hip).applyQuaternion(q).add(hip);
+      bone.position.x+=c.side*size.thigh*(.28+.22*open);
+      if(!k){
+        bone.position.z+=size.thigh*(.32*open+.12);
+        bone.position.y+=size.thigh*.54*open;
+      }else{
+        bone.position.z-=size.thigh*.22;
+        // Thu vạt sau theo khoảng trống giữa hông và sàn.
+        const height=rig.map.hips.matrixWorld.elements[13]-.62*a.sit;
+        const available=Math.max(0,height-size.back*Math.abs(Math.sin(angle))*.62);
+        const scale=1-a.seat*(1-clamp(available/size.skirtLength,.18,1));
+        bone.scale.y=scale;
+        bone.position.y-=(bone.userData.origin.y-hip.y)*(1-scale)*Math.cos(angle);
+        bone.position.z-=(bone.userData.origin.y-hip.y)*(1-scale)*Math.sin(angle);
+      }
+      updateBone(bone);
     }
   }
 }
-
+function animate(a,dt,close){
+  const {rig}=a;
+  locomotion(a,dt);
+  if(close){
+    a.blinkIn-=dt;
+    if(a.blinkIn<-.16)a.blinkIn=1.8+random(a)*4.1;
+    const blink=a.blinkIn>0?0:Math.sin(-a.blinkIn*Math.PI/.16);
+    for(let i=0;i<a.faces.length;i++){
+      const m=a.faces[i],map=m.morphTargetDictionary,f=m.morphTargetInfluences;
+      if(map.blink!==undefined)f[map.blink]=Math.max(0,blink);
+      if(map.talk!==undefined)f[map.talk]=a.voice*(.32+.25*Math.sin(a.clock*18));
+      if(map.smile!==undefined)f[map.smile]=a.chat?.21+.13*a.voice:.075;
+    }
+  }
+  rig.base.updateMatrixWorld(true);
+  poseIK(a,dt);clothPose(a);
+}
+// Nướng chính bộ giải gần một lần. Mức giữa chỉ nội suy hàng ma trận 10–30 Hz.
+const speeds=[0,1.4,2.8,4.7,10.5],samples=24;
+function bakeSteps(ctx,model,rig){
+  const T=ctx.T,driver=new T.Group(),w=new Float32Array(4);
+  const a={ctx,model,rig,driver,baking:true,hero:false,state:{},bags:[],clock:0,weights:w,
+    hairSpring:{x:0,v:0},skirtSpring:{x:0,v:0},turn:0,accel:0,look:0,pitch:0,land:0,air:0,
+    yaw:0,amp:1,tempo:1,voice:0};
+  resetFeet(a);
+  model.sitting=[];
+  a.mass=0;mixPose(a,8,0,1);rig.base.updateMatrixWorld(true);
+  for(let i=0;i<2;i++){
+    const p=new T.Vector3().setFromMatrixPosition(rig.chains[i].tip.matrixWorld);
+    p.y=model.size.ankle;model.sitting.push(p);
+  }
+  const n=model.count*16,pixels=ctx.pixels;
+  model.cache=new Float32Array(speeds.length*samples*n);
+  model.chestIndex=model.names.indexOf('chest')*16;
+  model.chestBind=rig.restChest.clone().invert();
+  for(let i=0;i<speeds.length;i++){
+    const v=speeds[i];a.speed=a.strideV=v;a.move=i?1:0;a.rate=cadence(v,1);gait(v,w);
+    for(let j=0;j<samples;j++){
+      a.phase=j/samples;a.clock=a.phase*model.clips[0].duration;
+      animate(a,.3,false);
+      const row=model.row;
+      writeBones(a,row);
+      model.cache.set(pixels.subarray(row*stride,row*stride+n),(i*samples+j)*n);
+    }
+  }
+  pixels.set(model.cache.subarray(0,n),model.row*stride);
+  for(let j=0;j<8;j++){
+    const p=(samples+j*3)*n;
+    pixels.set(model.cache.subarray(p,p+n),(model.row+1+j)*stride);
+  }
+}
+function cachedStep(a){
+  const {ctx,model:m}=a,dst=ctx.pixels,src=m.cache,n=m.count*16;
+  const v=clamp(a.speed*a.amp,0,10.5);
+  const i=v<1.4?0:v<2.8?1:v<4.7?2:3;
+  const f=(v-speeds[i])/(speeds[i+1]-speeds[i]);
+  const phase=(v<.05?a.clock/m.clips[0].duration%1:a.phase)*samples,j=phase|0,u=phase-j;
+  const lo=(i*samples+j)*n,hi=lo+(j===samples-1?1-samples:1)*n;
+  const step=samples*n,row=a.row*stride;
+  for(let k=0;k<n;k++){
+    const x=src[lo+k]+u*(src[hi+k]-src[lo+k]),y=src[lo+step+k]+u*(src[hi+step+k]-src[lo+step+k]);
+    dst[row+k]=x+(y-x)*f;
+  }
+  a.rig.map.chest.matrixWorld.fromArray(dst,row+m.chestIndex).multiply(m.chestBind);
+  a.action=v<.05?'idle':v<3?'walk':v<6?'jog':'run';
+  ctx.dirty=true;
+}
 
 // Gom người theo giới, tóc và mức chi tiết. Cùng một bảng xương cho mọi lô.
 function skinMask(T,g,m){
@@ -514,7 +1094,7 @@ function skinMask(T,g,m){
 }
 function batch(ctx,src,model,level){
   const T=ctx.T,body=!!level;
-  const g=body?src.geometry.clone():src.geometry,m=body?toon(ctx,src.material,'mid',level):src.material;
+  const g=body?(model.adapted.get(src)||src.geometry).clone():src.geometry,m=body?toon(ctx,src.material,'mid',level):src.material;
   let rows=null;
   if(body){
     if(!g.attributes.color)throw Error(src.name+' thiếu COLOR_0');
@@ -536,10 +1116,9 @@ function batch(ctx,src,model,level){
   return b;
 }
 function palette(a){
-  const {ctx,model}=a,colors=sets[a.outfit],pixels=ctx.pixels,pt=a.row*stride+paletteIndex;
+  const {ctx,model}=a,pixels=ctx.pixels,pt=a.row*stride+paletteIndex;
   ctx.color.setHex(a.hair).toArray(pixels,pt);
-  ctx.color.setHex(colors[0]).toArray(pixels,pt+4);
-  ctx.color.setHex(colors[1]).toArray(pixels,pt+8);
+  pixels[pt+4]=a.outfit==='flf'?1:0;
   ctx.color.setHex(a.skin).multiply(ctx.skinScale).toArray(pixels,pt+12);
   a.middle=model.mid[a.style];a.far=model.far[a.style];
   ctx.dirty=true;
@@ -551,7 +1130,7 @@ function pushBatch(a,level){
   let from=a.row,to=from,k=0;
   if(level===2){
     const start=a.model.row;
-    if(a.chat||a.state.talk)from=to=start+9;
+    if(a.chat&&a===ctx.speaker||a.state.talk)from=to=start+9;
     else if(a.speed<.085)from=to=start;
     else{
       const phase=a.phase*8,i=phase|0;
@@ -582,7 +1161,7 @@ function setupNear(a){
     if(this.visible)T.Group.prototype.updateMatrixWorld.call(this,force);
   };
   a.near.visible=false;
-  a.items=[];a.faces=[];a.materials=new Map();
+  a.items=[];a.faces=[];a.materials=new Map();a.sitGeo=null;
   for(const key in model.meshes){
     if(key.startsWith('mid')||key.startsWith('far'))continue;
     for(const src of model.meshes[key]){
@@ -597,7 +1176,7 @@ function setupNear(a){
           else mat.color.setHex(a.skin);
         }
       }
-      const mesh=new T.SkinnedMesh(src.geometry,mat);
+      const mesh=new T.SkinnedMesh(model.adapted.get(src)||src.geometry,mat);
       mesh.name=model.P+key;
       mesh.bindMode=T.DetachedBindMode;
       mesh.bind(a.rig.skeleton,src.bindMatrix);
@@ -610,7 +1189,7 @@ function setupNear(a){
       a.near.add(mesh);
       let outline=null;
       if(a.hero&&kind!=='eye'&&key!=='tie0'&&key!=='lanyard0'){
-        outline=new T.SkinnedMesh(src.geometry,ctx.ink);
+        outline=new T.SkinnedMesh(mesh.geometry,ctx.ink);
         outline.name='viền '+mesh.name;
         outline.bindMode=T.DetachedBindMode;outline.bind(a.rig.skeleton,src.bindMatrix);
         outline.matrix.copy(src.bindMatrix);outline.matrixAutoUpdate=false;
@@ -619,6 +1198,8 @@ function setupNear(a){
         a.near.add(outline);
       }
       a.items.push({key,kind,mesh,base,outline});
+      if(a.hero&&key==='cloth0'&&model.adapted.has(src)&&a.rig.skirts.length)
+        a.sitGeo={on:false,walk:model.adapted.get(src),src:src.geometry,list:outline?[mesh,outline]:[mesh]};
     }
   }
   a.driver.add(a.near);
@@ -643,12 +1224,14 @@ function wear(a){
   palette(a);
 }
 function releaseNear(a){
+  for(const c of a.rig.chains)releaseGrip(c);
   a.near.removeFromParent();
   for(const m of a.materials.values())m.dispose();
   a.materials.clear();a.rig.skeleton.dispose();
   a.faces.length=0;a.items.length=0;
 }
 function clearLegacy(a){
+  for(const c of a.rig.chains)releaseGrip(c);
   for(const [o,mask] of a.hidden)o.layers.mask=mask;
   a.hidden.clear();
   for(const b of a.bags){
@@ -672,6 +1255,10 @@ function bagTag(o){
 function registerBag(a,o){
   for(const b of a.bags)if(b.o===o)return;
   const {ctx}=a,T=ctx.T;
+  if(o.name!=='baloStraps'){
+    const box=new T.Box3().setFromObject(o);
+    if(!box.isEmpty())a.packWidth=Math.max(a.packWidth,(box.max.x-box.min.x)*.5);
+  }
   if(!a.hero&&(o.userData.cn==='bag'||o.isMesh)){
     o.traverse(m=>{
       if(!m.isMesh)return;
@@ -743,7 +1330,7 @@ function accessories(a){
   if(a.lod===2)chest.identity();
   else chest.multiplyMatrices(rig.map.chest.matrixWorld,rig.restChest);
   const dy=rig.restShoulder.y-a.shoulderY;
-  chest.multiply(ctx.mat.makeTranslation(0,dy,0));
+  chest.multiply(ctx.mat.makeTranslation(0,dy,a.jacket?a.model.size.body-a.model.size.coat:0));
   for(let i=0;i<a.bags.length;i++){
     const b=a.bags[i],o=b.o;
     if(!o.visible)continue;
@@ -774,6 +1361,10 @@ class Actor {
     this.blinkIn=1+random(this)*3.2;this.elapsed=0;this.stagger=random(this);this.tick=this.stagger;
     this.hairSpring={x:0,v:0};this.skirtSpring={x:0,v:0};this.frames=0;
     this.model=ctx.models[+this.fem];
+    if(!this.hero)this.phase=(this.phase+random(this)*.72)%1;
+    this.amp=this.hero?1:.946+random(this)*.108;
+    this.tempo=this.hero?1:.955+random(this)*.09;
+    this.packWidth=0;
     setupNear(this);bindLegacy(this);
   }
   setOutfit(id){
@@ -808,7 +1399,7 @@ class Actor {
     ctx.free.push(this.row);ctx.active.delete(driver);
     ctx.actors.splice(ctx.actors.indexOf(this),1);
     if(!ctx.actors.length)ctx.container.removeFromParent();
-    this.rig=this.rigOld=this.model=this.oldData=this.driver=this.hi=this.lastChild=null;
+    this.rig=this.rigOld=this.model=this.oldData=this.driver=this.hi=this.lastChild=this.grips=this.pedals=null;
     this.near=this.middle=this.far=this.parent=this.ctx=null;
   }
 }
@@ -860,9 +1451,13 @@ function draw(a,ctx,dt){
   }
   if(level===0||level===1&&(changed||a.tick>=1)){
     if(a.tick>=1)a.tick%=1;
-    animate(a,Math.min(.2,a.elapsed),level===0);
+    if(level===1&&!a.chat&&!a.state.talk)cachedStep(a);
+    else{
+      if(changed&&level===0&&!a.hero)resetFeet(a);
+      animate(a,Math.min(.2,a.elapsed),level===0);
+      if(level===1)writeBones(a,a.row);
+    }
     a.elapsed=0;a.frames++;
-    if(level===1)writeBones(a,a.row);
   }
   a.force=false;
   if(level!==0)pushBatch(a,level);
@@ -891,6 +1486,11 @@ function update(ctx,dt,camera,opts){
   for(let i=0;i<actors.length;i++){
     const a=actors[i];a.chosen=false;a.shown=select(a,ctx,dt);
   }
+  ctx.time+=dt;
+  let count=0;
+  for(let i=0;i<actors.length;i++)if(actors[i].chat)ctx.chat[count++]=actors[i];
+  ctx.chat.length=count;
+  ctx.speaker=count?ctx.chat[Math.floor(ctx.time/2.65)%count]:null;
   for(let i=0;i<ctx.limit;i++)if(ctx.best[i])ctx.best[i].chosen=true;
   for(let i=0;i<actors.length;i++)draw(actors[i],ctx,dt);
   for(let j=0;j<batches.length;j++){
@@ -912,6 +1512,7 @@ function dispose(ctx,sources){
     mesh.dispose();
     if(body){mesh.geometry.dispose();mesh.material.dispose()}
   }
+  ctx.chat.length=0;ctx.speaker=null;
   ctx.container.clear();ctx.container.removeFromParent();ctx.batches.length=0;ctx.packs.clear();
   ctx.uniform.value.dispose();ctx.ink.dispose();ctx.depth.dispose();
   if(sources){
@@ -931,6 +1532,7 @@ function dispose(ctx,sources){
     }
     for(const bitmap of bitmaps)bitmap.close();
   }
+  for(const m of ctx.models)for(const g of m.adapted.values())g.dispose();
   ctx.models.length=0;ctx.best.fill(null);
   ctx.pixels=ctx.uniform.value=ctx.gltf=ctx.textures=null;
 }
@@ -951,6 +1553,9 @@ export async function loadCast({THREE:T,gltf,textures={},mobile=false,quality='m
     mat:new T.Matrix4(),identity:new T.Matrix4(),inverse:new T.Matrix4(),groupInverse:new T.Matrix4(),chest:new T.Matrix4(),
     frustum:new T.Frustum(),sphere:new T.Sphere(new T.Vector3(),1.18),q0:new T.Quaternion(),q1:new T.Quaternion()};
   for(const k of ['eye','p0','p1','root','mid','end','target','pole','cur','axis','go','tmp','scale'])ctx[k]=new T.Vector3();
+  ctx.clipSpine=new T.Quaternion();ctx.clipHead=new T.Quaternion();
+  ctx.up=new T.Vector3(0,1,0);ctx.down=new T.Vector3(0,-1,0);ctx.forward=new T.Vector3(0,0,1);
+  ctx.right=new T.Vector3(1,0,0);ctx.hip=new T.Vector3();ctx.chat=[];ctx.time=0;
   ctx.depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
   ctx.depth.onBeforeCompile=s=>{
     s.uniforms.castBones=ctx.uniform;

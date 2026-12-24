@@ -4345,7 +4345,7 @@ renderer.setAnimationLoop(now=>{
     shadowTime=t;
   }
   if(animeMe){
-    animeState.riding=!!BIKE?.riding;animeState.sitT=JB.sitT;animeState.airborne=JB.y>0;animeState.vy=JB.v;animeState.badminton=!!BD.on;animeState.penalty=!!PK.on;
+    animeState.riding=!!BIKE?.riding;animeState.sitT=JB.sitT<.004?0:JB.sitT;animeState.airborne=JB.y>0;animeState.vy=JB.v;animeState.badminton=!!BD.on;animeState.penalty=!!PK.on;
     animeFrame.night=1-THREE.MathUtils.smoothstep(SUN_EL,-.12,.25);animeCast.update(fdt,camera,animeFrame)}
   const playerVisibleBefore=me.visible;
   if(walk&&playerView===2)me.visible=false;
