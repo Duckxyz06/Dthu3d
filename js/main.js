@@ -2882,8 +2882,8 @@ const BAG=(()=>{const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k))
     const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
     for(const s of[-1,1]){const x=s*.088*sc,ty=Math.min(top(x),sy+.06*sc);
       const pts=[V3(x*1.02,sy-.16*sc,surf(x,sy-.16*sc,-1)),V3(x,ty-.03*sc,zc+(surf(x,ty-.03*sc,-1)-zc)*.75),V3(x,ty,zc),V3(x,ty-.03*sc,zc+(surf(x,ty-.03*sc,1)-zc)*.8),
-        V3(x*.98,sy-.09*sc,surf(x*.98,sy-.09*sc,1)),V3(x*1.08,sy-.21*sc,surf(x*1.08,sy-.21*sc,1)),V3(s*.132*sc,sy-.30*sc,surf(s*.132*sc,sy-.30*sc,1)),
-        V3(s*.158*sc,sy-.35*sc,zc),V3(s*.13*sc,sy-.40*sc,surf(s*.13*sc,sy-.40*sc,-1)-fs*.02*sc)];
+        V3(x*.98,sy-.09*sc,surf(x*.98,sy-.09*sc,1)),V3(x*1.08,sy-.21*sc,surf(x*1.08,sy-.21*sc,1)),V3(s*(animeMe?.112:.132)*sc,sy-.30*sc,surf(s*.112*sc,sy-.30*sc,1)-(animeMe?fs*.03*sc:0)),
+        V3(s*(animeMe?.125:.158)*sc,sy-.35*sc,zc),V3(s*(animeMe?.1:.13)*sc,sy-.40*sc,surf(s*.1*sc,sy-.40*sc,-1)-fs*.02*sc)];   // người anime eo thon hơn khung cũ
       const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,.013*sc,6,false),strapM);m.scale.set(1,1,1);m.castShadow=true;g.add(m);
       const bk=new THREE.Mesh(new THREE.BoxGeometry(.036*sc,.022*sc,.01*sc),buckM);bk.position.copy(pts[5]).add(V3(0,0,fs*.006*sc));g.add(bk)}   // khoá điều chỉnh trước ngực
     return g}
@@ -4212,9 +4212,9 @@ const bdSfx=(()=>{let noise=null;const V={hit:[1500,.05,.5,240],smash:[1100,.09,
     if(n==='point'){tone(660,660,.22,.12);tone(990,990,.22,.18,.11);return}
     const v=V[n];if(!v)return;if(!noise){noise=c.createBuffer(1,c.sampleRate*.25,c.sampleRate);const b=noise.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}
     const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=v[0];f.Q.value=1.1;g.gain.setValueAtTime(v[2],t);g.gain.exponentialRampToValueAtTime(.001,t+v[1]);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+v[1]+.02);tone(v[3],v[3]*.6,v[2]*.5,v[1]*1.4)}})();
-let bdView=0; // góc nhìn trước khi vào trận, trả lại khi thoát
+let bdRival=null,bdAnime=null,bdView=0; // góc nhìn trước khi vào trận, trả lại khi thoát
 const BD=FUTSAL?.hall?createBadminton({THREE,scene,camera,controls,renderer,hall:FUTSAL.g,me,limbs,mobile:MOBILE,
-  makeOpponent:()=>person(0xe84826,0x192d53,0xe2b48c,0x211d1c,false),isWalking:()=>walk&&!(BIKE&&BIKE.riding),enterWalk:()=>setWalk(true,true),
+  makeOpponent:()=>bdRival=person(0xe84826,0x192d53,0xe2b48c,0x211d1c,false),isWalking:()=>walk&&!(BIKE&&BIKE.riding),enterWalk:()=>setWalk(true,true),
   dismount(){FUTSAL.inn.visible=true;if(BIKE&&BIKE.riding)bikeDismount();if(nav)navClear();dest=null;dmk.visible=false;tw=null;JB.sit=false;JB.sitT=JB.y=JB.v=0;if(JB.rig){rigOn(false);JB.rig=false}bdView=playerView;playerView=0;labelView()},
   restoreView(){playerView=bdView;labelView()},
   isBusy:()=>PK.on||play.blocked()||!document.getElementById('pk-cert').hidden,hideTags:v=>PK.tags?.(v),playSfx:bdSfx,music:v=>PK.music?.(v),
@@ -4346,6 +4346,9 @@ renderer.setAnimationLoop(now=>{
   }
   if(animeMe){
     animeState.riding=!!BIKE?.riding;animeState.sitT=JB.sitT<.004?0:JB.sitT;animeState.airborne=JB.y>0;animeState.vy=JB.v;animeState.badminton=!!BD.on;animeState.penalty=!!PK.on;
+    // Đối thủ cầu lông: gắn nhân vật anime lúc vào trận đầu, mặc đồng phục khác người chơi
+    if(BD.on&&bdRival){if(!bdAnime){bdAnime=animeCast.attach(bdRival,{fem:false,hero:true,skin:0xe2b48c,hair:0x211d1c,style:1,seed:7});bdAnime.state={badminton:true}}
+      const o=WARD?.cur==='youth'?'association':'youth';if(bdAnime.outfit!==o)bdAnime.setOutfit(o)}
     animeFrame.night=1-THREE.MathUtils.smoothstep(SUN_EL,-.12,.25);animeCast.update(fdt,camera,animeFrame)}
   const playerVisibleBefore=me.visible;
   if(walk&&playerView===2)me.visible=false;
