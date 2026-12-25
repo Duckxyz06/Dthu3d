@@ -190,9 +190,9 @@ export function shadeB(scene,records,available,renderer){
    });
  }
 }
-const night=new T.Color(0x0a1428),day=new T.Color(0x1883d5),dusk=new T.Color(0xe56b30),
+const night=new T.Color(0x0a1428),day=new T.Color(0x478fce),dusk=new T.Color(0xe56b30),
  hNight=new T.Color(0x344664),hDay=new T.Color(0xa4cbee),hDusk=new T.Color(0xfab16d),
- bZenith=new T.Color(0x387ccc),bHorizon=new T.Color(0xc3dbf6);
+ bZenith=new T.Color(0x5591ca),bHorizon=new T.Color(0xc3dbf6);
 export function bSun(p,hemi,sun,fill,renderer,hour,daylight,el,sky,scene){
  const w=(1-T.MathUtils.smoothstep(Math.abs(p.z-7),61,83))*(1-T.MathUtils.smoothstep(Math.abs(p.x+26),19,40))*
    (1-T.MathUtils.smoothstep(p.y,19,47));
@@ -206,8 +206,8 @@ export function bSun(p,hemi,sun,fill,renderer,hour,daylight,el,sky,scene){
  u.zenith.value.lerp(bZenith,openAir*(1-sunset*.68));
  u.horizon.value.lerp(bHorizon,openAir*.75*(1-sunset));
  if(scene.fog){
-   scene.fog.color.copy(u.horizon.value);scene.fog.near=T.MathUtils.lerp(98+4*daylight-gold*100,10,w);
-   scene.fog.far=T.MathUtils.lerp(660+227*daylight-310*gold,217,w);
+   scene.fog.color.copy(u.horizon.value);scene.fog.near=T.MathUtils.lerp(42+6*daylight-gold*40,10,w);
+   scene.fog.far=T.MathUtils.lerp(423+83*daylight-139*gold,217,w);
  }
  const scale=daylight*T.MathUtils.smoothstep(el,.18,.75);
  skyWeight.value=daylight;eve.value=1-T.MathUtils.smoothstep(el,-.1,.28);

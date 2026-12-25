@@ -62,7 +62,13 @@ export function mountH3(h,nodes,winMats){
   lod.name='H3_KhatVong';lod.userData.noGround=true;
   full.name='H3_Playable';
   full.add(nodes.H3_LOD0,nodes.H3_Wing,nodes.H3_Sign,nodes.H3_Entry);
-  for(const [root,at] of [[full,0],[nodes.H3_LOD1,162],[nodes.H3_LOD2,205]]){
+  if(nodes.detail){
+    const lips=new T.LOD();
+    lips.name='H3 · Gờ hắt nước';
+    lips.addLevel(nodes.detail,0).addLevel(new T.Group(),72,.09);
+    full.add(lips);
+  }
+  for(const [root,at] of [[full,0],[nodes.H3_LOD1,119],[nodes.H3_LOD2,185]]){
     root.traverse(m=>{
       if(!m.isMesh)return;
       if(at)m.raycast=()=>{}; // ray tests use the detailed open doorway, even in an overview

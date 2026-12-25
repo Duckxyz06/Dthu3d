@@ -365,6 +365,12 @@ export function decorateFacade({parent,dz=15.66,addCol,logo,mobile=false}) {
   const roof=canopy(parent,dz);
   const k=porchKit(parent,mobile);
   const {wall,box,rod,decal}=k;
+  // Top flashing and shadow line along the two tiled returns.
+  for(const side of sides){
+    box(side*4.192,tileTop+2.546,dz+.114,4.829,.065,.252,0xb1b9ba);
+    box(side*4.192,tileTop+2.502,dz+.184,4.824,.022,.049,0x657077);
+    box(side*6.59,tileTop+2.546,dz+1.039,.14,.065,1.636,0xa6b5bb);
+  }
   const end=decal('Võ thuật',576,800,c=>{c.scale(3.2,3.2); frieze(c,-1,true);});
   for(const s of sides) {
     const art=decal(s<0?'Phát cầu và bóng chuyền':'Bóng bàn, bóng rổ và cầu lông',1536,800,

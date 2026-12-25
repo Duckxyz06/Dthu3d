@@ -1,0 +1,125 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đại học Đồng Tháp · Đối chiếu khuôn viên 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ec;color:#182f31;font:16px/1.55 system-ui,sans-serif}main,header div{max-width:1120px;margin:auto;padding:0 4vw}header{background:#113837;color:#fff;padding:26px 0 31px}header div{display:flex;gap:12px;align-items:center;justify-content:space-between}header small,.eyebrow{font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}header small{color:#a7d6c3}header a{font-size:14px;color:#f7e6b8}h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;line-height:1.13;margin:.44em 0}h1{font-size:clamp(34px,5.1vw,56px)}h2{font-size:32px}h3{margin:0;font-size:19px}section{padding:28px 0;border-bottom:1px solid #c8cfc3}.eyebrow{color:#387066}p{margin:.55em 0 .95em}button,select{font:inherit;border:1px solid #aac3b9;padding:8px 12px;background:#fff;color:#183c39;border-radius:7px;cursor:pointer;max-width:100%}button:hover,button:focus{background:#dae7dd}button{min-width:44px}select{flex:1;min-width:0;font-weight:600}.toolbar,.captions{display:flex;align-items:center;gap:8px;margin:.7em 0}.captions{justify-content:space-between;font-size:14px}.stage{position:relative;overflow:hidden;background:#192f2e;aspect-ratio:16/9;border-radius:10px;--pos:46%}.stage img{position:absolute;width:100%;height:100%;display:block}.stage img#pre{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}.flag{position:absolute;top:12px;left:12px;padding:5px 10px;border-radius:4px;background:#102326df;color:white;font-weight:bold;font-size:12px}.right{left:auto;right:12px;background:#085345e8}#line{position:absolute;height:100%;border-left:2px solid white;left:var(--pos);pointer-events:none}#line:after{display:grid;place-content:center;content:'↔';font:600 20px system-ui;color:#162e31;background:white;border-radius:50%;width:36px;height:36px;position:absolute;top:48%;left:-19px;box-shadow:0 1px 9px #19312e50}.stage input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}.stage:focus-within{outline:3px solid #ab6c22}.stage.solo #pre,.stage.solo #line,.stage.solo input,.stage.solo .flag:not(.right){display:none}.muted,small{color:#486463;font-size:14px}#metrics{font-size:14px;font-variant-numeric:tabular-nums}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 10px;border-bottom:1px solid #d2d9d1;vertical-align:top}th{color:#305c56;background:#e3eae2}td:first-child{font-weight:600}tr:last-child td{border:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.number{font-size:30px;font-weight:670;letter-spacing:-1px;line-height:1.4;font-variant-numeric:tabular-nums;color:#1c5349}.figures{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding:17px 0}details{margin:18px 0;background:#e7ece3;border-radius:8px;padding:14px}summary{cursor:pointer;font-weight:650}article img{width:100%;border-radius:8px}code{font-size:14px;color:#135349;overflow-wrap:anywhere}a{color:#176157}footer{padding:26px 0 44px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}nav{display:flex;flex-wrap:wrap;gap:15px}nav a{font-size:14px;color:#32655e}.hscroll{overflow-x:auto}#timeline td:first-child{white-space:nowrap}#timeline{font-size:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.figures{grid-template-columns:1fr 1fr;gap:12px}.number{font-size:24px}th,td{font-size:13px;padding:7px}.toolbar{flex-wrap:wrap}.captions{font-size:12px}.stage .flag{top:4px;left:4px;padding:3px 6px}.stage .right{left:auto;right:4px}header div{flex-wrap:wrap}button,select{font-size:14px}section{padding:20px 0}#next{margin-left:auto}}
+</style>
+<header><div><small>Đại học Đồng Tháp &nbsp; / &nbsp; Khuôn viên 3D</small><a href="#run">Hướng dẫn chơi ↓</a></div></header>
+<main>
+<section>
+<div class="eyebrow">Bản kiểm tra &nbsp; 25.12.2026 &nbsp; / &nbsp; 04 vòng</div>
+<h1>Những góc nhìn trong khuôn viên</h1>
+<p>34 cặp ảnh cùng máy quay, chụp trực tiếp từ game. Kéo vạch trắng để so sánh hai phiên bản. Chọn địa điểm để xem góc khác.</p>
+<div class="toolbar"><button id="prev" aria-label="Góc trước">←</button><select id="place" aria-label="Chọn góc nhìn"><option value="nhaxe1">01　Nhà xe sinh viên số 1</option><option value="canteenfront">02　Mặt tiền căn tin Chị Cương</option><option value="cuahang">03　Biển Chị Cương · ảnh cận</option><option value="gateb">04　Nhìn từ cổng B</option><option value="gatebout">05　Ngoài cổng B</option><option value="condao">06　Đầu tuyến Futsal → Cổng B</option><option value="futsal">07　Sân futsal</option><option value="kvwing">08　Khát Vọng · cánh trái</option><option value="kvfoyer">09　Khát Vọng · sảnh</option><option value="kvside">10　Khát Vọng · hông nhà</option><option value="kv">11　Khát Vọng · toàn cảnh</option><option value="honbo">12　Hòn non bộ</option><option value="vienho">13　Gạch viền hồ</option><option value="hosen">14　Hồ sen nhìn về H1</option><option value="sanhh1">15　H1 · sảnh phía hồ</option><option value="daya1">16　Dãy A1</option><option value="loia1">17　Lối đi A1</option><option value="b1">18　Giảng đường B1</option><option value="b2">19　Giảng đường B2</option><option value="b3">20　B3 · Phòng truyền thống</option><option value="b4">21　Giảng đường B4</option><option value="b5">22　Căn tin B5</option><option value="b5side">23　B5 · mặt hồi</option><option value="b5dem">24　B5 lúc lên đèn</option><option value="arch">25　Vòm cờ</option><option value="caheo">26　Hồ cá heo</option><option value="gatec">27　Cổng C</option><option value="lotus">28　Hồ sen · trục chéo</option><option value="h1walk">29　H1 · vườn phía tây</option><option value="a1sign">30　Hướng nhìn vào A1</option><option value="canteen">31　B6 và khúc cua</option><option value="parking">32　Đường dẫn nhà xe</option><option value="endmap">33　Nhà xe và B6 · nhìn từ trên</option><option value="back">34　A1 · góc thứ ba</option><option value="eye">35　A1 · góc thứ nhất</option></select><button id="next" aria-label="Góc kế tiếp">→</button></div>
+<div id="stage" class="stage"><img id="post" alt="Sau nâng cấp" src="after/nhaxe1.jpg"><img id="pre" alt="Trước nâng cấp" src="before/nhaxe1.jpg"><div class="flag">TRƯỚC</div><div class="flag right">SAU</div><div id="line"></div><input type="range" min="0" max="100" value="46" id="slider" aria-label="Tỉ lệ ảnh trước"></div>
+<div class="captions"><b id="metrics"></b><span id="count"></span></div><p id="note"></p>
+<nav><a href="#results">Hiệu năng</a><a href="#work">Các khu vực</a><a href="#reference">7 video</a><a href="#qa">Nhật ký</a><a href="#run">Chạy thử</a></nav>
+</section>
+<section id="results"><div class="eyebrow">01 &nbsp; / &nbsp; Đo tại cổng B</div><h2>Hiệu năng dựng hình</h2>
+<div class="figures"><div><small>Máy tính mô phỏng · FPS</small><div class="number">3,18 → 3,71</div></div><div><small>Di động mô phỏng · FPS</small><div class="number">4,52 → 5,18</div></div><div><small>Lượt vẽ · máy tính</small><div class="number">860 → 728</div></div></div>
+<p><b>WebKitGTK chạy WebGL 2 bằng phần mềm.</b> Thông lượng đo từ 16 khung hình sau 4 khung làm nóng và đồng bộ đọc pixel. Khung máy tính 1120 × 630, mức Cao, DPR 1. Khung mô phỏng Android 740 × 360, mức Trung bình, DPR 0,85 khi đo. Chưa có số đo GPU máy chơi hay điện thoại thực. Cả hai phép đo phần mềm còn thấp hơn 30 FPS.</p>
+<div class="grid"><div><h3>Toàn cảnh trên máy tính</h3><table><tr><th>Thành phần</th><th>Trước</th><th>Sau</th></tr><tr><td>Đối tượng</td><td>5.556</td><td>5.243</td></tr><tr><td>Mesh</td><td>4.332</td><td>4.014</td></tr><tr><td>Vật liệu</td><td>1.440</td><td>1.333</td></tr><tr><td>Texture</td><td>457</td><td>467</td></tr><tr><td>InstancedMesh</td><td>574</td><td>582</td></tr><tr><td>Vật cản</td><td>2.361</td><td>2.406</td></tr><tr><td>Mặt đi lại</td><td>579</td><td>582</td></tr></table></div><div><h3>Lượt vẽ theo góc</h3><table><tr><th>Vị trí</th><th>Trước</th><th>Sau</th></tr><tr><td>Cổng B</td><td>860</td><td>728</td></tr><tr><td>Khát Vọng</td><td>545</td><td>499</td></tr><tr><td>A1</td><td>1.618</td><td>1.338</td></tr><tr><td>Hồ sen</td><td>1.827</td><td>1.469</td></tr><tr><td>Futsal</td><td>467</td><td>445</td></tr><tr><td>Nhà xe 1</td><td>563</td><td>547</td></tr><tr><td>Căn tin</td><td>968</td><td>962</td></tr></table></div></div>
+<p class="muted">Tam giác ở góc cổng B giảm từ 1.134.619 xuống 850.756. Số đối tượng tính cả nhóm và mesh ẩn. Vật liệu được đếm theo tham chiếu riêng, texture theo trường gắn trực tiếp trên vật liệu. Vị trí nhân vật và cờ có thể thay đổi giữa các khung.</p>
+</section>
+<section id="work"><div class="eyebrow">02 &nbsp; / &nbsp; Kiến trúc và cảnh quan</div><h2>Đi từ nhà xe về phía hồ</h2>
+<div class="grid"><article><img src="after/cuahang.jpg" alt="Biển Căn tin Chị Cương được chụp trong game"><h3>Nhà xe số 1 và hai căn tin</h3><p>Mái vòm xanh thay chốt mái đỏ ở khúc cua. Hai làn có bảng hướng, trụ và thanh chắn. Căn tin Chị Cương có sáu nhịp, rèm xanh trắng, cột ốp gạch, lan can và dây hoa. Căn tin B5 vẫn nằm dưới dãy nhà đối diện.</p></article>
+<article><img src="after/honbo.jpg" alt="Mặt hồ nhìn ngang hòn non bộ"><h3>H1, A1 và vườn sen</h3><p>Kính và gờ cửa mới, gạch lát bớt đỏ, thành hồ xanh xám, viền đá bo, sen có gân và đá có vệt ẩm. Giữ nước nâu và ống trên bờ theo ảnh. Ảnh khối sáu hướng tạo phản xạ tĩnh. Nhân vật di chuyển không xuất hiện trong phản xạ này.</p></article>
+<article><img src="after/kvwing.jpg" alt="Cánh trái và phần mái Khát Vọng"><h3>Khát Vọng</h3><p>Giữ khối trắng, cánh nhô, khe đứng, ban công, mái và chữ của GLB gốc. Bề rộng mô hình 36,17 m, phần nhô 9,40 m, sàn mái ở 38,84 m. Blender tạo 198 gờ hắt nước, bốn nhóm theo mặt đứng, UV theo mét, bevel 1,6 mm và pháp tuyến có trọng số. Mốc LOD ở 119 và 185 m.</p></article>
+<article><img src="after/gateb.jpg" alt="Tuyến từ cổng B nhìn vào dãy nhà"><h3>Futsal và dãy B</h3><p>Bổ sung nẹp mái, gờ đổ bóng, sửa bản lề và va chạm cổng xếp. Tuyến từ sân tiếp tục qua cổng B. Chỉnh rèm B5, gờ và chỉ đứng B6. Tạo lại UV và hướng mặt thân cây trước dãy A nhìn từ trục B. Giữ xe có sẵn, không thêm xe.</p></article></div>
+<details><summary>Vật liệu, mật độ và kiểm tra va chạm</summary><p>Albedo nhựa đường 1024², normal 2048², roughness 1024². Vữa dùng nhiễu RGBA 256². Bóng tiếp xúc nền dựa vào vật cản, 2048² hoặc 1024². Mỗi mặt phản xạ 512². Bảng vòm 2048 × 288, biển căn tin 768 × 478. Tải đủ ba trọng lượng 400, 700 và 800 của Be Vietnam Pro.</p><p>Ba cấp cho lô tĩnh có lần lượt 32.947, 27.838 và 18.719 instance nếu cùng ở một cấp. Tán lá theo cụm giữ 100%, 75% hoặc 50% số lớp. Kiểm tra mặt bằng trong từng nhóm cho khe nhỏ nhất 0,32 m ở 213 cây và cau, khoảng 0,14 m ở 25 cây cảnh và chậu. Các giới hạn này không bao quát mọi lá khi gió thổi.</p><p>Đã thử ba đường thẳng ở tim cổng, cửa phụ và lối cạnh hồ. Mỗi đường có 81 mẫu với bán kính 0,40 m, không mẫu nào bị chặn. Phép thử tại bản lề và mô tơ đều phát hiện vật cản.</p></details>
+</section>
+<section id="reference"><div class="eyebrow">03 &nbsp; / &nbsp; Đối chiếu thực địa</div><h2>Bảy đoạn phim và tám ảnh</h2>
+<p>Ba số cuối của tiền tố tệp MP4 xác định từng đoạn. Các khoảng dưới đây tính theo giây, làm tròn theo khung mẫu. Cột phải ghi góc gần nhất trong game hoặc giới hạn nhận dạng.</p>
+<div class="hscroll"><table id="timeline"><tr><th>Tệp</th><th>Mốc và hình ảnh</th><th>Đối chiếu</th></tr>
+<tr><td>166</td><td>0–1,5 · Hàng chậu đỏ sát lối lát gạch. 1,5–3,10 · Bồn tròn và cây tỉa trước sảnh.</td><td>hosen, sanhh1. Tách chậu và tán cây. Giữ khoảng trống giữa lối và mặt tiền.</td></tr>
+<tr><td>179</td><td>0–2 · Sảnh thấp mái đỏ và bồn cây hai bên. 2–7 · Máy lia sang cây lớn, ghế và cờ. 7–8,67 · Mép sân.</td><td>vomxanh, arch. Giữ trục có cờ và các dãy nhà hiện hữu. Không xác định chắc số hiệu sảnh.</td></tr>
+<tr><td>217</td><td>0–2 · Lối hẹp sát tường xanh nhạt. 2–6 · Bê tông loang và bậc. 6–10,10 · Cầu thang ngoài và mái che.</td><td>court, nhaxe3. Mái che chỉ thấy một phần, không đủ cơ sở để gán đoạn phim này cho nhà xe 1.</td></tr>
+<tr><td>229</td><td>0–2 · Mái cong, bậc và cột đỏ. 2–7,13 · Lối xuyên giữa hai khối nhà, bồn cây giữa sân.</td><td>arcade, h1front. Đối chiếu nhịp cột, lối và mặt sân. Chưa đo được khoảng lùi sau nhà.</td></tr>
+<tr><td>242</td><td>0–3 · Hành lang có cột gạch và cây lớn. 3–6,87 · Tiến dọc lối bê tông cạnh ghế.</td><td>daya1, arcade. Giữ khoảng đi bộ theo mặt bằng. Không dựng thêm xe trong khung tham chiếu.</td></tr>
+<tr><td>268</td><td>0–4 · Cây cau và chậu xếp xen kẽ. 4–8 · Ô đất, gạch và chậu vuông màu tối. 8–11,77 · Nhìn dọc đường.</td><td>loia1, h1walk. Chỉnh họa tiết chậu và cao độ mặt lát. Họa tiết là bản dựng gần đúng.</td></tr>
+<tr><td>864</td><td>0–2 · Bồn cỏ, hạc trang trí, cờ đỏ. 2–4 · Cây và nhà thấp bên kia đường.</td><td>hacsen, honbo. Bố cục và màu tham chiếu thêm hai ảnh cận hồ.</td></tr>
+</table></div>
+<p>Ảnh nhà xe, B5 và căn tin giúp xác định vị trí tương đối, biển chữ, màu, mái và tầng. Hai ảnh hồ gần trùng góc. Độ sâu căn tin và nhà xe được ước lượng theo đường cong có sẵn, hình bảng triết lý đã giản lược. Tư liệu không cung cấp góc toàn cảnh hoặc thước đo đủ để hiệu chỉnh kích thước Khát Vọng, định hướng toàn tuyến futsal hay xác minh các mặt khuất. Giữ mặt bằng cũ ở những phần này.</p></section>
+<section id="qa"><div class="eyebrow">04 &nbsp; / &nbsp; Kiểm tra lặp lại</div><h2>Nhật ký bốn vòng</h2>
+<table><tr><th>Vòng</th><th>Thay đổi và phát hiện</th><th>Lượt vẽ ở hồ</th></tr>
+<tr><td>01</td><td>Gắn gờ H3, chỉnh kính, nước, chậu và tuyến vượt cổng. Phát hiện vật liệu thân cây quá tối và nhiều chi tiết xa vẫn được vẽ.</td><td>1.826</td></tr>
+<tr><td>02</td><td>Dựng nhà xe, căn tin, chi tiết B5–B6, gộp lưới và phân cấp. Cần bổ sung lan can bên, sửa bảng và bóng tiếp xúc.</td><td>1.613</td></tr>
+<tr><td>03</td><td>Sửa chữ Chị Cương, nối lan can, bổ sung AO và hoa văn chậu. Phát hiện lưới thân cây thiếu UV và thứ tự đỉnh bị đảo.</td><td>1.591</td></tr>
+<tr><td>04</td><td>Sửa thân cây, dùng chung vật liệu, thêm góc cận bảng. Lượt đi tự động qua 9 đích, không thử lại đường. Chụp ngôi thứ nhất và thứ ba tại A1.</td><td>1.469</td></tr></table>
+<p class="muted">Bản gốc có 1.827 lượt vẽ ở góc hồ. Mỗi vòng đều chạy lại cảnh và tuyến đi bộ. Chưa thử tương tác cảm ứng trên máy thật hoặc kiểm tra toàn bộ trò chơi nhỏ.</p>
+<details><summary>Các tệp ứng dụng mới và đã sửa</summary><pre>ĐÃ SỬA  ·  30
+README.md
+index.html
+js/a1.js
+js/b-daylight.js
+js/campus-play.js
+js/campus-visuals.js
+js/court-craft.js
+js/foliage.js
+js/futsal-facade.js
+js/garden-spacing.js
+js/h1-court.js
+js/h1-west.js
+js/h3-blender.js
+js/landscape.js
+js/look.js
+js/lotus-garden.js
+js/main.js
+js/parking.js
+js/row-b.js
+textures/views/b5.webp
+textures/views/daya1.webp
+textures/views/futsal.webp
+textures/views/gateb.webp
+textures/views/honbo.webp
+textures/views/hosen.webp
+textures/views/kvfoyer.webp
+textures/views/kvside.webp
+textures/views/kvwing.webp
+textures/views/sanhh1.webp
+textures/views/vienho.webp
+
+ĐÃ THÊM  ·  19
+Chay-game.cmd
+js/environment/finishes.js
+js/environment/range.js
+js/north-court.js
+models/h3-detail.glb
+source/KhatVong.blend
+start.py
+textures/VAT-LIEU.md
+textures/campus/nx.jpg
+textures/campus/ny.jpg
+textures/campus/nz.jpg
+textures/campus/px.jpg
+textures/campus/py.jpg
+textures/campus/pz.jpg
+textures/views/canteenfront.webp
+textures/views/cuahang.webp
+textures/views/gatebout.webp
+textures/views/nhaxe1.webp
+tools/build_h3.py
+
+</pre></details>
+</section>
+<section id="run"><div class="eyebrow">05 &nbsp; / &nbsp; Dùng bản đã giải nén</div><h2>Chạy và kiểm tra</h2>
+<p>Mở thư mục DThU. Windows có Python 3 có thể chạy <b>Chay-game.cmd</b>. Hoặc chạy <code>python start.py</code> trong thư mục game. Máy chủ cục bộ mở trang ở nhà xe. Cần trình duyệt hỗ trợ WebGL 2.</p>
+<p>Chọn <b>Địa điểm</b> rồi chọn <b>Futsal → Cổng B</b> và bấm <b>Khám phá</b>. Dùng WASD, Shift để chạy và nút Góc nhìn để đổi camera. Hãy thử Tìm đường tới B2, B5, nhà xe, Căn tin Chị Cương, H1, hồ, A1 và Khát Vọng.</p>
+<p>Trong gói có README.md, nguồn Blender, script tạo lại gờ cửa, ảnh đầy đủ, dữ liệu camera và hướng dẫn chạy phép thử tại QA/kiem-tra.md.</p></section>
+<footer class="muted">DThU · Bản dựng sinh viên &nbsp; / &nbsp; Ảnh chụp WebGL và số đo nội bộ</footer>
+</main>
+<script>
+const frames=[{"key": "nhaxe1", "after": "after/nhaxe1.jpg", "before": "before/nhaxe1.jpg", "label": "Lượt vẽ  563 → 547    ·    46°", "note": "Từ chốt mái đỏ sang mái vòm xanh, bổ sung hai làn có cổng kiểm soát."}, {"key": "canteenfront", "after": "after/canteenfront.jpg", "before": "before/canteenfront.jpg", "label": "Lượt vẽ  968 → 962    ·    46°", "note": "Bên khúc cua, nhận diện cột gạch, hai tầng lan can, dây hoa và rèm sọc xanh trắng."}, {"key": "cuahang", "after": "after/cuahang.jpg", "before": "", "label": "Ảnh sau    ·    46°", "note": "Góc mới để kiểm tra dấu tiếng Việt trên biển. Chỉ có ảnh sau."}, {"key": "gateb", "after": "after/gateb.jpg", "before": "before/gateb.jpg", "label": "Lượt vẽ  860 → 728    ·    46°", "note": "Quan sát thân và nhánh cây bên phải. Lưới mới có UV và pháp tuyến hướng ra ngoài."}, {"key": "gatebout", "after": "after/gatebout.jpg", "before": "before/gatebout.jpg", "label": "Lượt vẽ  1.244 → 1.066    ·    46°", "note": "Kiểm tra bản lề màu xanh, nhà bảo vệ và khoảng mở của cổng xếp."}, {"key": "condao", "after": "after/condao.jpg", "before": "before/condao.jpg", "label": "Lượt vẽ  551 → 525    ·    49°", "note": "Điểm khởi hành của tuyến tự động đi bộ."}, {"key": "futsal", "after": "after/futsal.jpg", "before": "before/futsal.jpg", "label": "Lượt vẽ  467 → 445    ·    46°", "note": "Giữ mái và biển hiện có. Chỉnh nẹp mái, bóng và màu bầu trời."}, {"key": "kvwing", "after": "after/kvwing.jpg", "before": "before/kvwing.jpg", "label": "Lượt vẽ  545 → 499    ·    45.5°", "note": "Giữ khối nhô, cửa sổ, khe đứng, mái và hệ chữ đỏ có sẵn."}, {"key": "kvfoyer", "after": "after/kvfoyer.jpg", "before": "before/kvfoyer.jpg", "label": "Lượt vẽ  312 → 299    ·    47.5°", "note": "Gờ hắt nước và bộ cửa trượt. Cây hai bên là cây cảnh của bản gốc."}, {"key": "kvside", "after": "after/kvside.jpg", "before": "before/kvside.jpg", "label": "Lượt vẽ  898 → 708    ·    53°", "note": "Đối chiếu các hàng cửa dọc mặt đứng và sắc tường trắng."}, {"key": "kv", "after": "after/kv.jpg", "before": "before/kv.jpg", "label": "Lượt vẽ  550 → 530    ·    35.5°", "note": "Khoảng lùi giữ theo GLB và mặt bằng gốc."}, {"key": "honbo", "after": "after/honbo.jpg", "before": "before/honbo.jpg", "label": "Lượt vẽ  602 → 591    ·    58°", "note": "Nước nâu ấm, viền đá bo, gân lá sen, đá ẩm và ống vắt qua bờ."}, {"key": "vienho", "after": "after/vienho.jpg", "before": "before/vienho.jpg", "label": "Lượt vẽ  412 → 394    ·    54°", "note": "Gạch tường xanh xám, phần ống trên nền ngắn hơn."}, {"key": "hosen", "after": "after/hosen.jpg", "before": "before/hosen.jpg", "label": "Lượt vẽ  1.827 → 1.469    ·    57°", "note": "Kiểm tra màu nước và khoảng trống dưới tán cây."}, {"key": "sanhh1", "after": "after/sanhh1.jpg", "before": "before/sanhh1.jpg", "label": "Lượt vẽ  1.726 → 1.290    ·    60°", "note": "Khung cửa, đường bóng dưới mái hắt, tông kính và rèm."}, {"key": "daya1", "after": "after/daya1.jpg", "before": "before/daya1.jpg", "label": "Lượt vẽ  1.618 → 1.338    ·    56°", "note": "Cửa kính hành lang, bóng dưới mái và cây ven đường."}, {"key": "loia1", "after": "after/loia1.jpg", "before": "before/loia1.jpg", "label": "Lượt vẽ  1.735 → 1.383    ·    54°", "note": "Đối chiếu mặt lát và lối vào giữa các cụm chậu cây."}, {"key": "b1", "after": "after/b1.jpg", "before": "before/b1.jpg", "label": "Lượt vẽ  255 → 748    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "b2", "after": "after/b2.jpg", "before": "before/b2.jpg", "label": "Lượt vẽ  778 → 756    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "b3", "after": "after/b3.jpg", "before": "before/b3.jpg", "label": "Lượt vẽ  724 → 706    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "b4", "after": "after/b4.jpg", "before": "before/b4.jpg", "label": "Lượt vẽ  733 → 706    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "b5", "after": "after/b5.jpg", "before": "before/b5.jpg", "label": "Lượt vẽ  238 → 202    ·    46°", "note": "Góc dành cho căn tin phía dưới B5, tách biệt với căn tin Chị Cương."}, {"key": "b5side", "after": "after/b5side.jpg", "before": "before/b5side.jpg", "label": "Lượt vẽ  327 → 284    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "b5dem", "after": "after/b5dem.jpg", "before": "before/b5dem.jpg", "label": "Lượt vẽ  264 → 228    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "arch", "after": "after/arch.jpg", "before": "before/arch.jpg", "label": "Lượt vẽ  365 → 339    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "caheo", "after": "after/caheo.jpg", "before": "before/caheo.jpg", "label": "Lượt vẽ  578 → 1.776    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "gatec", "after": "after/gatec.jpg", "before": "before/gatec.jpg", "label": "Lượt vẽ  572 → 553    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "lotus", "after": "after/lotus.jpg", "before": "before/lotus.jpg", "label": "Lượt vẽ  499 → 467    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "h1walk", "after": "after/h1walk.jpg", "before": "before/h1walk.jpg", "label": "Lượt vẽ  1.654 → 1.315    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "a1sign", "after": "after/a1sign.jpg", "before": "before/a1sign.jpg", "label": "Lượt vẽ  825 → 744    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "canteen", "after": "after/canteen.jpg", "before": "before/canteen.jpg", "label": "Lượt vẽ  272 → 253    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "parking", "after": "after/parking.jpg", "before": "before/parking.jpg", "label": "Lượt vẽ  456 → 439    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "endmap", "after": "after/endmap.jpg", "before": "before/endmap.jpg", "label": "Lượt vẽ  341 → 309    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "back", "after": "after/back.jpg", "before": "before/back.jpg", "label": "Lượt vẽ  1.522 → 1.275    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}, {"key": "eye", "after": "after/eye.jpg", "before": "before/eye.jpg", "label": "Lượt vẽ  1.576 → 1.293    ·    46°", "note": "Góc đối chiếu bổ sung. Kiểm tra tương quan giữa mặt tiền, cây xanh, nền và bóng đổ."}];
+const $=id=>document.getElementById(id),menu=$('place'),slide=$('slider');
+function show(){
+ const n=menu.selectedIndex,d=frames[n];
+ $('stage').classList.toggle('solo',!d.before);
+ $('post').src=d.after;$('pre').src=d.before||d.after;
+ $('metrics').textContent=d.label;
+ $('note').textContent=d.note;
+ $('count').textContent=(n+1)+' / '+frames.length;
+}
+$('prev').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+frames.length-1)%frames.length;show()};
+$('next').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+1)%frames.length;show()};
+menu.onchange=show;slide.oninput=()=>$('stage').style.setProperty('--pos',slide.value+'%');show();
+</script></html>

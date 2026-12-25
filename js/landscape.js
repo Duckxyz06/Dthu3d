@@ -486,8 +486,8 @@ export function plantCampus({THREE:T,scene,rowPlan,kvPlan=legacyPlan,S,X,Z,insid
       const low=window.__gfx?.low||MOBILE;
       for(const [m,n] of fronds){
         const sphere=m.boundingSphere;
-        const dist=camera.position.distanceTo(sphere.center)-sphere.radius;
-        m.count=dist>(low?55:120)?Math.ceil(n*.50):dist>(low?18:60)?Math.ceil(n*.75):n;
+        const dist=camera.position.distanceTo(sphere.center)-Math.min(36,sphere.radius);
+        m.count=dist>(low?66:99)?Math.ceil(n*.50):dist>(low?29:52)?Math.ceil(n*.75):n;
       }
       for(const m of smallDetails){
         const sphere=m.boundingSphere;

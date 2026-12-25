@@ -102,7 +102,10 @@ export function buildRowB({FB,scene,REG,reg,lbl,addCol,addWalk,logo,pickables}){
     for(let i=0;i<=count;i++){
       const x=(i-count/2)*step;
       box(x,H*.5,bal,.31,H,.34,modern?0x779cbf:0xe5e4da);
-      if(modern)box(x,H*.5,bal+.18,.057,H,.022,0xbb5c59);
+      if(modern){
+        for(let f=0;f<floors;f++)box(x,(f+.5)*F,bal+.18,.057,F-.22,.022,0xba5c58);
+        box(x+.113,H*.5,bal+.176,.063,H,.024,0xc9ddec);
+      }
       block(x,bal,.3,.34);
     }
     for(let k=0;k<floors;k++){
@@ -149,7 +152,8 @@ export function buildRowB({FB,scene,REG,reg,lbl,addCol,addWalk,logo,pickables}){
           for(const s of [-1,1])box(x+s*.207,y+.79,bal+.11,.272,.272,.055,trim,0,PI/4);
         }else for(let j=-3;j<=3;j++)box(x+j*.448,y+.81,bal,.04,.6,.04,steel);
         if(n===5&&i!==2){
-          plane('blind',x,y+2.53,bal+.225,step-.27,1.72,0,.083);
+          plane('blind',x,y+2.53,bal+.225,step-.27,1.72,0,.083,2.5,1);
+          for(const side of [-1,1])box(x+side*(step*.5-.139),y+2.53,bal+.259,.023,1.73,.033,0x2c655e,.083);
           box(x,y+1.68,bal+.306,step-.25,.054,.081,0x0e5351);
         }
       }
@@ -160,7 +164,8 @@ export function buildRowB({FB,scene,REG,reg,lbl,addCol,addWalk,logo,pickables}){
       box(0,H+.44,1,L*2+1.56,.37,2*D+3.73,0x98b5cc);
       for(const side of [-1,1]){
         const x=side*step*3;
-        box(x,H/2,bal+.18,step-.31,H,.38,0x67534b);
+        box(x,H/2,bal+.18,step-.31,H,.38,0x795f54);
+        for(let j=0;j<floors;j++)box(x,j*F+.08,bal+.385,step-.32,.131,.018,0xa2735c);
         for(let j=-2;j<=2;j++)box(x+j*.688,H/2,bal+.389,.05,H,.045,trim);
         for(let k=0;k<floors;k++){
           const y=k*F;

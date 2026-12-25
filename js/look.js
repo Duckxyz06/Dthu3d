@@ -7,7 +7,9 @@ const curve=`vec3 CustomToneMapping( vec3 color ) {
   float neutral=1.0-smoothstep(0.16,0.67,(peak-grey)/max(peak,0.001));
   float shadow=1.0-smoothstep(0.03,0.42,l);
   float warm=smoothstep(0.45,1.25,l);
-  x=mix(vec3(l),x,1.0+neutral*0.047);
+  float foliage=smoothstep(.015,.19,x.g-max(x.r,x.b));
+  x=mix(vec3(l),x,.962-.16*foliage);
+  x+=foliage*vec3(.018,.011,.007);
   x*=1.0+neutral*(shadow*vec3(-0.018,-0.008,0.085)+warm*vec3(0.023,0.008,-0.017));
   x+=neutral*shadow*min(1.0,l*18.0)*vec3(0.003,0.002,0.009);
   float sky=smoothstep(0.12,0.50,x.b-x.r)*smoothstep(0.26,0.8,x.g)*neutral;
@@ -42,9 +44,9 @@ const hours=[
   [0,0x9cb6ff,.14,0x748bc5,0x64577b,.51,0x202846,.95],
   [4.8,0x9ba9ef,.16,0x778cc5,0x725e7c,.52,0x252f50,.96],
   [6.25,0xffbe92,1.24,0xffe8dc,0x9983a2,1.43,0xf4cfbe,1.04],
-  [8.6,0xffead0,2.31,0xcce4ff,0xb5ad99,1.7,0xb4d6f4,1.01],
+  [8.6,0xffefde,2.46,0xcce4ff,0xb5ad99,1.7,0xb4d6f4,1.01],
   [12.3,0xfff6e6,2.57,0xc7e1ff,0xb4ae9f,1.68,0xaecff2,.96],
-  [15.5,0xffe8c7,2.36,0xcde2ff,0xb9a292,1.65,0xbdd9f1,1],
+  [15.5,0xffecd4,2.49,0xcde2ff,0xb9a292,1.65,0xbdd9f1,1],
   [17.65,0xffac78,1.62,0xffd7c5,0x9885a6,1.36,0xf3b69e,1.02],
   [18.55,0xff9473,.35,0xa49ddc,0x805c8d,.89,0x736d9f,1.03],
   [19.8,0x9cb6ff,.17,0x798ecc,0x64577b,.55,0x263253,.95],
