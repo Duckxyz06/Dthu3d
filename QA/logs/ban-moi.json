@@ -1,0 +1,4203 @@
+{
+ ".nojekyll": {
+  "bytes": 0,
+  "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "Chay-game.cmd": {
+  "bytes": 143,
+  "hash": "e0b44b674286da1bb46b029009f7a1510a7e95a2e07b8b293758ac3034673448"
+ },
+ "README.md": {
+  "bytes": 4726,
+  "hash": "f12f581009edb21910760fa8e18530c7302333f1cd840354da962ea609f82737"
+ },
+ "anh/futsal.jpg": {
+  "bytes": 312859,
+  "hash": "d66f626a42d366b731b0e9471a5e5089b4bb347fa721046d3e2090c6a67fb42c",
+  "resolution": [
+   1320,
+   880
+  ]
+ },
+ "anh/gate.jpg": {
+  "bytes": 406153,
+  "hash": "2c815548d8fe536dbf3c06002a0e7f5f2a03c6de393b31b33ad33c960cb9ccae",
+  "resolution": [
+   1480,
+   900
+  ]
+ },
+ "anh/h2.jpg": {
+  "bytes": 378802,
+  "hash": "4c9ed6078c82bbbd000a8a62bff55e9fc2e6c080d0333aa02e1651ab38e6e0ec",
+  "resolution": [
+   1320,
+   880
+  ]
+ },
+ "anh/kv-h3.jpg": {
+  "bytes": 219001,
+  "hash": "5b8bd98610e5e77f04dc8a154367b707f4282b9ce977b0b95bb5a9c99ed63b33",
+  "resolution": [
+   1000,
+   813
+  ]
+ },
+ "audio/dai-hoc-dong-thap.mp3": {
+  "bytes": 2880567,
+  "hash": "c1f31e32dd56bf9842c222e9fc65ace91ddc83c302deaabc5ffcc0427ef86c4c"
+ },
+ "audio/doan-ca.mp3": {
+  "bytes": 961874,
+  "hash": "49e0ab0592454db6a683e64a2a97774e6c3cbafe9465c44dc2570adbde70b2c3"
+ },
+ "audio/hoi-sinh-vien.mp3": {
+  "bytes": 623327,
+  "hash": "b48d876cfc5846d4927220c9e5c6870c329e10ecf6a217b47ba6a819cc2f1fb0"
+ },
+ "audio/lien-hiep-thanh-nien.mp3": {
+  "bytes": 3626102,
+  "hash": "409a41b314d63e717d291610ab4bf41a46514d5226560a53960b839cd1f17f37"
+ },
+ "audio/pk-bgm.mp3": {
+  "bytes": 960617,
+  "hash": "e2f439bcca823542dbefa1948cf3fef1851815d9185304d639511da492ecb487"
+ },
+ "audio/sfx-goal.mp3": {
+  "bytes": 26063,
+  "hash": "2ef173d74b04b46db186aa27ffc41c25711ec416bf1fb2669234fef4ff789289"
+ },
+ "audio/sfx-kick.mp3": {
+  "bytes": 10389,
+  "hash": "10a0a571739a3c0e13f742419f0c7839ef1447204308601079b5d0d2108803ea"
+ },
+ "audio/sfx-lose.mp3": {
+  "bytes": 33586,
+  "hash": "367d606049a14645752572a45fbfd2dbcb18a53dbbc05949022e529621ed5474"
+ },
+ "audio/sfx-miss.mp3": {
+  "bytes": 5374,
+  "hash": "31dc88adc1c8b6d2e077d868fe33532ad92a25f7d4eee07ff565e52e69f162f3"
+ },
+ "audio/sfx-win.mp3": {
+  "bytes": 80033,
+  "hash": "a706b7f49f596cc7cf71ee48836309b26fe655518fd4457c98ad1391874980b9"
+ },
+ "css/badminton.css": {
+  "bytes": 13396,
+  "hash": "abc66c49bca4b46a8f998806d5c505d05de278ad594b8c7671689c3a8dea38f5",
+  "lines": 251,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": []
+ },
+ "css/be-vietnam-pro.css": {
+  "bytes": 3492,
+  "hash": "50dad12447e81061c6ca7aa2f422cacbc92d125e7c73355c4dc396bdc955f67d",
+  "lines": 81,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": [
+   "fonts/be-vietnam-pro-5.woff2",
+   "fonts/be-vietnam-pro-1.woff2",
+   "fonts/be-vietnam-pro-2.woff2",
+   "fonts/be-vietnam-pro-3.woff2",
+   "fonts/be-vietnam-pro-7.woff2",
+   "fonts/be-vietnam-pro-8.woff2",
+   "fonts/be-vietnam-pro-9.woff2",
+   "fonts/be-vietnam-pro-6.woff2",
+   "fonts/be-vietnam-pro-4.woff2"
+  ]
+ },
+ "css/campus-hud.css": {
+  "bytes": 5575,
+  "hash": "7e97349b4a33f0774f45bbc25125de916a631a0eba4d74c4395972194df11d55",
+  "lines": 159,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": []
+ },
+ "css/fonts.css": {
+  "bytes": 606,
+  "hash": "45bf8073a8c0793bee387acc97e4ee93f7403d983c2c1f1565ac1196865adfb5",
+  "lines": 1,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": [
+   "fonts/great-vibes.woff2",
+   "fonts/great-vibes-2.woff2"
+  ]
+ },
+ "css/journey.css": {
+  "bytes": 26383,
+  "hash": "167dea8721096036518cf796028d322fb994db05506c18be6639328234fbec23",
+  "lines": 359,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": []
+ },
+ "css/style.css": {
+  "bytes": 63321,
+  "hash": "8ea9fadb092534e4515699a460b6fe6155923abe2d06d2d4fa7b824a56246444",
+  "lines": 572,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": [
+   "textures/pk-field.webp",
+   "textures/pk-frame.webp",
+   "textures/loading-art.jpg"
+  ]
+ },
+ "dieu-khoan.html": {
+  "bytes": 3868,
+  "hash": "98e29531b24be0446acf2cb65547d40e373206b54be87808f1c63f77df741231",
+  "lines": 51,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": []
+ },
+ "fonts/OFL-BeVietnamPro.txt": {
+  "bytes": 4490,
+  "hash": "adba7f9c81d62e8b3c6c2ebfd24b1e86b162fcba89995497ec0bf32108ca95e5",
+  "lines": 93,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": []
+ },
+ "fonts/be-vietnam-pro-1.woff2": {
+  "bytes": 11532,
+  "hash": "dc085e2fba3414e5c5bf1e6172f921a9f81c5859946a4ed3d63c1e470d96a9e2"
+ },
+ "fonts/be-vietnam-pro-2.woff2": {
+  "bytes": 13056,
+  "hash": "f7a2811e471c2973a1179ce39da3ad6bb8082381aa8d1535ccfcbc3d6d78a052"
+ },
+ "fonts/be-vietnam-pro-3.woff2": {
+  "bytes": 21168,
+  "hash": "03d1b589cff172e1a670b3573e731d3380bc326f80cf83b0d3504e3188e2e074"
+ },
+ "fonts/be-vietnam-pro-4.woff2": {
+  "bytes": 12468,
+  "hash": "4f58af2d1c3e28a9ba14c51c82db2751d78344b75bdcb34de24a1031ebe59da6"
+ },
+ "fonts/be-vietnam-pro-5.woff2": {
+  "bytes": 13852,
+  "hash": "33d57e5bd840b03921568e08d2be1082d453e55f1ba55f421e41a1aa54e12601"
+ },
+ "fonts/be-vietnam-pro-6.woff2": {
+  "bytes": 22152,
+  "hash": "a193dd87699bd2e18ddf72dc271493ea82a23dad9f5c334d9f2a257b1e05fc30"
+ },
+ "fonts/be-vietnam-pro-7.woff2": {
+  "bytes": 12404,
+  "hash": "26b241d1d5f489c8a65c1a3c4cdcdb48dd114a9ed7e0c0180182191f087cbe96"
+ },
+ "fonts/be-vietnam-pro-8.woff2": {
+  "bytes": 13752,
+  "hash": "85a2008e6d5f2381a076d36d38771957b118683d0fff3029844737aff6b96a10"
+ },
+ "fonts/be-vietnam-pro-9.woff2": {
+  "bytes": 22320,
+  "hash": "7c5d0871188c09339a6eb46948420ed9b11f3d06ea3ff1c5d1cf41b06a3504e7"
+ },
+ "fonts/great-vibes-2.woff2": {
+  "bytes": 42800,
+  "hash": "c59dc73d29daf142ef2431f455d21464172374aa750d793a79d608735db2d856"
+ },
+ "fonts/great-vibes.woff2": {
+  "bytes": 11640,
+  "hash": "9b624180d019ee43faf972e083bf81dfafabf43234ac9e80ba2d93013f25a3d0"
+ },
+ "index.html": {
+  "bytes": 24502,
+  "hash": "acea5db84459874a9402f136b5e0e78edeebc3ff0e62ab05983e6ada38c83a30",
+  "lines": 212,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": [
+   "textures/dthu-logo.png"
+  ]
+ },
+ "js/a1.js": {
+  "bytes": 14507,
+  "hash": "185ab977040c80fd1309bf573aab5832d3a56cbc31e218b248b1d77a6c6bfd85",
+  "lines": 287,
+  "imports": [
+   "./khat-vong.js",
+   "./environment/finishes.js",
+   "three",
+   "./court-craft.js",
+   "./h1-letters.js"
+  ],
+  "exports": [
+   "a1Gallery",
+   "welcome",
+   "shadeWalk"
+  ],
+  "functions": [
+   "vertical",
+   "ocean",
+   "mural",
+   "panel",
+   "a1Gallery",
+   "tiles",
+   "welcome",
+   "arc",
+   "shadeWalk"
+  ],
+  "assets": []
+ },
+ "js/anime-cast.js": {
+  "bytes": 71271,
+  "hash": "29f1ade57bc237b7329062468751e51a0ab7c3b811d2ca2b649aad37a7813b51",
+  "lines": 1590,
+  "imports": [],
+  "exports": [
+   "testMath",
+   "loadCast"
+  ],
+  "functions": [
+   "spring",
+   "chooseLod",
+   "gait",
+   "random",
+   "solveIK",
+   "batchShader",
+   "toon",
+   "inkMaterial",
+   "readModel",
+   "dimensions",
+   "makeRig",
+   "mixPose",
+   "writeBones",
+   "precalc",
+   "cadence",
+   "resetFeet",
+   "measure",
+   "pose",
+   "updateBone",
+   "locomotion",
+   "strideTarget",
+   "inPlace",
+   "legTarget",
+   "feet",
+   "direct",
+   "fitChain",
+   "gripOf",
+   "releaseGrip",
+   "placeGrip",
+   "handTarget",
+   "poseIK",
+   "clothPose",
+   "animate",
+   "bakeSteps",
+   "cachedStep",
+   "skinMask",
+   "batch",
+   "palette",
+   "pushBatch",
+   "clearBatchActor",
+   "setupNear",
+   "wear",
+   "releaseNear",
+   "clearLegacy",
+   "pin",
+   "bagTag",
+   "registerBag",
+   "bindLegacy",
+   "accessories",
+   "select",
+   "draw",
+   "update",
+   "dispose",
+   "loadCast"
+  ],
+  "assets": []
+ },
+ "js/avenue-life.js": {
+  "bytes": 7427,
+  "hash": "dd4693a06f8de021e0ca00ce1f13078da1d7f55b7d28508550650c7c7c4eb09b",
+  "lines": 141,
+  "imports": [
+   "three",
+   "./garden-utils.js",
+   "./garden-spacing.js"
+  ],
+  "exports": [
+   "kerbside",
+   "palms"
+  ],
+  "functions": [
+   "kerbside",
+   "chassis",
+   "palms"
+  ],
+  "assets": []
+ },
+ "js/b-daylight.js": {
+  "bytes": 10902,
+  "hash": "ad34a84632ca56bb489d24fead1906ec88887c13c259dc9403ad2b97cb21e576",
+  "lines": 222,
+  "imports": [
+   "three"
+  ],
+  "exports": [
+   "readyB",
+   "shadeB",
+   "bSun"
+  ],
+  "functions": [
+   "bind",
+   "shadeB",
+   "stone",
+   "bSun"
+  ],
+  "assets": [
+   "textures/b-paver-nr.jpg",
+   "textures/b-finish.jpg",
+   "textures/b-light.jpg",
+   "textures/b-pavers.jpg",
+   "textures/b-courtyard.jpg"
+  ]
+ },
+ "js/b-details.js": {
+  "bytes": 7818,
+  "hash": "cd77f72e9a715ed91bea09302854c30d90d7552bc2dd137bd01bfe72a999cee1",
+  "lines": 161,
+  "imports": [
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js",
+   "./b-lettering.js",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "courtSign",
+   "tradition",
+   "streetDetails",
+   "kiosk",
+   "pottery"
+  ],
+  "functions": [
+   "courtSign",
+   "tradition",
+   "streetDetails",
+   "kiosk",
+   "specimen",
+   "pt",
+   "pottery"
+  ],
+  "assets": []
+ },
+ "js/b-lettering.js": {
+  "bytes": 1410,
+  "hash": "850427f9e043f3ce87d0e5eb615fcd614527cfd8ea5c283781c9ff99085d238c",
+  "lines": 2,
+  "imports": [],
+  "exports": [
+   "lettering"
+  ],
+  "functions": [],
+  "assets": [
+   "fonts/OFL-BeVietnamPro.txt."
+  ]
+ },
+ "js/badminton.js": {
+  "bytes": 48944,
+  "hash": "5d7ea70f17d198b3e97cbd83630c299871be8900a5ac97c13675cbc29ea92961",
+  "lines": 1124,
+  "imports": [],
+  "exports": [
+   "lineWidth",
+   "won",
+   "advance",
+   "solveLaunch",
+   "Match",
+   "createBadminton"
+  ],
+  "functions": [
+   "won",
+   "legal",
+   "ball",
+   "advance",
+   "solveLaunch",
+   "athlete",
+   "resetPlayer",
+   "reach",
+   "move",
+   "jump",
+   "swing",
+   "batch",
+   "add",
+   "piece",
+   "finish",
+   "prepareRival",
+   "racket",
+   "shuttle",
+   "courtNet",
+   "ripple",
+   "board",
+   "effects",
+   "vertex",
+   "circle",
+   "sample",
+   "halo",
+   "draw",
+   "pose",
+   "world",
+   "near",
+   "enter",
+   "leave",
+   "frame",
+   "interfaceBD",
+   "stroke",
+   "createBadminton",
+   "sfx",
+   "audio",
+   "score",
+   "announce",
+   "event",
+   "panel",
+   "results",
+   "begin",
+   "finishGuide",
+   "next",
+   "pause",
+   "prompt",
+   "idle",
+   "start",
+   "exit",
+   "strike",
+   "axes",
+   "release",
+   "shortcut",
+   "typing",
+   "keyboard",
+   "drag",
+   "up",
+   "down",
+   "bind",
+   "block",
+   "blur",
+   "visibility",
+   "listen",
+   "toggle",
+   "updateHUD",
+   "step"
+  ],
+  "assets": []
+ },
+ "js/boot.js": {
+  "bytes": 1907,
+  "hash": "a0eb7a6484643b86e9409cec6b9376bbe475be35b2f41bd2df38e1c49032a0b0",
+  "lines": 53,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": []
+ },
+ "js/campus-cat.js": {
+  "bytes": 4014,
+  "hash": "c8b1f8fb6c4ceb6eceb1672ddc1a06309e9054f75a2a09e6aea7f792d7bf62e7",
+  "lines": 81,
+  "imports": [
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js"
+  ],
+  "exports": [
+   "campusCat"
+  ],
+  "functions": [
+   "campusCat",
+   "piece",
+   "oval",
+   "group"
+  ],
+  "assets": []
+ },
+ "js/campus-play.js": {
+  "bytes": 19784,
+  "hash": "2952463b4f5dfdd940765714863b854ae9e9d454fb2bcc719f00613f8252b885",
+  "lines": 311,
+  "imports": [],
+  "exports": [
+   "icon",
+   "playUI"
+  ],
+  "functions": [
+   "thumb",
+   "read",
+   "postcard",
+   "playUI",
+   "close",
+   "isOpen",
+   "wrap",
+   "dismissPanels",
+   "touchPress",
+   "query",
+   "updateScore",
+   "nearest",
+   "display",
+   "add",
+   "claim",
+   "refresh",
+   "drawPins"
+  ],
+  "assets": [
+   "textures/views/"
+  ]
+ },
+ "js/campus-visuals.js": {
+  "bytes": 7472,
+  "hash": "6fbfeb5bf9261fb8c72da9fe385a1f09c6bee0d072a95a58ba2adf5eda2e5fe9",
+  "lines": 165,
+  "imports": [
+   "three"
+  ],
+  "exports": [
+   "createCampusSky",
+   "lightCampus",
+   "createReflectionMap",
+   "createTreeShadows"
+  ],
+  "functions": [
+   "createCampusSky",
+   "lightCampus",
+   "createReflectionMap",
+   "createTreeShadows"
+  ],
+  "assets": [
+   "textures/cloud-cover.webp"
+  ]
+ },
+ "js/court-craft.js": {
+  "bytes": 2743,
+  "hash": "e26787f3892bfd56cf310e09520deb69788340fe12127044c7702137b758dd95",
+  "lines": 55,
+  "imports": [
+   "./vietnamese.js",
+   "three",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "pi",
+   "batches",
+   "attach",
+   "map",
+   "face",
+   "disc",
+   "letter",
+   "spot",
+   "star",
+   "plank",
+   "gradient",
+   "badge",
+   "slab"
+  ],
+  "functions": [
+   "batches",
+   "batch",
+   "beam",
+   "attach",
+   "map",
+   "face",
+   "disc",
+   "spot",
+   "star",
+   "plank",
+   "gradient",
+   "badge",
+   "slab"
+  ],
+  "assets": []
+ },
+ "js/courts.js": {
+  "bytes": 3074,
+  "hash": "951e1d427149c9ada247279f65c217fb2018fa734d3f1473468a1d07de575b69",
+  "lines": 67,
+  "imports": [
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "buildCourts"
+  ],
+  "functions": [
+   "buildCourts",
+   "paint"
+  ],
+  "assets": []
+ },
+ "js/detail-level.js": {
+  "bytes": 2921,
+  "hash": "19577002009a5c8743e27d6a9f7710a4a838fbee4e6b6eeece7d264d86055268",
+  "lines": 71,
+  "imports": [
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js"
+  ],
+  "exports": [
+   "pondDetail",
+   "surfaceIndex"
+  ],
+  "functions": [
+   "pondDetail",
+   "add",
+   "surfaceIndex"
+  ],
+  "assets": []
+ },
+ "js/environment/finishes.js": {
+  "bytes": 7081,
+  "hash": "95b8197b43d41f90b405afd4bf019c5c4ef6723d0ddd218f36106bb95cf3a86e",
+  "lines": 150,
+  "imports": [
+   "three"
+  ],
+  "exports": [
+   "updateFinish",
+   "courtyardGlass",
+   "pondSurface",
+   "buildingFinish",
+   "groundContact"
+  ],
+  "functions": [
+   "plaster",
+   "noise",
+   "poolProbe",
+   "reflect",
+   "updateFinish",
+   "courtyardGlass",
+   "pondSurface",
+   "limewash",
+   "buildingFinish",
+   "groundContact"
+  ],
+  "assets": [
+   "textures/campus/"
+  ]
+ },
+ "js/environment/range.js": {
+  "bytes": 4518,
+  "hash": "998fcbd7fc8866ef26a5fb31c4e71cf01006a04f0edee22e6e97e1eda277cfff",
+  "lines": 91,
+  "imports": [
+   "three"
+  ],
+  "exports": [
+   "ranges"
+  ],
+  "functions": [
+   "coarser",
+   "sortDetails",
+   "ranges"
+  ],
+  "assets": []
+ },
+ "js/flycam-architecture.js": {
+  "bytes": 13437,
+  "hash": "8e16d4016c151cca1bf2b54d637e8bd4fbe427983c66635361569e0cb9db65fa",
+  "lines": 311,
+  "imports": [
+   "./vietnamese.js",
+   "./a1.js",
+   "three",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "h1Exterior",
+   "academicWing"
+  ],
+  "functions": [
+   "sheet",
+   "badge",
+   "board",
+   "vault",
+   "create",
+   "h1Exterior",
+   "adminGallery",
+   "academicWing"
+  ],
+  "assets": []
+ },
+ "js/foliage.js": {
+  "bytes": 17074,
+  "hash": "2291ab1fbedff878dec5db4def8d27512aa8a62072732d428a8800092fca90c3",
+  "lines": 349,
+  "imports": [
+   "./garden-utils.js",
+   "./garden-spacing.js"
+  ],
+  "exports": [
+   "leafSpray",
+   "livingLeaves",
+   "bark",
+   "growTrees",
+   "forestTrees",
+   "courtyardPlanting"
+  ],
+  "functions": [
+   "leafSpray",
+   "twig",
+   "livingLeaves",
+   "bark",
+   "growTrees",
+   "segment",
+   "forestTrees",
+   "courtyardPlanting",
+   "stem",
+   "evergreenB",
+   "limb"
+  ],
+  "assets": []
+ },
+ "js/futsal-facade.js": {
+  "bytes": 17385,
+  "hash": "8e7fca25b383129e7fc6bf559624fbbfa78acf008e44ff7f1b79f2287db6fae8",
+  "lines": 407,
+  "imports": [
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js"
+  ],
+  "exports": [
+   "decorateFacade"
+  ],
+  "functions": [
+   "disc",
+   "stroke",
+   "polygon",
+   "limb",
+   "athlete",
+   "frieze",
+   "rings",
+   "arc",
+   "notice",
+   "canopy",
+   "hit",
+   "porchKit",
+   "standard",
+   "paint",
+   "decal",
+   "tint",
+   "add",
+   "wall",
+   "box",
+   "rod",
+   "mesh",
+   "finish",
+   "contact",
+   "bamboo",
+   "sideDoor",
+   "flags",
+   "update",
+   "decorateFacade"
+  ],
+  "assets": []
+ },
+ "js/futsal-hall.js": {
+  "bytes": 39048,
+  "hash": "e24babb3992a386ab7158d9f5f7fcd268b352bb6f39edccbf807f5287b56218d",
+  "lines": 905,
+  "imports": [
+   "./badminton.js",
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js"
+  ],
+  "exports": [
+   "buildFutsalHall"
+  ],
+  "functions": [
+   "random",
+   "rect",
+   "line",
+   "disc",
+   "gradient",
+   "pool",
+   "text",
+   "badge",
+   "workshop",
+   "map",
+   "mat",
+   "glass",
+   "interior",
+   "put",
+   "box",
+   "rod",
+   "panel",
+   "mesh",
+   "flush",
+   "setNight",
+   "dispose",
+   "court",
+   "ceiling",
+   "drape",
+   "finishes",
+   "banners",
+   "strip",
+   "staircase",
+   "stands",
+   "tiedDrape",
+   "galleries",
+   "pictogram",
+   "backdrop",
+   "meshNet",
+   "exits",
+   "equipment",
+   "furniture",
+   "update",
+   "buildFutsalHall"
+  ],
+  "assets": []
+ },
+ "js/futsal-walk.js": {
+  "bytes": 17724,
+  "hash": "f53bded0d01715b50d8c5183e0c086693ca046173182301bb98c001a141d36f9",
+  "lines": 362,
+  "imports": [
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "buildFutsalWalk"
+  ],
+  "functions": [
+   "buildFutsalWalk",
+   "apron",
+   "railing",
+   "pond",
+   "surface",
+   "outline",
+   "tint"
+  ],
+  "assets": []
+ },
+ "js/garden-spacing.js": {
+  "bytes": 3036,
+  "hash": "2652599257bed4948a00b1656bf489a9c1b01ae7069d3aa4780e325cee967c00",
+  "lines": 72,
+  "imports": [],
+  "exports": [
+   "crownLayout",
+   "crownFit"
+  ],
+  "functions": [
+   "crownLayout",
+   "crownFit",
+   "collect",
+   "finish"
+  ],
+  "assets": []
+ },
+ "js/garden-utils.js": {
+  "bytes": 1934,
+  "hash": "ed84333d72bd99083a563a8aeb36610a5ac1b595efe7f42eff1da074aeec23d7",
+  "lines": 50,
+  "imports": [],
+  "exports": [
+   "randomSource",
+   "canvasMap",
+   "instances"
+  ],
+  "functions": [
+   "randomSource",
+   "canvasMap",
+   "instances",
+   "place",
+   "finish"
+  ],
+  "assets": []
+ },
+ "js/h1-ceremony.js": {
+  "bytes": 13457,
+  "hash": "953e535526404a91cb4a4f3feab496b0fe5673125792ac668cbd65c47470811a",
+  "lines": 264,
+  "imports": [
+   "three",
+   "./court-craft.js",
+   "./garden-utils.js",
+   "./foliage.js",
+   "./h1-letters.js"
+  ],
+  "exports": [
+   "buildCeremony"
+  ],
+  "functions": [
+   "artwork",
+   "flowerStands",
+   "stone",
+   "entrance",
+   "incline",
+   "buildCeremony"
+  ],
+  "assets": []
+ },
+ "js/h1-court.js": {
+  "bytes": 7490,
+  "hash": "11d5c708ca29810e6eaef0675427b48a010d09ac8d221164ceab6b005870ccfa",
+  "lines": 162,
+  "imports": [
+   "three",
+   "./court-craft.js",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "finishCourt"
+  ],
+  "functions": [
+   "surfacePaint",
+   "abutments",
+   "finishCourt",
+   "patch",
+   "rect"
+  ],
+  "assets": []
+ },
+ "js/h1-letters.js": {
+  "bytes": 6297,
+  "hash": "41fca094222c1bf5fdb3c6b9f116592c1a8324a706333761d075536e7f944202",
+  "lines": 100,
+  "imports": [
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js",
+   "./h1-type.js",
+   "./court-craft.js"
+  ],
+  "exports": [
+   "gardenSign",
+   "stageSign"
+  ],
+  "functions": [
+   "letterRow",
+   "heart",
+   "gardenSign",
+   "stageSign"
+  ],
+  "assets": []
+ },
+ "js/h1-type.js": {
+  "bytes": 2953,
+  "hash": "147c438cb3695f8dd30a74702d75403f90fc84f00d1e92f4d99ec4a90c4dee36",
+  "lines": 2,
+  "imports": [],
+  "exports": [
+   "lettering"
+  ],
+  "functions": [],
+  "assets": [
+   "fonts/OFL-BeVietnamPro.txt."
+  ]
+ },
+ "js/h1-west.js": {
+  "bytes": 9006,
+  "hash": "c389e7dcd97a3896cc61575dae0406b21c9598a02ce90b68a36818f0186ccf2f",
+  "lines": 190,
+  "imports": [
+   "./environment/finishes.js",
+   "three",
+   "./court-craft.js"
+  ],
+  "exports": [
+   "studentOffice",
+   "learningCentre"
+  ],
+  "functions": [
+   "studentOffice",
+   "drum",
+   "learningCentre"
+  ],
+  "assets": []
+ },
+ "js/h3-blender.js": {
+  "bytes": 7133,
+  "hash": "4b6d4ba4981c0271fbe813db2466bebc44d05fb5c5e0994f6432b74136113125",
+  "lines": 143,
+  "imports": [
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js"
+  ],
+  "exports": [
+   "h3Plan",
+   "hasH3",
+   "stepH3",
+   "mountH3",
+   "h3Navigation"
+  ],
+  "functions": [
+   "stepH3",
+   "cuboid",
+   "batch",
+   "lobby",
+   "mountH3",
+   "h3Navigation"
+  ],
+  "assets": []
+ },
+ "js/hud-layout.js": {
+  "bytes": 6266,
+  "hash": "e3d89d587a6c05a2261f3933a8cf0d37e4ca424f55aa570a4c6762004ad3823e",
+  "lines": 27,
+  "imports": [],
+  "exports": [],
+  "functions": [
+   "targets",
+   "capture",
+   "restore",
+   "move",
+   "apply",
+   "visible",
+   "normalized",
+   "title",
+   "renderHandles",
+   "onmove",
+   "end",
+   "finish",
+   "start"
+  ],
+  "assets": []
+ },
+ "js/khat-vong.js": {
+  "bytes": 23410,
+  "hash": "403b2ccbcaf1292c828674a2f40b466d45f06080a338162b081c4549ee906541",
+  "lines": 459,
+  "imports": [
+   "three",
+   "./garden-utils.js",
+   "./kv-letters.js"
+  ],
+  "exports": [
+   "plan",
+   "signGeometry",
+   "makeTower"
+  ],
+  "functions": [
+   "attach",
+   "signGeometry",
+   "print",
+   "levelBadge",
+   "display",
+   "signage",
+   "makeTower",
+   "beam",
+   "wall",
+   "rails",
+   "windowZ",
+   "sideRail",
+   "softShading"
+  ],
+  "assets": []
+ },
+ "js/kv-letters.js": {
+  "bytes": 14066,
+  "hash": "26a798cd3d619c1d6a13645f76fec4eb5bb4b72ce50856cb1a55503349201766",
+  "lines": 2,
+  "imports": [],
+  "exports": [
+   "glyphs"
+  ],
+  "functions": [],
+  "assets": [
+   "fonts/OFL-BeVietnamPro.txt."
+  ]
+ },
+ "js/landscape.js": {
+  "bytes": 25838,
+  "hash": "50afc7e71b1e8373b5f15a304c1b33ae34d40bf0b6337e9892a9acf653acbeb7",
+  "lines": 498,
+  "imports": [
+   "./b-details.js",
+   "./garden-spacing.js",
+   "./khat-vong.js",
+   "./avenue-life.js",
+   "./garden-utils.js",
+   "./foliage.js"
+  ],
+  "exports": [
+   "plantCampus"
+  ],
+  "functions": [
+   "plantCampus",
+   "batch",
+   "possible",
+   "pole",
+   "tree",
+   "light",
+   "areca",
+   "directionBoard",
+   "mature",
+   "bench",
+   "planter",
+   "bed"
+  ],
+  "assets": []
+ },
+ "js/legal.js": {
+  "bytes": 12695,
+  "hash": "28d97893b318dad94a65801432f236fd7e5df989a001f0cba42d2aa9fb761822",
+  "lines": 124,
+  "imports": [],
+  "exports": [],
+  "functions": [
+   "showTerms",
+   "showConfirm",
+   "quit",
+   "showPage",
+   "wipe",
+   "confirmInline"
+  ],
+  "assets": []
+ },
+ "js/look.js": {
+  "bytes": 7547,
+  "hash": "d018cc84837cb9327d8e6bdbd2e98a53c9ed005a555df65501aa98c3fe496db2",
+  "lines": 157,
+  "imports": [],
+  "exports": [
+   "installLook"
+  ],
+  "functions": [
+   "patch",
+   "unpatch",
+   "makeBloom",
+   "draw",
+   "installLook",
+   "save",
+   "restore",
+   "apply",
+   "stop",
+   "setEnabled"
+  ],
+  "assets": []
+ },
+ "js/lotus-garden.js": {
+  "bytes": 18390,
+  "hash": "8358343acb6b5cec27fd51926fc4d6f5b5787c98007b76a932ad03c7d0e6ab3f",
+  "lines": 352,
+  "imports": [
+   "three",
+   "./court-craft.js",
+   "./garden-utils.js",
+   "./environment/finishes.js",
+   "./foliage.js"
+  ],
+  "exports": [
+   "plantCourt"
+  ],
+  "functions": [
+   "greenShell",
+   "foliage",
+   "bladeGeo",
+   "lathe",
+   "pool",
+   "point",
+   "band",
+   "fern",
+   "crane",
+   "plantCourt",
+   "shadow",
+   "clump",
+   "trim",
+   "topiary"
+  ],
+  "assets": []
+ },
+ "js/main.js": {
+  "bytes": 501385,
+  "hash": "e5590618644afe694b65ebe763a9680b18a924407297b5207d3844d5a7a6fcf6",
+  "lines": 4433,
+  "imports": [
+   "./environment/range.js",
+   "./environment/finishes.js",
+   "./h1-court.js",
+   "./h1-ceremony.js",
+   "./b-daylight.js",
+   "./promenade.js",
+   "./vietnamese.js",
+   "./lotus-garden.js",
+   "./a1.js",
+   "./h1-west.js",
+   "./h3-blender.js",
+   "./khat-vong.js",
+   "./row-b.js",
+   "./detail-level.js",
+   "./postmarks.js",
+   "./campus-play.js",
+   "./school-buildings.js",
+   "./avenue-life.js",
+   "./futsal-hall.js",
+   "./badminton.js",
+   "./futsal-facade.js",
+   "three",
+   "./paving.js",
+   "./courts.js",
+   "./foliage.js",
+   "./parking.js",
+   "./landscape.js",
+   "./riverbank.js",
+   "./flycam-architecture.js",
+   "three/addons/controls/OrbitControls.js",
+   "./campus-visuals.js",
+   "three/addons/loaders/GLTFLoader.js",
+   "three/addons/utils/BufferGeometryUtils.js",
+   "./anime-cast.js",
+   "./look.js"
+  ],
+  "exports": [],
+  "functions": [
+   "unifyMasonry",
+   "mergeStatic",
+   "loadModel",
+   "glbNodes",
+   "imgFrom",
+   "limitLightRange",
+   "updateNearbyLights",
+   "focusShadows",
+   "mesh",
+   "flat",
+   "road",
+   "gXZ",
+   "camRestore",
+   "camClip",
+   "addWalk",
+   "addCol",
+   "addWalkC",
+   "ringCol",
+   "walkH",
+   "pushOut",
+   "colNear",
+   "grassMat",
+   "lbl",
+   "reg",
+   "inMats",
+   "bldIn",
+   "bld",
+   "textPlane",
+   "rearA",
+   "b1Building",
+   "h1Building",
+   "box",
+   "cyl",
+   "sphere",
+   "texture",
+   "picture",
+   "label",
+   "sign",
+   "glassFront",
+   "h1BuildingLegacy",
+   "aBuilding",
+   "hipRoofGeo",
+   "gd1Building",
+   "tileTex",
+   "a7Building",
+   "tree",
+   "muralTex",
+   "ttGlb",
+   "ttBuilding",
+   "trackMesh",
+   "boxBatch",
+   "khatVong",
+   "gateA",
+   "gateAOld",
+   "gateB",
+   "gateD",
+   "gateC",
+   "gate",
+   "insideCampus",
+   "updateFence",
+   "draw",
+   "adBoard",
+   "mast",
+   "stand",
+   "banner",
+   "stepPlayers",
+   "nkLogo",
+   "lotus",
+   "nhaKhoa",
+   "turtleMonument",
+   "dragon",
+   "update",
+   "useLens",
+   "prepareView",
+   "framePreset",
+   "setLabels",
+   "setMenu",
+   "person",
+   "studentBox",
+   "bakedGeo",
+   "chPart",
+   "flfPrintMesh",
+   "studentHi",
+   "seatFill",
+   "skirtRig",
+   "student",
+   "groundY",
+   "walkNear",
+   "walkY",
+   "walkWall",
+   "ik",
+   "riderPose",
+   "bikeAnim",
+   "bikeIdle",
+   "stepBike",
+   "bikeMount",
+   "bikeDismount",
+   "bikeTo",
+   "apply",
+   "setGender",
+   "mkStraps",
+   "wear",
+   "initCards",
+   "collect",
+   "viewCard",
+   "ui",
+   "drawCert",
+   "cert",
+   "step",
+   "drawMini",
+   "startStudent",
+   "stepNpc",
+   "setWalk",
+   "promenadeLook",
+   "startPromenade",
+   "smoothJoy",
+   "releaseControls",
+   "cancelManualAutomation",
+   "endGesture",
+   "finishGesture",
+   "stepWalk",
+   "stepOnFoot",
+   "flagTex",
+   "schoolFlagTex",
+   "flag",
+   "stepFlags",
+   "setTime",
+   "radius",
+   "flyTo",
+   "select",
+   "unselect",
+   "navGrid",
+   "nearestFree",
+   "astar",
+   "nlos",
+   "navPlan",
+   "drawRoute",
+   "navMsg",
+   "navRemain",
+   "navTo",
+   "navLabel",
+   "navProgress",
+   "navArrive",
+   "navClear",
+   "searchPOI",
+   "buildDir",
+   "pick",
+   "stopTour",
+   "nextStop",
+   "shotScreen",
+   "shot6",
+   "bakeMap",
+   "drawMiniLabels",
+   "drawMini",
+   "saveBlob",
+   "recAudioTrack",
+   "toggleRec",
+   "persistMusic",
+   "musicNotify",
+   "selectMusic",
+   "chooseRandom",
+   "audGraph",
+   "applyBgmVol",
+   "sndUI",
+   "sndPlay",
+   "setSound",
+   "setShadow",
+   "applyGfx",
+   "applySens",
+   "applyVol",
+   "refreshMusic",
+   "applyUIConfig",
+   "ui",
+   "stepLabels",
+   "perfStep",
+   "playerWorld",
+   "selectPlayerView",
+   "applyPlayerView",
+   "pkMusic",
+   "pkMusicTick",
+   "hudUI",
+   "camPose",
+   "newZone",
+   "resetTurn",
+   "start",
+   "exit",
+   "aimFrom",
+   "shoot",
+   "finish",
+   "ballStep",
+   "results",
+   "conf",
+   "f",
+   "stopConf",
+   "drawCert",
+   "pkCert",
+   "step",
+   "idle",
+   "playBadminton"
+  ],
+  "assets": [
+   "audio/sfx-lose.mp3",
+   "textures/asphalt-normal.jpg",
+   "audio/sfx-miss.mp3",
+   "textures/pk-btn-cert.webp",
+   "textures/logohsv.png",
+   "textures/pk-btn-replay.webp",
+   "textures/anime/M_youth.webp",
+   "textures/road-vien.jpg",
+   "textures/pk-btn-exit.webp",
+   "textures/certtheluc.jpg",
+   "audio/sfx-goal.mp3",
+   "models/cardglb.glb",
+   "models/baloglb.glb",
+   "models/sanbongglb.glb",
+   "models/b1glb.glb",
+   "textures/anime/M_school.webp",
+   "textures/rdpaint.png",
+   "audio/sfx-kick.mp3",
+   "textures/pk-cup.webp",
+   "models/promenade.glb",
+   "textures/rdtile.jpg",
+   "textures/anime/F_flf.webp",
+   "models/plglb.glb",
+   "textures/anime/M_association.webp",
+   "models/nnthglb.glb",
+   "models/h3-detail.glb",
+   "models/gateglb.glb",
+   "audio/sfx-win.mp3",
+   "textures/anime/M_flf.webp",
+   "textures/road-mask.png",
+   "textures/giaykhenimg.jpg",
+   "textures/pk-title.webp",
+   "textures/pk-kick.webp",
+   "audio/lien-hiep-thanh-nien.mp3",
+   "textures/anime/F_youth.webp",
+   "models/chglb.glb",
+   "textures/rdtileh.jpg",
+   "models/thermosglb.glb",
+   "textures/logoalpha.png",
+   "textures/asphalt-rough.jpg",
+   "audio/doan-ca.mp3",
+   "audio/dai-hoc-dong-thap.mp3",
+   "textures/office-sign.png",
+   "audio/hoi-sinh-vien.mp3",
+   "models/h3.glb",
+   "textures/anime/F_association.webp",
+   "models/bikeglb.glb",
+   "textures/pk-star.webp",
+   "models/anime.glb",
+   "textures/rdasphalt.jpg",
+   "models/a1glb.glb",
+   "textures/logoyouthdthu.png",
+   "textures/interior-picture.jpg",
+   "textures/nk-logo.webp",
+   "textures/road-pbr.jpg",
+   "textures/book-facade.jpg",
+   "textures/logoyouth.jpg",
+   "models/dthu-garden-a.glb",
+   "textures/anime/F_school.webp",
+   "audio/pk-bgm.mp3"
+  ]
+ },
+ "js/map-modal.js": {
+  "bytes": 3253,
+  "hash": "1126fd68d14eddec2a9ae5abd708dcf96f58e37cc60130d059229ddb6a662faf",
+  "lines": 23,
+  "imports": [],
+  "exports": [],
+  "functions": [
+   "animateMap",
+   "update"
+  ],
+  "assets": []
+ },
+ "js/north-court.js": {
+  "bytes": 8840,
+  "hash": "0252d9809ab12ac65bbcab89468e6387677d5a20c9353ca1641373b4dd026caf",
+  "lines": 192,
+  "imports": [
+   "three",
+   "./court-craft.js"
+  ],
+  "exports": [
+   "northCourt"
+  ],
+  "functions": [
+   "swept",
+   "fascia",
+   "northCourt",
+   "dining"
+  ],
+  "assets": []
+ },
+ "js/parking.js": {
+  "bytes": 2655,
+  "hash": "53e0f6ca7fa049167bb2bd0a9d0520a6f7c18c8e2b3dc3ec7382198d66b6d060",
+  "lines": 51,
+  "imports": [
+   "./north-court.js",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "parkingAreas"
+  ],
+  "functions": [
+   "parkingAreas"
+  ],
+  "assets": []
+ },
+ "js/paving-data.js": {
+  "bytes": 105638,
+  "hash": "33e5bccb8fd2adebad9f76ad73a79ac235a338a3b9d79d10f0f1fa0896808f41",
+  "lines": 6,
+  "imports": [],
+  "exports": [
+   "asphalt",
+   "sidewalk",
+   "court",
+   "outer",
+   "islands"
+  ],
+  "functions": [],
+  "assets": []
+ },
+ "js/paving.js": {
+  "bytes": 16975,
+  "hash": "a6608293f2acb2d4d6ac39def8195896ca1f7f15e74f76deb36aa65701307090",
+  "lines": 331,
+  "imports": [
+   "./paving-data.js",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "buildPaving"
+  ],
+  "functions": [
+   "buildPaving",
+   "batch",
+   "tex",
+   "surface",
+   "spot",
+   "junction",
+   "drawPlan"
+  ],
+  "assets": []
+ },
+ "js/phone.js": {
+  "bytes": 8558,
+  "hash": "7e2af6e119a03913e2079557098c0fc5979feab06465a76f8cdf81af150e2001",
+  "lines": 21,
+  "imports": [],
+  "exports": [],
+  "functions": [
+   "engine",
+   "stopPreview",
+   "home",
+   "frame",
+   "db",
+   "save",
+   "list",
+   "gallery",
+   "capture",
+   "close",
+   "navigate"
+  ],
+  "assets": [
+   "media/huong-dan.mp4"
+  ]
+ },
+ "js/postmarks.js": {
+  "bytes": 10387,
+  "hash": "7358c68774c402ce5574176ac9eb4a52c8d2be8505c4e902a38b1367a1fe8b52",
+  "lines": 192,
+  "imports": [
+   "./campus-cat.js",
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "stops",
+   "emblem",
+   "placePresses"
+  ],
+  "functions": [
+   "emblem",
+   "panel",
+   "kiosk",
+   "add",
+   "badge",
+   "swallows",
+   "v",
+   "placePresses"
+  ],
+  "assets": [
+   "anh/kv-h3.jpg",
+   "anh/h2.jpg",
+   "anh/futsal.jpg",
+   "anh/gate.jpg"
+  ]
+ },
+ "js/promenade.js": {
+  "bytes": 6501,
+  "hash": "d1a6b788cd2157fb827d6492749a7d05bb808e4232240983c89d468d6428d7fa",
+  "lines": 137,
+  "imports": [
+   "three"
+  ],
+  "exports": [
+   "prepareRoute",
+   "sportsEntrance",
+   "registerB1",
+   "moveEntry"
+  ],
+  "functions": [
+   "prepareRoute",
+   "hideEventBanner",
+   "sportsEntrance",
+   "registerB1",
+   "rect",
+   "moveEntry",
+   "sportsDoors",
+   "part"
+  ],
+  "assets": []
+ },
+ "js/riverbank.js": {
+  "bytes": 4669,
+  "hash": "d5652871126d94fada74fc8aa5b2645ff0ff41027c846b3b57f41ff5edfa2b4e",
+  "lines": 98,
+  "imports": [
+   "three",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "inRiver",
+   "buildRiverbank"
+  ],
+  "functions": [
+   "inRiver",
+   "buildRiverbank",
+   "wire",
+   "mast"
+  ],
+  "assets": []
+ },
+ "js/row-b-art.js": {
+  "bytes": 14781,
+  "hash": "f43aa02d940a38fbd098891cd2923d1fa2461c5d7a0819693a07d027c231ebe0",
+  "lines": 240,
+  "imports": [
+   "./vietnamese.js",
+   "three"
+  ],
+  "exports": [
+   "makeGraphics"
+  ],
+  "functions": [
+   "makeGraphics",
+   "artwork",
+   "rect",
+   "fill",
+   "text",
+   "grad",
+   "circle",
+   "poly",
+   "mark",
+   "stripe",
+   "tower"
+  ],
+  "assets": []
+ },
+ "js/row-b.js": {
+  "bytes": 36783,
+  "hash": "bfdedc46dd9e91768b108d7327b74fccb9d2f5c479a71dad25951698644f8577",
+  "lines": 755,
+  "imports": [
+   "./b-details.js",
+   "three",
+   "three/addons/utils/BufferGeometryUtils.js",
+   "./garden-utils.js",
+   "./futsal-walk.js",
+   "./row-b-art.js"
+  ],
+  "exports": [
+   "buildRowB"
+  ],
+  "functions": [
+   "buildRowB",
+   "origin",
+   "kit",
+   "print",
+   "pot",
+   "end",
+   "wing",
+   "umbrella",
+   "scooter",
+   "barrier",
+   "stools",
+   "shelf",
+   "shelter"
+  ],
+  "assets": []
+ },
+ "js/school-buildings.js": {
+  "bytes": 23787,
+  "hash": "857f21e9a4a728846af2f343d1164b4f9a0ccf476e903e4d567651d4f97b1a50",
+  "lines": 533,
+  "imports": [
+   "./vietnamese.js",
+   "three",
+   "./garden-utils.js"
+  ],
+  "exports": [
+   "courtFloor",
+   "goals",
+   "frontage",
+   "cloister"
+  ],
+  "functions": [
+   "mesh",
+   "plate",
+   "label",
+   "emblem",
+   "sheets",
+   "roof",
+   "courtFloor",
+   "goals",
+   "stairs",
+   "games",
+   "sports",
+   "railing",
+   "pane",
+   "sideWing",
+   "lobby",
+   "frontage",
+   "gardenWing",
+   "cloister",
+   "group",
+   "disc"
+  ],
+  "assets": []
+ },
+ "js/vietnamese.js": {
+  "bytes": 1698,
+  "hash": "50bce6d7d5f02d9e084352722b47fd77e8a265e54b437e6d50c644167783ae0e",
+  "lines": 30,
+  "imports": [],
+  "exports": [
+   "family",
+   "loadVietnamese",
+   "signText"
+  ],
+  "functions": [
+   "loadVietnamese",
+   "signText"
+  ],
+  "assets": []
+ },
+ "media/huong-dan.mp4": {
+  "bytes": 5984624,
+  "hash": "891ebbbb6c622ddff7fce22a99056ebaa611ca9a93fd5950cf740486e22b0db4"
+ },
+ "models/a1glb.glb": {
+  "bytes": 235764,
+  "hash": "6e833a3d67781840764432cdbbba0aad3f297fc9605b99a645696db479284e07",
+  "nodes": 1,
+  "names": [
+   "A1Tower"
+  ],
+  "materials": [
+   "Floor",
+   "Cream",
+   "White",
+   "Dark",
+   "GlassD",
+   "GlassM",
+   "GlassL"
+  ],
+  "meshes": 1,
+  "tris": 10808,
+  "images": 0
+ },
+ "models/anime.glb": {
+  "bytes": 4731684,
+  "hash": "5d03ba89dd80d653dce328ab8191524ba39a9a0bc87b1d507dd5d443b16488be",
+  "nodes": 80,
+  "names": [
+   "M_hips",
+   "M_rig",
+   "M_spine",
+   "M_chest",
+   "M_neck",
+   "M_head",
+   "M_shoulderL",
+   "M_upperArmL",
+   "M_lowerArmL",
+   "M_handL",
+   "M_shoulderR",
+   "M_upperArmR",
+   "M_lowerArmR",
+   "M_handR",
+   "M_upperLegL",
+   "M_lowerLegL",
+   "M_footL",
+   "M_toesL",
+   "M_upperLegR",
+   "M_lowerLegR",
+   "M_footR",
+   "M_toesR",
+   "M_body0",
+   "M_cloth0",
+   "M_lanyard0",
+   "M_tie0",
+   "M_jacket0",
+   "M_hair0_a",
+   "M_hair0_b",
+   "M_hair0_c",
+   "M_mid_a",
+   "M_mid_b",
+   "M_mid_c",
+   "M_far_a",
+   "M_far_b",
+   "M_far_c",
+   "F_hips",
+   "F_rig",
+   "F_spine",
+   "F_chest",
+   "F_neck",
+   "F_head",
+   "F_shoulderL",
+   "F_upperArmL",
+   "F_lowerArmL",
+   "F_handL",
+   "F_shoulderR",
+   "F_upperArmR",
+   "F_lowerArmR",
+   "F_handR",
+   "F_upperLegL",
+   "F_lowerLegL",
+   "F_footL",
+   "F_toesL",
+   "F_upperLegR",
+   "F_lowerLegR",
+   "F_footR",
+   "F_toesR",
+   "F_skirtF",
+   "F_skirtB",
+   "F_skirtL",
+   "F_skirtR",
+   "F_hair1",
+   "F_hair2",
+   "F_hair3",
+   "F_hair4",
+   "F_body0",
+   "F_cloth0",
+   "F_lanyard0",
+   "F_tie0",
+   "F_jacket0",
+   "F_hair0_a",
+   "F_hair0_b",
+   "F_hair0_c",
+   "F_mid_a",
+   "F_mid_b",
+   "F_mid_c",
+   "F_far_a",
+   "F_far_b",
+   "F_far_c"
+  ],
+  "materials": [
+   "M_skin",
+   "M_eye",
+   "M_cloth",
+   "M_hair",
+   "M_jacket",
+   "M_mid",
+   "F_skin",
+   "F_eye",
+   "F_cloth",
+   "F_hair",
+   "F_jacket",
+   "F_mid"
+  ],
+  "meshes": 28,
+  "tris": 92718,
+  "images": 12
+ },
+ "models/b1glb.glb": {
+  "bytes": 361616,
+  "hash": "911a43e0585e0fe1fefee95f76d4f263f446c448cd0dfeaf91f5c2bba8cbf585",
+  "nodes": 16,
+  "names": [
+   "B1_1",
+   "B1_2",
+   "B1_3",
+   "B1_4",
+   "B1_5",
+   "B1_6",
+   "B1_7",
+   "B1_8",
+   "B1_9",
+   "B1_10",
+   "B1_11",
+   "B1_12",
+   "B1_13",
+   "B1_14",
+   "B1_15",
+   "B1"
+  ],
+  "materials": [
+   "Tile",
+   "Cream",
+   "White",
+   "Plaster",
+   "Trim",
+   "Door",
+   "Glass",
+   "Roof",
+   "SignBand",
+   "SignB1",
+   "Frame",
+   "Billboard",
+   "BrickRed",
+   "Dark",
+   "GreenTin"
+  ],
+  "meshes": 15,
+  "tris": 3502,
+  "images": 5
+ },
+ "models/baloglb.glb": {
+  "bytes": 1600868,
+  "hash": "afad466202710689224c752de22b655904b2dff547aba39bb3e168516af54415",
+  "nodes": 48,
+  "names": [
+   "backpack_red_motto",
+   "Backpack_Original_DThU_Logo",
+   "backpack_university_wordmark",
+   "backpack_small_contact_print",
+   "Backpack_Branding",
+   "padded_rear_panel_-1",
+   "padded_shoulder_strap_-1",
+   "adjustable_webbing_-1",
+   "lower_strap_anchor_-1",
+   "mesh_8",
+   "mesh_9",
+   "mesh_10",
+   "mesh_11",
+   "mesh_12",
+   "strap_adjuster_-1",
+   "padded_rear_panel_1",
+   "padded_shoulder_strap_1",
+   "adjustable_webbing_1",
+   "lower_strap_anchor_1",
+   "mesh_17",
+   "mesh_18",
+   "mesh_19",
+   "mesh_20",
+   "mesh_21",
+   "strap_adjuster_1",
+   "Backpack_Shoulder_Straps",
+   "backpack_main_rounded_shell",
+   "blue_front_compartment",
+   "white_upper_front_panel",
+   "reinforced_black_bottom",
+   "front_black_piping",
+   "white_blue_panel_seam",
+   "main_zipper_track",
+   "vertical_front_zipper",
+   "front_zipper_pull",
+   "zipper_pull_eye",
+   "main_zipper_teeth",
+   "top_carry_handle",
+   "blue_side_pocket_-1",
+   "side_pocket_opening_-1",
+   "side_pocket_top_seam",
+   "blue_side_pocket_1",
+   "side_pocket_opening_1",
+   "side_pocket_top_seam_1",
+   "Backpack_Attach_Back",
+   "Backpack_DThU",
+   "DThU_Backpack_and_Thermos",
+   "AuxScene"
+  ],
+  "materials": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "meshes": 40,
+  "tris": 21226,
+  "images": 5
+ },
+ "models/bikeglb.glb": {
+  "bytes": 876740,
+  "hash": "79f192b6c241f70135522524e1cd3f48e1745e43e3dc0b8314804e68cd2271e2",
+  "nodes": 13,
+  "names": [
+   "B_axisBot",
+   "B_axisTop",
+   "B_crank",
+   "B_fork",
+   "B_frame",
+   "B_gripL",
+   "B_gripR",
+   "B_pedalL",
+   "B_pedalR",
+   "B_seat",
+   "B_stand",
+   "B_wheelF",
+   "B_wheelR"
+  ],
+  "materials": [
+   "Dark",
+   "Chrome",
+   "Blue",
+   "Grip",
+   "DecalBasket",
+   "Paint",
+   "Saddle",
+   "Reflector",
+   "Plastic",
+   "DecalGuard",
+   "DecalFrame",
+   "Rubber",
+   "Alu"
+  ],
+  "meshes": 8,
+  "tris": 11906,
+  "images": 3
+ },
+ "models/cardglb.glb": {
+  "bytes": 383308,
+  "hash": "fd953e78531117c86b0f410f034d69407dea795b1e56e79f356cacbd278af231",
+  "nodes": 6,
+  "names": [
+   "Rounded_PVC_Card_Edge",
+   "Card_Front_No_0310",
+   "Card_Back_Usage_Rules",
+   "Card_Attach_Hand",
+   "DThU_Parking_Card_No_0310",
+   "AuxScene"
+  ],
+  "materials": [
+   "",
+   "",
+   ""
+  ],
+  "meshes": 3,
+  "tris": 1472,
+  "images": 2
+ },
+ "models/chglb.glb": {
+  "bytes": 916528,
+  "hash": "9d06d7b1a4ed50958f6c544668973f5771693e385fc45c9f9e43283b87e1fbf2",
+  "nodes": 28,
+  "names": [
+   "F_armL",
+   "F_armLlong",
+   "F_armR",
+   "F_armRlong",
+   "F_bag",
+   "F_lanyard",
+   "F_legL",
+   "F_legR",
+   "F_lod",
+   "F_logoDThU",
+   "F_logoFLF",
+   "F_logoL",
+   "F_logoR",
+   "F_torso",
+   "M_armL",
+   "M_armLlong",
+   "M_armR",
+   "M_armRlong",
+   "M_bag",
+   "M_lanyard",
+   "M_legL",
+   "M_legR",
+   "M_lod",
+   "M_logoDThU",
+   "M_logoFLF",
+   "M_logoL",
+   "M_logoR",
+   "M_torso"
+  ],
+  "materials": [
+   "SleeveMain",
+   "Cuff",
+   "Skin",
+   "Bag",
+   "Lanyard",
+   "Card",
+   "Buckle",
+   "Shoe",
+   "Sole",
+   "Shirt",
+   "Side",
+   "Skirt",
+   "Belt",
+   "Collar",
+   "Placket",
+   "Button",
+   "Eye",
+   "Iris",
+   "Hair",
+   "Lip",
+   "LogoDThU",
+   "LogoFLF",
+   "Pants"
+  ],
+  "meshes": 24,
+  "tris": 33812,
+  "images": 2
+ },
+ "models/dthu-garden-a.glb": {
+  "bytes": 3199832,
+  "hash": "f4dc551514e010b42013d9b9223b1ab2a71f6dd5682d397343e221bd13340c5c",
+  "nodes": 222,
+  "names": [
+   "Garden_Grass_Surface",
+   "Square_Plaza_Base",
+   "Plaza_Tiles",
+   "Dark_Gravel_Path_Bed",
+   "Entry_Rectangular_Stone",
+   "Entry_Rectangular_Stone_1",
+   "Entry_Rectangular_Stone_2",
+   "Entry_Rectangular_Stone_3",
+   "Entry_Rectangular_Stone_4",
+   "Entry_Rectangular_Stone_5",
+   "Entry_Rectangular_Stone_6",
+   "Entry_Rectangular_Stone_7",
+   "Entry_Rectangular_Stone_8",
+   "Entry_Rectangular_Stone_9",
+   "Entry_Rectangular_Stone_10",
+   "Entry_Rectangular_Stone_11",
+   "Entry_Rectangular_Stone_12",
+   "Entry_Rectangular_Stone_13",
+   "Entry_Rectangular_Stone_14",
+   "Entry_Rectangular_Stone_15",
+   "Entry_Rectangular_Stone_16",
+   "Entry_Rectangular_Stone_17",
+   "Entry_Rectangular_Stone_18",
+   "Entry_Rectangular_Stone_19",
+   "Entry_Rectangular_Stone_20",
+   "Entry_Rectangular_Stone_21",
+   "Entry_Rectangular_Stone_22",
+   "Entry_Rectangular_Stone_23",
+   "Entry_Rectangular_Stone_24",
+   "Entry_Rectangular_Stone_25",
+   "Entry_Rectangular_Stone_26",
+   "Entry_Rectangular_Stone_27",
+   "Entry_Rectangular_Stone_28",
+   "Entry_Rectangular_Stone_29",
+   "Entry_Rectangular_Stone_30",
+   "Entry_Rectangular_Stone_31",
+   "Entry_Rectangular_Stone_32",
+   "Entry_Rectangular_Stone_33",
+   "Entry_Rectangular_Stone_34",
+   "Entry_Rectangular_Stone_35",
+   "Entry_Rectangular_Stone_36",
+   "Entry_Rectangular_Stone_37",
+   "Entry_Rectangular_Stone_38",
+   "Entry_Rectangular_Stone_39",
+   "Entry_Rectangular_Stone_40",
+   "Entry_Rectangular_Stone_41",
+   "Entry_Rectangular_Stone_42",
+   "Entry_Rectangular_Stone_43",
+   "Entry_Rectangular_Stone_44",
+   "Plaza_And_Entry_Path",
+   "Low_Plaza_Hedges",
+   "Planter_Bowl",
+   "Planter_Inner",
+   "Lotus_Stem",
+   "Lotus_Leaf",
+   "Lotus_Stem_1",
+   "Lotus_Leaf_1",
+   "Lotus_Stem_2",
+   "Lotus_Leaf_2",
+   "Lotus_Stem_3",
+   "Lotus_Leaf_3",
+   "Lotus_Stem_4",
+   "Lotus_Leaf_4",
+   "Lotus_Stem_5",
+   "Lotus_Leaf_5",
+   "Lotus_Stem_6",
+   "Lotus_Leaf_6",
+   "Lotus_Flower_Center",
+   "Lotus_Flower_Center_1",
+   "Pink_Lotus_Flowers",
+   "Lotus_Planter",
+   "Planter_Bowl_1",
+   "Planter_Inner_1",
+   "Potted_Shrub",
+   "Stone_Flower_Planter",
+   "Planter_Bowl_2",
+   "Planter_Inner_2",
+   "Potted_Shrub_1",
+   "Stone_Flower_Planter_1",
+   "Planter_Bowl_3",
+   "Planter_Inner_3",
+   "Potted_Shrub_2",
+   "Stone_Flower_Planter_2",
+   "Planter_Bowl_4",
+   "Planter_Inner_4",
+   "Potted_Shrub_3",
+   "Stone_Flower_Planter_3",
+   "Lamp_Post",
+   "Lamp_Arm",
+   "White_Glass_Globe",
+   "Lamp_Arm_1",
+   "White_Glass_Globe_1",
+   "Lamp_Arm_2",
+   "White_Glass_Globe_2",
+   "Three_Globe_Garden_Lamp",
+   "Low_Planting_And_Planters",
+   "Palm_Trunk",
+   "Merged_Palm_Fronds",
+   "Palm_Tree",
+   "Palm_Trunk_1",
+   "Merged_Palm_Fronds_1",
+   "Palm_Tree_1",
+   "Palm_Trunk_2",
+   "Merged_Palm_Fronds_2",
+   "Palm_Tree_2",
+   "Palm_Trunk_3",
+   "Merged_Palm_Fronds_3",
+   "Palm_Tree_3",
+   "Palm_Trunk_4",
+   "Merged_Palm_Fronds_4",
+   "Palm_Tree_4",
+   "Palm_Trunk_5",
+   "Merged_Palm_Fronds_5",
+   "Palm_Tree_5",
+   "Palm_Trunk_6",
+   "Merged_Palm_Fronds_6",
+   "Palm_Tree_6",
+   "Palm_Trunk_7",
+   "Merged_Palm_Fronds_7",
+   "Palm_Tree_7",
+   "Palm_Trunk_8",
+   "Merged_Palm_Fronds_8",
+   "Palm_Tree_8",
+   "Palm_Trunk_9",
+   "Merged_Palm_Fronds_9",
+   "Palm_Tree_9",
+   "Palm_Trunk_10",
+   "Merged_Palm_Fronds_10",
+   "Palm_Tree_10",
+   "Palm_Trunk_11",
+   "Merged_Palm_Fronds_11",
+   "Palm_Tree_11",
+   "Palm_Trunk_12",
+   "Merged_Palm_Fronds_12",
+   "Palm_Tree_12",
+   "Palm_Trunk_13",
+   "Merged_Palm_Fronds_13",
+   "Palm_Tree_13",
+   "Palm_Trunk_14",
+   "Merged_Palm_Fronds_14",
+   "Palm_Tree_14",
+   "Shade_Trunk",
+   "Whitewashed_Trunk_Base",
+   "Tree_Branch",
+   "Tree_Branch_1",
+   "Tree_Branch_2",
+   "Shade_Canopy",
+   "Shade_Tree",
+   "Shade_Trunk_1",
+   "Whitewashed_Trunk_Base_1",
+   "Tree_Branch_3",
+   "Tree_Branch_4",
+   "Tree_Branch_5",
+   "Shade_Canopy_1",
+   "Shade_Tree_1",
+   "Shade_Trunk_2",
+   "Whitewashed_Trunk_Base_2",
+   "Tree_Branch_6",
+   "Tree_Branch_7",
+   "Tree_Branch_8",
+   "Shade_Canopy_2",
+   "Shade_Tree_2",
+   "Tall_Palms_And_Shade_Trees",
+   "Sculpture_Base",
+   "Sculpture_Column",
+   "Figure_Torso",
+   "Figure_Head",
+   "Raised_Arm",
+   "Raised_Arm_1",
+   "Instrument_Reference",
+   "Wing_Motif",
+   "Wing_Motif_1",
+   "Decorative_Red_Sculpture_Estimated",
+   "Abstract_Base",
+   "Abstract_Sweep",
+   "Open_Frame",
+   "Abstract_Crown",
+   "Abstract_Red_Sculpture_Estimated",
+   "Pale_Plinth",
+   "Seat",
+   "Seated_Torso",
+   "Seated_Head",
+   "Seated_Leg",
+   "Seated_Arm",
+   "Seated_Leg_1",
+   "Seated_Arm_1",
+   "Pale_Seated_Sculpture_Estimated",
+   "Reference_Sculptures",
+   "Garden_Environment",
+   "Red_Brick_Circular_Basin",
+   "Basin_Thin_Rim",
+   "Shallow_Turquoise_Basin",
+   "Short_Center_Support",
+   "Stone_Blue_Globe",
+   "Raised_Continent_Geometry",
+   "Letter_00_D",
+   "Letter_01_O",
+   "Letter_02_N",
+   "Letter_03_G",
+   "Letter_05_T",
+   "Letter_06_H",
+   "Letter_07_A",
+   "Letter_08_P",
+   "Letter_10_U",
+   "Letter_11_N",
+   "Letter_12_I",
+   "Letter_13_V",
+   "Letter_14_E",
+   "Letter_15_R",
+   "Letter_16_S",
+   "Letter_17_I",
+   "Letter_18_T",
+   "Letter_19_Y",
+   "Gold_DONG_THAP_UNIVERSITY",
+   "Globe_Ground_Anchor",
+   "DThU_Globe_Monument",
+   "Natural_Rough_Stone_Body",
+   "Polished_Charcoal_Face",
+   "Mission_Vietnamese_English_Three_Bullets",
+   "Stele_Ground_Anchor",
+   "Mission_Stele",
+   "Garden_Opposite_Building_A"
+  ],
+  "materials": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "meshes": 184,
+  "tris": 90774,
+  "images": 7
+ },
+ "models/gateglb.glb": {
+  "bytes": 2660420,
+  "hash": "66c954148ab85f677dd1298a662d6dcb180ff3ca5adb925ed1f3f38e34bb1673",
+  "nodes": 1,
+  "names": [
+   "GateA"
+  ],
+  "materials": [
+   "Curb",
+   "Blue",
+   "DeepBlue",
+   "White",
+   "Logo",
+   "Steel",
+   "Gold",
+   "Glass",
+   "Dark",
+   "Black",
+   "Rock",
+   "StoneFaceL",
+   "StoneFaceR",
+   "Pot",
+   "Leaf",
+   "Paint"
+  ],
+  "meshes": 1,
+  "tris": 30906,
+  "images": 4
+ },
+ "models/h3-detail.glb": {
+  "bytes": 960340,
+  "hash": "3b36216e334e02381d9cd8498329cd0e4976578ead988761f8003739bc691a4e",
+  "nodes": 4,
+  "names": [
+   "H3_Drip_Front",
+   "H3_Drip_Wing",
+   "H3_Drip_East",
+   "H3_Drip_Rear"
+  ],
+  "materials": [
+   "H3_PowderCoat"
+  ],
+  "meshes": 4,
+  "tris": 17424,
+  "images": 0
+ },
+ "models/h3.glb": {
+  "bytes": 16209928,
+  "hash": "c6d3553d5941cedc30f76b1bfbb471bcea6fa077a5e065fc40066025ae15d8f4",
+  "nodes": 6,
+  "names": [
+   "H3_Entry",
+   "H3_LOD0",
+   "H3_LOD1",
+   "H3_LOD2",
+   "H3_Sign",
+   "H3_Wing"
+  ],
+  "materials": [
+   "H3_Canopy",
+   "H3_Facade",
+   "H3_Glass",
+   "H3_Granite",
+   "H3_Graphics",
+   "H3_Terrace",
+   "H3_Trim",
+   "H3_Windows"
+  ],
+  "meshes": 6,
+  "tris": 172280,
+  "images": 14
+ },
+ "models/nnthglb.glb": {
+  "bytes": 2396180,
+  "hash": "eecb45742f9791ae4faa7db2501815c0f4727363c4e35f19c6dcda8f4476daff",
+  "nodes": 123,
+  "names": [
+   "FLiC_Dong_Thap_Center",
+   "FLiC_building",
+   "Foundation",
+   "Rear_wall",
+   "Left_end_wall",
+   "Right_end_wall",
+   "Front_header",
+   "Interior_shadow",
+   "Front_pier_0",
+   "Front_pier_1",
+   "Front_pier_2",
+   "Front_pier_3",
+   "Front_pier_4",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "Rear_ventilation_bricks",
+   "FLiC_storefront",
+   "Bay_1",
+   "Green_glazing",
+   "Aluminium_mullion",
+   "Aluminium_mullion",
+   "Aluminium_mullion",
+   "Aluminium_rail",
+   "Aluminium_rail",
+   "Folding_grille_L",
+   "Scissor_lattice",
+   "Folding_grille_R",
+   "Scissor_lattice",
+   "Door_pull",
+   "Bay_2",
+   "Green_glazing",
+   "Aluminium_mullion",
+   "Aluminium_mullion",
+   "Aluminium_mullion",
+   "Aluminium_rail",
+   "Aluminium_rail",
+   "Folding_grille_L",
+   "Scissor_lattice",
+   "Folding_grille_R",
+   "Scissor_lattice",
+   "Door_pull",
+   "Bay_3",
+   "Green_glazing",
+   "Aluminium_mullion",
+   "Aluminium_mullion",
+   "Aluminium_mullion",
+   "Aluminium_rail",
+   "Aluminium_rail",
+   "Folding_grille_L",
+   "Scissor_lattice",
+   "Folding_grille_R",
+   "Scissor_lattice",
+   "Door_pull",
+   "Bay_4",
+   "Green_glazing",
+   "Aluminium_mullion",
+   "Aluminium_mullion",
+   "Aluminium_mullion",
+   "Aluminium_rail",
+   "Aluminium_rail",
+   "Folding_grille_L",
+   "Scissor_lattice",
+   "Folding_grille_R",
+   "Scissor_lattice",
+   "Door_pull",
+   "FLiC_signage",
+   "Main_blue_fascia",
+   "Artwork_blue",
+   "Artwork_logoFlic",
+   "HSK_fascia",
+   "Artwork_green",
+   "Canopy_soffit",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "Artwork_stars",
+   "Artwork_vstepWall",
+   "Artwork_metal",
+   "Artwork_hsk",
+   "Artwork_ielts",
+   "Artwork_hanging",
+   "FLiC_standees",
+   "Stand_languageStand",
+   "Printed_board",
+   "Artwork_languageStand",
+   "Aluminium_supports",
+   "Stand_itStand",
+   "Printed_board",
+   "Artwork_itStand",
+   "Aluminium_supports",
+   "Stand_vstepStand",
+   "Printed_board",
+   "Artwork_vstepStand",
+   "Aluminium_supports",
+   "FLiC_roof",
+   "Shallow_corrugated_roof",
+   "Roof_corrugations",
+   "Rear_fascia",
+   "FLiC_murals",
+   "Mural_left_end",
+   "Official_DThU_logo_decal",
+   "Mural_back_left",
+   "Mural_back_right",
+   "FLiC_utilities",
+   "Rear_air_conditioner",
+   "",
+   "Rear_air_conditioner",
+   ""
+  ],
+  "materials": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "meshes": 100,
+  "tris": 1656,
+  "images": 16
+ },
+ "models/plglb.glb": {
+  "bytes": 2833648,
+  "hash": "0210cc9fb45376fce1c4f34044bda5e53c04fb8f0dd6b55ec82282b869257200",
+  "nodes": 23,
+  "names": [
+   "PF_armL",
+   "PF_armR",
+   "PF_face",
+   "PF_legL",
+   "PF_legR",
+   "PF_lod",
+   "PF_logoDThU",
+   "PF_logoFLF",
+   "PF_logoL",
+   "PF_logoR",
+   "PF_skirt",
+   "PF_torso",
+   "PM_armL",
+   "PM_armR",
+   "PM_face",
+   "PM_legL",
+   "PM_legR",
+   "PM_lod",
+   "PM_logoDThU",
+   "PM_logoFLF",
+   "PM_logoL",
+   "PM_logoR",
+   "PM_torso"
+  ],
+  "materials": [
+   "SleeveMain",
+   "Cuff",
+   "P_Da_Nu",
+   "P_Mong_Hong_tu_nhien",
+   "PF_faceTex",
+   "Sole",
+   "Shoe",
+   "P_Chi_may_mau_than",
+   "Shirt",
+   "P_Tai_Nu",
+   "Collar",
+   "Placket",
+   "P_Nut_ao_Trang_nga",
+   "P_Vai_may_vay_xep_ly",
+   "PF_hair",
+   "P_logoDThU",
+   "PF_logoRing",
+   "P_logoFLF",
+   "P_Da_Nam",
+   "PM_faceTex",
+   "P_Vai_may_quan_tay",
+   "P_Tai_Nam",
+   "P_That_lung_Da_den",
+   "P_Khoa_Kim_loai_xuoc",
+   "PM_hair",
+   "PM_logoRing"
+  ],
+  "meshes": 19,
+  "tris": 140535,
+  "images": 4
+ },
+ "models/promenade.glb": {
+  "bytes": 5209048,
+  "hash": "93b33b00eba5ffb4b6a64ac69617f5655cca7f10b7ecb403fcf7f20244a69d56",
+  "nodes": 7,
+  "names": [
+   "B1New",
+   "Basin",
+   "Dolphins",
+   "GateSlide",
+   "Guard",
+   "Lot3",
+   "Sports"
+  ],
+  "materials": [
+   "FB_Facade",
+   "FB_Trim",
+   "FB_Graphics",
+   "FB_Brick",
+   "FB_Roof"
+  ],
+  "meshes": 7,
+  "tris": 42626,
+  "images": 5
+ },
+ "models/sanbongglb.glb": {
+  "bytes": 3687668,
+  "hash": "061b232f8abfdd94828f89f493743fba1ed977fe4e1fcb297a7eead56337e6ff",
+  "nodes": 18,
+  "names": [
+   "Galvanised steel",
+   "Artwork banner",
+   "White markings",
+   "White concrete",
+   "University lettering",
+   "Blue seats",
+   "Dugout polycarbonate",
+   "Artwork festival",
+   "Grass B",
+   "Grass A",
+   "Artwork logos",
+   "Roof",
+   "Turquoise risers",
+   "Yellow bench",
+   "Dark frame",
+   "Artwork poster",
+   "Rear office glazing",
+   "San_Bong_DTHU"
+  ],
+  "materials": [
+   "Galvanised steel",
+   "Artwork banner",
+   "White markings",
+   "White concrete",
+   "University lettering",
+   "Blue seats",
+   "Dugout polycarbonate",
+   "Artwork festival",
+   "Grass B",
+   "Grass A",
+   "Artwork logos",
+   "Roof",
+   "Turquoise risers",
+   "Yellow bench",
+   "Dark frame",
+   "Artwork poster",
+   "Rear office glazing"
+  ],
+  "meshes": 17,
+  "tris": 34822,
+  "images": 4
+ },
+ "models/thermosglb.glb": {
+  "bytes": 494764,
+  "hash": "e56d7846361706fed0bef8c1909ce3ad89e44716d724478f51468e71bd4ca4fa",
+  "nodes": 20,
+  "names": [
+   "thermos_vertical_university_name",
+   "Thermos_Original_DThU_Logo",
+   "Together_for_the_future_landmark_print",
+   "Thermos_Branding",
+   "plain_white_screw_cap",
+   "cap_metal_lower_ring",
+   "cap_vietnamese_motto",
+   "cap_english_motto",
+   "Cap_Print",
+   "Thermos_Removable_Cap",
+   "white_cylindrical_body",
+   "stainless_bottom_ring",
+   "brushed_bottom_disc",
+   "dark_neck_gasket",
+   "mouth_stainless_rim",
+   "mouth_inner_shadow",
+   "Thermos_Attach_Hand",
+   "Thermos_DThU",
+   "DThU_Backpack_and_Thermos",
+   "AuxScene"
+  ],
+  "materials": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "meshes": 13,
+  "tris": 9600,
+  "images": 5
+ },
+ "quyen-rieng-tu.html": {
+  "bytes": 4323,
+  "hash": "c78a9f4f631bdfcc117a3b80fcebc5e6f6e4b2c7b8d5791388986969facafba4",
+  "lines": 56,
+  "imports": [],
+  "exports": [],
+  "functions": [],
+  "assets": []
+ },
+ "san-trong/court.jpg": {
+  "bytes": 465141,
+  "hash": "fba09c784facae07788fd1e81a1af277d92266c899c7c2ed2c35d5e8cee4c009",
+  "resolution": [
+   1360,
+   850
+  ]
+ },
+ "source/KhatVong.blend": {
+  "bytes": 7207294,
+  "hash": "f5c00f0263c57d82a6398282369eb99f2aa38468ddcf6301a6763fca12417515"
+ },
+ "start.py": {
+  "bytes": 1368,
+  "hash": "28f87e9b0a91eef395563c7cf54536064ded24b127732d5fc25be879ea1e41cb"
+ },
+ "textures/anime/F_association.webp": {
+  "bytes": 73266,
+  "hash": "93aef43dee4025b1843e66bad04ea78bf241b57b4117a60c86d95a6cc7b46fcb",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/anime/F_flf.webp": {
+  "bytes": 58718,
+  "hash": "7527108f07d50ae3b13225db4a17b26cf87b1473f41f926249a7b6d7e1da04ef",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/anime/F_jacket.webp": {
+  "bytes": 45888,
+  "hash": "720b3852a3bf73c99680de3c9730c32597a3984eec84fce534ad0cba4d0309ad",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/anime/F_school.webp": {
+  "bytes": 51602,
+  "hash": "5377ca8712a662780419e148988ff8f3ad6a52455a2831802b8d64c8beb9ee6e",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/anime/F_youth.webp": {
+  "bytes": 83764,
+  "hash": "bc4cfe0210635fb3da227159b2399486a22dc545fd309d34ec21fcb61f474e8e",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/anime/M_association.webp": {
+  "bytes": 71074,
+  "hash": "7a39b32cee328d551955640d45dbe0b333d57c5e87dbdf98d62270744ba7f7cd",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/anime/M_flf.webp": {
+  "bytes": 57620,
+  "hash": "81d8cae01bd376b3afb83bec91ac2dec65dc5d23285286b0ae719cbac84bc84f",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/anime/M_jacket.webp": {
+  "bytes": 45286,
+  "hash": "d9805fda0664683680194a58c18d2c97758e27af4a36b990c5e91196db4a8f1a",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/anime/M_school.webp": {
+  "bytes": 50176,
+  "hash": "6af3f6107acfa5ec716d590328e06ffc83131fe248bec1d5044f9721f4c27edc",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/anime/M_youth.webp": {
+  "bytes": 82662,
+  "hash": "2349774e4c51498b6581cd56f9cc839fbbc3eb7f6379f98695a1ae20ea1f050e",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/asphalt-normal.jpg": {
+  "bytes": 724970,
+  "hash": "2e868f116e4fe1befcbd776a2a43831705a9c0e3c9c9da0fad1dd3b9116adf0e",
+  "resolution": [
+   2048,
+   2048
+  ]
+ },
+ "textures/asphalt-rough.jpg": {
+  "bytes": 83770,
+  "hash": "53b9a7f4d60d2e1eaf04707197b90abf958d3da40df00d672bda83948c7e3079",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/b-courtyard.jpg": {
+  "bytes": 153183,
+  "hash": "09be6dfb5ab64a3e57d6cc6c6359978e84a18e480abc8cb6a2ea740176618d7c",
+  "resolution": [
+   1320,
+   495
+  ]
+ },
+ "textures/b-finish.jpg": {
+  "bytes": 769975,
+  "hash": "01ec1c6a5da342605f201a38d797e416ec9245527bb5f0793fca16b44b22e553",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/b-light.jpg": {
+  "bytes": 1185197,
+  "hash": "b43a060e6e33a977ff8d3f8078b7a1c050f67e469d28ee668a57cbb0c18ee8b4",
+  "resolution": [
+   1920,
+   2880
+  ]
+ },
+ "textures/b-paver-nr.jpg": {
+  "bytes": 916435,
+  "hash": "ff993d45b91e08e46f2348ad16ca3df6dff6aeb93387581edb0c43d7e9540991",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/b-pavers.jpg": {
+  "bytes": 462870,
+  "hash": "1b2761703e83a2d43281eba9e7e5314e0c8841a09d4e1ebf2723d3915c1e787d",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/book-facade.jpg": {
+  "bytes": 327596,
+  "hash": "b968dd2f3c5083fa61fb6638f9a3f8856ce61dc0791a22356b5afb1ad2859746",
+  "resolution": [
+   1448,
+   1086
+  ]
+ },
+ "textures/campus/nx.jpg": {
+  "bytes": 86003,
+  "hash": "9351f49d91b727d1cf8718e7c0579fbdab88d9560b171e791d24ca1910f06c14",
+  "resolution": [
+   512,
+   512
+  ]
+ },
+ "textures/campus/ny.jpg": {
+  "bytes": 2294,
+  "hash": "12cf21535eb883bcdb3ac10c0c3d47044bce4bd4728c480623950caed18973ba",
+  "resolution": [
+   512,
+   512
+  ]
+ },
+ "textures/campus/nz.jpg": {
+  "bytes": 68655,
+  "hash": "227d3fe444e395d4a64e0de55705facc834064378899399ee0ebd33dbc221610",
+  "resolution": [
+   512,
+   512
+  ]
+ },
+ "textures/campus/px.jpg": {
+  "bytes": 69279,
+  "hash": "d93457e8272daf5595e339781cb6bd6c4d46f4c65b77c24531c793b809e4139e",
+  "resolution": [
+   512,
+   512
+  ]
+ },
+ "textures/campus/py.jpg": {
+  "bytes": 19844,
+  "hash": "288456e86399c69bb4f0cd88fadf38cb9350da48eeda2ba1577e11c6cfff0720",
+  "resolution": [
+   512,
+   512
+  ]
+ },
+ "textures/campus/pz.jpg": {
+  "bytes": 73740,
+  "hash": "f7df1a0258ce8a9073b32f9cf323504083c7c5ee2e80829dffbef04e8253a6d3",
+  "resolution": [
+   512,
+   512
+  ]
+ },
+ "textures/certtheluc.jpg": {
+  "bytes": 259442,
+  "hash": "c2f40fe356816ae2317088f943790adfa63e71302e763a76d6d4cb9082fb0cfe",
+  "resolution": [
+   2246,
+   1588
+  ]
+ },
+ "textures/cloud-cover.webp": {
+  "bytes": 59188,
+  "hash": "b7d55ad99153e9574537ede3c5eef4678df07c896b7f3be2bc55e26ea358e58c",
+  "resolution": [
+   256,
+   256
+  ]
+ },
+ "textures/dthu-logo.png": {
+  "bytes": 105598,
+  "hash": "f26b47b952da9529cf082ffc4a10e5606237fef81643096a3376cbb84d092f2a",
+  "resolution": [
+   512,
+   512
+  ]
+ },
+ "textures/giaykhenimg.jpg": {
+  "bytes": 523099,
+  "hash": "fd0c62f0705be4121f119ba01cbc141b70009eecec98d228d0a36a590dc9934d",
+  "resolution": [
+   2246,
+   1588
+  ]
+ },
+ "textures/interior-picture.jpg": {
+  "bytes": 197394,
+  "hash": "7f83bd01a06b46ef9103c1a9426aeba033b9d41b07b0f9777eb982718ea4979e",
+  "resolution": [
+   1600,
+   533
+  ]
+ },
+ "textures/loading-art.jpg": {
+  "bytes": 217663,
+  "hash": "bfaa539521841bbed8e0e54a6d5e380d1e6fe2e176f7af29bbd552eceff09243",
+  "resolution": [
+   1120,
+   630
+  ]
+ },
+ "textures/logoalpha.png": {
+  "bytes": 183661,
+  "hash": "4f646ece49516c390751a6c5973121b7403a7cefaf01039d2776a950e8f5dc65",
+  "resolution": [
+   768,
+   768
+  ]
+ },
+ "textures/logohsv.png": {
+  "bytes": 117703,
+  "hash": "088880f057305caaac44ffdd3d6be9762fecefcfa8d07fca72ffebdcfd11787e",
+  "resolution": [
+   1200,
+   1200
+  ]
+ },
+ "textures/logoyouth.jpg": {
+  "bytes": 24288,
+  "hash": "4bdbc3b14825e805593251f06815c492889d78b4df05d19ffb8522bf9271c774",
+  "resolution": [
+   636,
+   600
+  ]
+ },
+ "textures/logoyouthdthu.png": {
+  "bytes": 309828,
+  "hash": "f440681625b99f677a5911f1e9c6d426381e8a60a5502e36b918321cb3653cdb",
+  "resolution": [
+   1920,
+   1080
+  ]
+ },
+ "textures/nk-logo.webp": {
+  "bytes": 58190,
+  "hash": "599efbf0e864f1d5496df0db4b5e1770115579366e185a8ae4eaa7c886130d20",
+  "resolution": [
+   1100,
+   237
+  ]
+ },
+ "textures/office-sign.png": {
+  "bytes": 53752,
+  "hash": "a2446a856b800edaef7ca17ffd7e6da0d8e87004db80e24ea972c805b9b5f7ef",
+  "resolution": [
+   1600,
+   1086
+  ]
+ },
+ "textures/pk-btn-cert.webp": {
+  "bytes": 17118,
+  "hash": "98655fd1a95819772f92d7b677c06c0dd03bae0507b3ea69822871774262dd00",
+  "resolution": [
+   560,
+   187
+  ]
+ },
+ "textures/pk-btn-exit.webp": {
+  "bytes": 14340,
+  "hash": "833061140b7423082b822814f84cbf7bd756096fff0e04037bfaabdf46307144",
+  "resolution": [
+   560,
+   187
+  ]
+ },
+ "textures/pk-btn-replay.webp": {
+  "bytes": 16390,
+  "hash": "643930fac28e31099d8be7077ebf2a0042e67bab7b0d7f25519042dd7c4e9382",
+  "resolution": [
+   560,
+   187
+  ]
+ },
+ "textures/pk-cup.webp": {
+  "bytes": 72462,
+  "hash": "4e96b4c6c9d1aa4267eca9eabfa0e442d22b817b0b56084cd5cb37e3fb32a335",
+  "resolution": [
+   640,
+   427
+  ]
+ },
+ "textures/pk-field.webp": {
+  "bytes": 18772,
+  "hash": "4c49a3ce306c49c8a843297360c547e1a3d313acd22ee70efaf82ae20e595a99",
+  "resolution": [
+   700,
+   233
+  ]
+ },
+ "textures/pk-frame.webp": {
+  "bytes": 87098,
+  "hash": "ec39b4ed44645af0d00451ac6b14c89fd728747fd5457f76135058a90ecd6adc",
+  "resolution": [
+   1100,
+   619
+  ]
+ },
+ "textures/pk-kick.webp": {
+  "bytes": 23970,
+  "hash": "339ea9f2a4a062043bef216ed22061b3fc8e82e0b691cce228fd852759b80913",
+  "resolution": [
+   320,
+   320
+  ]
+ },
+ "textures/pk-star.webp": {
+  "bytes": 8372,
+  "hash": "48a94ec87e36beb643fc4c81dcbcbf6ee9a24c69a59bbf8827b5f9f4484b0264",
+  "resolution": [
+   300,
+   200
+  ]
+ },
+ "textures/pk-title.webp": {
+  "bytes": 32198,
+  "hash": "b1ff94e4ead504c30266638c04b07dc23c704454be7a7172fc5f6fdf590a366a",
+  "resolution": [
+   900,
+   300
+  ]
+ },
+ "textures/portal.png": {
+  "bytes": 1296198,
+  "hash": "abbac11326f54189cee26d3630500b413fff50b426b9540ec8d7b0206a9f6ac8",
+  "resolution": [
+   2047,
+   1390
+  ]
+ },
+ "textures/rdasphalt.jpg": {
+  "bytes": 307377,
+  "hash": "ac781359224b68c51dcc18b3a34a3f0e784dc31588a75a394cead450f7bf689e",
+  "resolution": [
+   1024,
+   1024
+  ]
+ },
+ "textures/rdpaint.png": {
+  "bytes": 141982,
+  "hash": "57e6d151fee60089462f71714da48473a88e9c79ccad4bd783f15650277f1380",
+  "resolution": [
+   627,
+   627
+  ]
+ },
+ "textures/rdtile.jpg": {
+  "bytes": 79847,
+  "hash": "a86761e1678464dee0f088160145e8b46533787525004b3a84965a6a3fc9fef8",
+  "resolution": [
+   512,
+   512
+  ]
+ },
+ "textures/rdtileh.jpg": {
+  "bytes": 11691,
+  "hash": "ac9848b32b57a92dd87f838375f1a93b51fc335798161fbb6fe52c3861d3bd8b",
+  "resolution": [
+   256,
+   256
+  ]
+ },
+ "textures/road-mask.png": {
+  "bytes": 20725,
+  "hash": "0f69e0604cb3f13f8ada36b619660650396c9c412831c6d00e293abd1d6c9c7c",
+  "resolution": [
+   4096,
+   2400
+  ]
+ },
+ "textures/road-pbr.jpg": {
+  "bytes": 332839,
+  "hash": "c42288c56f392e22d33ba222da4426c15b6bc14dcadff7cf9c3856b7672be7d1",
+  "resolution": [
+   4096,
+   2400
+  ]
+ },
+ "textures/road-vien.jpg": {
+  "bytes": 370131,
+  "hash": "d96f15027aa32ef03bf268515c01efd6676b9d5c9f30f54a2e0fbb24099da285",
+  "resolution": [
+   4096,
+   2400
+  ]
+ },
+ "textures/views/arch.webp": {
+  "bytes": 34686,
+  "hash": "c45437d0b308aaa4bf4ea49fbb4395580438c8d4bfa2d1a907f6557869f13fdc",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/b1.webp": {
+  "bytes": 30654,
+  "hash": "5ceff9ad652c26c380e3f46e38b8e5dc9c5b106434e5d78fe95f7215b2bce8c0",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/b2.webp": {
+  "bytes": 26866,
+  "hash": "dc17949de1a582499b15d05bf97cdfcf4ffbc8a51039a69005568117d7fab892",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/b3.webp": {
+  "bytes": 33174,
+  "hash": "88f87f47adbbe646915f304fd79e9dbc44b52a861d6eaf239bb7ec97e621445a",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/b4.webp": {
+  "bytes": 25246,
+  "hash": "0e8dd3f6bd25657a3b930a788fccaf95ed26a490173bec793006b7a46c717aa0",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/b5.webp": {
+  "bytes": 32864,
+  "hash": "d0a75cc901f6bf71b2fa2bf930b30b0ac455ace9a3da45a511f416d4bf5441d1",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/b5dem.webp": {
+  "bytes": 21778,
+  "hash": "1deb2d75ec531523e625945db1d088c33dc96cc26278bb4bd25e2854abfa6aba",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/banghoa.webp": {
+  "bytes": 35488,
+  "hash": "001c54c0923ebe2ba5982f86ca38d5ffa3d756fc5670a184933d011cfcd72361",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/buoitoi.webp": {
+  "bytes": 26118,
+  "hash": "32a07297e140ae2ff59a29e1033e0910d78498053a29a0f495d8a7c9a3ba79c2",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/caheo.webp": {
+  "bytes": 32492,
+  "hash": "8c93d98882df14e5fc7351dcd8c20677eb561acb0721ed8b7c2a708eed18314d",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/campus.webp": {
+  "bytes": 38058,
+  "hash": "deb07d4e04f0db33271fe373939b46b857c2d7c8c68e59fa8fb4fb22f0c1d94b",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/canteenfront.webp": {
+  "bytes": 26566,
+  "hash": "3859b85e6b1ead2af5c7a90eb4843b04a97ac3b0e66e721f3a40ade440bd522d",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/condao.webp": {
+  "bytes": 35110,
+  "hash": "52b404e61d2cca478b2e3977b1cb3e071a771ed015e1924d79a590952d784d50",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/congchao.webp": {
+  "bytes": 38864,
+  "hash": "2996ed7a82c80750c883b973a9789ffea5862c01e200d046d39c536eba30802b",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/court.webp": {
+  "bytes": 32748,
+  "hash": "d9b894ba98611484489e25b6391c7a98b409b098ead78d9469891fa416cc1e66",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/cuahang.webp": {
+  "bytes": 17780,
+  "hash": "c31330351e77d38d8dfed390540cc81949797f4166aaed58be0cf23d812db381",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/daitan.webp": {
+  "bytes": 42120,
+  "hash": "d7883a812f6d974aae22161b5f4157739a6e246685c557c4681b0c7769550a1b",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/daosen.webp": {
+  "bytes": 38454,
+  "hash": "c68079b5df1ac3835560ab4bb9d9db0c25c245242c1af55b5a623021f2bc48bb",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/daya1.webp": {
+  "bytes": 34622,
+  "hash": "639b53efc8bd1c3a70b7130b1fe6931d1e6e29a0e960ce931f5c61e54c367a0a",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/docsoi.webp": {
+  "bytes": 38956,
+  "hash": "4e2225d58297a275640012d18411b7f9f5372d026d78266a02fa5a03f53ca918",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/dongthap.webp": {
+  "bytes": 39534,
+  "hash": "78695dfc66d206d5b84dd6fbbf481d3c14ccee31be79fc22f0fb8ee8c5d20f6e",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/futsal.webp": {
+  "bytes": 34848,
+  "hash": "757f982527626a38a03c0b35e4c0adc057101614c5aaafe31158cedd1f650e27",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/garden.webp": {
+  "bytes": 18232,
+  "hash": "38108d8fdbf9f408760d597f520bbe195738b29af9d3f5897b07bf2d70c5a7ee",
+  "resolution": [
+   350,
+   190
+  ]
+ },
+ "textures/views/gate.webp": {
+  "bytes": 13944,
+  "hash": "33d06d6896be2870194378a62a36ea087ccb2ba175f9291fe84af8711f965ca7",
+  "resolution": [
+   350,
+   190
+  ]
+ },
+ "textures/views/gateb.webp": {
+  "bytes": 33804,
+  "hash": "7a230fa1a0d614673ae7ba017417977f2b2d92e3b201707e2a8f4614d52e82ca",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/gatebout.webp": {
+  "bytes": 32882,
+  "hash": "2c87ca3c4e44e97728a6ff9cc4f53d33cb5966aa673524b9cc2bae1f3da5219d",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/gatec.webp": {
+  "bytes": 36254,
+  "hash": "4ad27547021a3bf2dfb8a6bd9cf6ed89a9842ed18d1989ce3ee00e1da3904a6e",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/glass.webp": {
+  "bytes": 32722,
+  "hash": "65509731824847abc84999c0bee6f9aeec7a5f571053bd55a02db6b2b0bf0752",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/h1front.webp": {
+  "bytes": 27970,
+  "hash": "7bacf3743d2bbcc13ecbf55f541a3502345351dfcbed54b7e406d25c8ba50f4e",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/h2.webp": {
+  "bytes": 32822,
+  "hash": "2c0dc39d22e4cb9ce5f433460c2dccf8be806e7420679006561e8f4c62528821",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/hacsen.webp": {
+  "bytes": 36114,
+  "hash": "99d70f1672e72ba67f6fa481341c7a67d3e39c959bbe8718f09f3014ae42b7a1",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/hoclieu.webp": {
+  "bytes": 31298,
+  "hash": "cc59bd9d65375af30e68d259e7f69bdd14303bde474c63a7ed9ebaf204a9bd92",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/honbo.webp": {
+  "bytes": 36312,
+  "hash": "cfb88c22928d7f7fe844bdd7989f97bb9c3eff4232d62d33a0139271cd1f4e6b",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/hosen.webp": {
+  "bytes": 41928,
+  "hash": "5d2519e2ad0a649ed9696e3e7e5df172db04c9c055f18b12b5c742ccb156bf33",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/kv.webp": {
+  "bytes": 29118,
+  "hash": "fb664ae3bf3611b30b467ce21db3ffe9f1925a08b5eb1bbe901cd81ae827c773",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/kvdrone.webp": {
+  "bytes": 22892,
+  "hash": "40fe16b0ec8846a644aec4f1a3eb39faf12e07436970ff1aeedfd2f7e987f94d",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/kvfield.webp": {
+  "bytes": 30788,
+  "hash": "d9bdfdae9bcb201241aa5c8658d21ebcbcee390a67fdfd8473e5c7648183d6e9",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/kvfoyer.webp": {
+  "bytes": 25202,
+  "hash": "9f63ae401117ed0cb3e4eceea2177357ab638fa365783dee7d04eb161359709c",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/kvlake.webp": {
+  "bytes": 29256,
+  "hash": "1b6ffed53e85ae01ad4b6b644f41460ea2463783e1ec05bd4dcfb421a88e6832",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/kvside.webp": {
+  "bytes": 20756,
+  "hash": "b1cde0e524ed6d9668b0a15389620bf62d4d78c8b16f1c1e9df612579ffd5879",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/kvwing.webp": {
+  "bytes": 29932,
+  "hash": "f9d13e4894298dd4333585c10446e8793648a005cfe508d00c322589d6714072",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/letraobang.webp": {
+  "bytes": 34494,
+  "hash": "e98eadfb3c3a344d29fe9b11cfe74dc77b7b6e30e9f0e199ba6d867e63ffc440",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/loia1.webp": {
+  "bytes": 30062,
+  "hash": "d552fd188b3cc8803e6a6781bdf7739e7564a612a660c1bff5dcbfe737f53fa6",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/loihoclieu.webp": {
+  "bytes": 35188,
+  "hash": "70526a793377c9627e8997880e7cbae5a33a83a1d37937d7003db563a5c1258d",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/model.webp": {
+  "bytes": 38296,
+  "hash": "7ec4fbb746e3cf94febc14ca16985d9d21b7c936cf71d8c0b577eb5570ea6b7d",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/nhaxe1.webp": {
+  "bytes": 30400,
+  "hash": "bab97872a5074ea5249ed2bed7720c7aba0fe9986d2310b68f8677d0f96fdfbd",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/nhaxe3.webp": {
+  "bytes": 29206,
+  "hash": "543f5b22d377b592df12cda7b80630455d6d4b7bd9edffe012f5d5194c095c38",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/over.webp": {
+  "bytes": 27156,
+  "hash": "4eb6e0ec442e134a966c6701e015d55b426697a0ab3b8cd338609baf3dda7fb5",
+  "resolution": [
+   420,
+   228
+  ]
+ },
+ "textures/views/photo.webp": {
+  "bytes": 26876,
+  "hash": "806cfd94a3b50f685dc20d52a675b08ce2937d5d403336ae9b67e644a31267c6",
+  "resolution": [
+   420,
+   228
+  ]
+ },
+ "textures/views/pitch.webp": {
+  "bytes": 24938,
+  "hash": "687aafeaa11128eeec1e17c945607791a4209b09ebe31a6d77547703a19d510c",
+  "resolution": [
+   420,
+   228
+  ]
+ },
+ "textures/views/quacong.webp": {
+  "bytes": 35508,
+  "hash": "48822a230023a7b310986ea715b8b8233530697c35fd056d387704ab3b99115c",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/river.webp": {
+  "bytes": 11726,
+  "hash": "3d33c183ff9ed7ae07b4fdd3e2a2b4bbb28238055a6950ff477539552b8e29ea",
+  "resolution": [
+   350,
+   190
+  ]
+ },
+ "textures/views/sanhh1.webp": {
+  "bytes": 36632,
+  "hash": "d572a719e729562a1e38845550cfe5ec17b904e7ef375c4f71162ac9d493d782",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/store.webp": {
+  "bytes": 34874,
+  "hash": "c2eb46ee4881917a789ff2914d979d28a2545b2ff6c3f6ae5b933fe9230422b1",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/tennis.webp": {
+  "bytes": 27704,
+  "hash": "ca60e326908fe1ab34e2cb7d81dab92730f3997e5e0d40e3270f1b663c2db523",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "textures/views/toancanhh1.webp": {
+  "bytes": 32124,
+  "hash": "faba567dfe9cfefed44fdd601a15ca85f0bfd7383e51471d1302be4ba1aa8e22",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/top.webp": {
+  "bytes": 24788,
+  "hash": "0ce4e3c01d256f7a3cf83df8656ec62ecf80a1aa7d584000bbd1cd6091618fc3",
+  "resolution": [
+   420,
+   228
+  ]
+ },
+ "textures/views/tuh1.webp": {
+  "bytes": 35100,
+  "hash": "aa7db16dc890498f5ed14b1f884a5bfa93bb1ce6be2f2c3aba5ce76461b8d2d9",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/vienho.webp": {
+  "bytes": 38332,
+  "hash": "0c86c677bf629dd1b5f01a4e25e569bd6d480832e513d0b9b2b454bfa9c127c5",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/vomxanh.webp": {
+  "bytes": 32404,
+  "hash": "3f157d8e83d0ca3e04e91a0b2b0a32ba107830f7bc1abb7e78df887d28f473ed",
+  "resolution": [
+   420,
+   290
+  ]
+ },
+ "textures/views/vuonhac.webp": {
+  "bytes": 34570,
+  "hash": "ed0689954fe94cf9785885910d5e6d9be9b78d752b7a4d1ac184a50ca064c745",
+  "resolution": [
+   420,
+   236
+  ]
+ },
+ "tools/build_h3.py": {
+  "bytes": 4718,
+  "hash": "26eda32b282813eaa7e8863289fe621617b17b37c82369933da1fd14505993a4"
+ },
+ "vendor/three/LICENSE": {
+  "bytes": 1102,
+  "hash": "f57eb9202058667d12aebd854fe8a86d6feaeab51078180df5615bfdbd5cff05"
+ },
+ "vendor/three/build/three.module.min.js": {
+  "bytes": 691654,
+  "hash": "8e71269b773b81802e7f5f71d8528f1e0c29a82c55f0609845b528389aed8439",
+  "lines": 6,
+  "imports": [],
+  "exports": [],
+  "functions": [
+   "Gn",
+   "Wn",
+   "Xn",
+   "jn",
+   "qn",
+   "Yn",
+   "Qn",
+   "ei",
+   "ni",
+   "ii",
+   "si",
+   "oi",
+   "li",
+   "_i",
+   "ji",
+   "r",
+   "s",
+   "Jr",
+   "n",
+   "i",
+   "is",
+   "rs",
+   "ss",
+   "g",
+   "S",
+   "t",
+   "zs",
+   "p",
+   "Vs",
+   "Hs",
+   "Gs",
+   "la",
+   "r",
+   "ca",
+   "va",
+   "m",
+   "f",
+   "_a",
+   "o",
+   "l",
+   "c",
+   "h",
+   "u",
+   "d",
+   "p",
+   "m",
+   "f",
+   "g",
+   "xa",
+   "r",
+   "ya",
+   "s",
+   "Ma",
+   "c",
+   "Sa",
+   "n",
+   "i",
+   "Oa",
+   "Fa",
+   "Ba",
+   "za",
+   "ka",
+   "Va",
+   "i",
+   "Ha",
+   "n",
+   "Ga",
+   "a",
+   "o",
+   "Wa",
+   "a",
+   "Xa",
+   "ja",
+   "T",
+   "qa",
+   "s",
+   "so",
+   "ao",
+   "oo",
+   "lo",
+   "co",
+   "ho",
+   "uo",
+   "po",
+   "mo",
+   "fo",
+   "go",
+   "vo",
+   "_o",
+   "xo",
+   "yo",
+   "Mo",
+   "So",
+   "bo",
+   "To",
+   "wo",
+   "Eo",
+   "Ao",
+   "Ro",
+   "Co",
+   "Io",
+   "Po",
+   "Lo",
+   "Uo",
+   "Do",
+   "No",
+   "Oo",
+   "Fo",
+   "Bo",
+   "zo",
+   "ko",
+   "Vo",
+   "Ho",
+   "Go",
+   "Wo",
+   "Xo",
+   "jo",
+   "qo",
+   "Qo",
+   "el",
+   "rl",
+   "sl",
+   "al",
+   "ll",
+   "cl",
+   "hl",
+   "ul",
+   "pl",
+   "fl",
+   "vl",
+   "_l",
+   "xl",
+   "yl",
+   "b",
+   "Tl",
+   "f",
+   "wl",
+   "El",
+   "Al",
+   "Rl",
+   "s",
+   "Cl",
+   "Il",
+   "Ll",
+   "Ul",
+   "Dl",
+   "Nl",
+   "Bl",
+   "M",
+   "S",
+   "b",
+   "T",
+   "kl",
+   "nt",
+   "rt",
+   "st",
+   "lt",
+   "ct",
+   "ht",
+   "ut",
+   "Vl",
+   "Gl",
+   "m",
+   "f",
+   "g",
+   "v",
+   "_",
+   "x",
+   "y",
+   "M",
+   "S",
+   "b",
+   "T",
+   "E",
+   "I",
+   "P",
+   "L",
+   "U",
+   "D",
+   "N",
+   "B",
+   "z",
+   "k",
+   "V",
+   "Wl",
+   "R",
+   "C",
+   "I",
+   "U",
+   "Ql",
+   "n",
+   "i",
+   "tc",
+   "l",
+   "c",
+   "h",
+   "Z",
+   "Mt",
+   "St",
+   "wt",
+   "At",
+   "Rt",
+   "It",
+   "Lt",
+   "n",
+   "Bt",
+   "zt",
+   "Vt",
+   "Ht",
+   "Gt",
+   "Wt",
+   "Xt",
+   "qt",
+   "Zt",
+   "Kt",
+   "s",
+   "bc",
+   "Kc",
+   "Qc",
+   "dh",
+   "ph",
+   "Th",
+   "Nh",
+   "e",
+   "Xh",
+   "r",
+   "Kh",
+   "Qh",
+   "v",
+   "a",
+   "o",
+   "l",
+   "c",
+   "h",
+   "Tu",
+   "wu",
+   "Eu",
+   "Au",
+   "Ru",
+   "Cu",
+   "Iu",
+   "Pu",
+   "Lu",
+   "Uu",
+   "Du",
+   "Nu",
+   "Ou",
+   "Fu",
+   "Bu",
+   "zu",
+   "ku",
+   "Vu",
+   "Hu",
+   "Gu",
+   "Wu",
+   "Xu",
+   "ju",
+   "qu",
+   "Zu",
+   "Ju",
+   "s",
+   "A",
+   "I",
+   "O",
+   "F",
+   "B",
+   "z",
+   "k",
+   "V",
+   "l",
+   "v",
+   "m",
+   "cd",
+   "Md",
+   "Sd",
+   "bd",
+   "Td",
+   "wd",
+   "kd",
+   "e",
+   "c",
+   "o",
+   "l",
+   "c",
+   "o",
+   "n",
+   "i",
+   "s",
+   "r",
+   "n",
+   "l",
+   "c",
+   "h",
+   "a",
+   "Op",
+   "mm",
+   "fm",
+   "Im",
+   "a",
+   "o",
+   "Xm",
+   "e"
+  ],
+  "assets": []
+ },
+ "vendor/three/examples/jsm/controls/OrbitControls.js": {
+  "bytes": 33657,
+  "hash": "00021f896fee7accad035ada2b72abd9e12f21de349896576e8fd75d9542989e",
+  "lines": 1523,
+  "imports": [
+   "three"
+  ],
+  "exports": [],
+  "functions": [
+   "onPointerDown",
+   "onPointerMove",
+   "onPointerUp",
+   "onMouseDown",
+   "onMouseMove",
+   "onMouseWheel",
+   "onKeyDown",
+   "onTouchStart",
+   "onTouchMove",
+   "onContextMenu",
+   "interceptControlDown",
+   "interceptControlUp"
+  ],
+  "assets": []
+ },
+ "vendor/three/examples/jsm/loaders/GLTFLoader.js": {
+  "bytes": 115000,
+  "hash": "5bb7bde28842727558c1f9a692004229c76ed8e8f846469d7c6258e719c7ee8c",
+  "lines": 4727,
+  "imports": [
+   "three",
+   "../utils/BufferGeometryUtils.js",
+   "https://my-cnd-server.com/assets/models/model.bin",
+   "https://my-cnd-server.com/assets/textures/texture.png",
+   "srgb-linear"
+  ],
+  "exports": [],
+  "functions": [
+   "GLTFRegistry",
+   "createDefaultMaterial",
+   "addUnknownExtensionsToUserData",
+   "assignExtrasToUserData",
+   "addMorphTargets",
+   "updateMorphTargets",
+   "createPrimitiveKey",
+   "createAttributesKey",
+   "getNormalizedComponentScale",
+   "getImageURIMimeType",
+   "createDracoPrimitive",
+   "InterpolantFactoryMethodGLTFCubicSpline",
+   "computeBounds",
+   "addPrimitiveAttributes",
+   "assignAttributeAccessor"
+  ],
+  "assets": [
+   "models/model.bin",
+   "models/model.gltf",
+   "textures/texture.png"
+  ]
+ },
+ "vendor/three/examples/jsm/utils/BufferGeometryUtils.js": {
+  "bytes": 33141,
+  "hash": "5beb9dc7e9248a32f7b5e8cc0dd5fd4054d227d8e19a3a98b4715f6d2784c4ef",
+  "lines": 1373,
+  "imports": [
+   "three"
+  ],
+  "exports": [
+   "deepCloneAttribute",
+   "deinterleaveAttribute",
+   "deinterleaveGeometry"
+  ],
+  "functions": [
+   "computeMikkTSpaceTangents",
+   "getAttributeArray",
+   "mergeGeometries",
+   "mergeAttributes",
+   "deepCloneAttribute",
+   "interleaveAttributes",
+   "deinterleaveAttribute",
+   "deinterleaveGeometry",
+   "estimateBytesUsed",
+   "mergeVertices",
+   "toTrianglesDrawMode",
+   "computeMorphedAttributes",
+   "_calculateMorphedAttributeData",
+   "mergeGroups",
+   "toCreasedNormals",
+   "hashVertex"
+  ],
+  "assets": []
+ },
+ "textures/VAT-LIEU.md": {
+  "bytes": 2663,
+  "hash": "69ca5e6a4b001729c81f5488f5f83a9fef4153779a38e4e52b52146c7c9977ec"
+ }
+}

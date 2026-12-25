@@ -1,3 +1,4 @@
+import {courtyardGlass} from './environment/finishes.js';
 import * as T from 'three';
 import {batches,attach,map,face,disc,letter,spot,star,plank,badge,slab,pi} from './court-craft.js';
 const porcelain=0xeaf2f4,slate=0x192a31,alum=0xbdcdd0,azure=0x759cc1,sky=0xa8c7e0;
@@ -7,7 +8,8 @@ const navy='#1b4374',red='#bf2438';
 // open at u=0 and u=10.5. The fifth strip under the soffit is ventilation.
 export function studentOffice(root,logo){
  const g=new T.Group();g.name='H1 · Sảnh phía vườn sen';root.add(g);
- const {box,ball,rod,finish}=batches(g);
+ const {box,ball,rod,batch,finish}=batches(g);
+ const windowPane=batch(new T.BoxGeometry(),courtyardGlass(),false);
  // Full-height panes either side of the centre doors, and a narrow lintel.
  box(0,4.181,12.904,13.687,.51,.19,0,0x1a3038);
  for(const side of [-1,1]){
@@ -41,11 +43,15 @@ export function studentOffice(root,logo){
     const k=(f*6+j*7+(side<0?1:3))%9;
     const shade=[0x9ad1cb,0x80b5b8,0x8eaaa9,0xdfdcd5,0x88c5c6,0x688d93,0xb0bbba,0x7dbab3,0xc7cfcc][k];
     box(u,y,12.734,2.56,h+.14,.12,0,porcelain);
-    box(u,y,12.812,2.431,h,.066,0,0x284557);
+    windowPane(u,y,12.812,2.431,h,.066,0,0x365162);
+    // Recessed shadow line, folded metal sill and rubber gasket.
+    box(u,y+h*.5-.021,12.899,2.44,.042,.022,0,0x55616b);
+    box(u,y-h*.5+.032,12.948,2.486,.033,.216,0,0xd9e4e8,.08);
+    box(u,y-h*.5-.078,13.039,2.54,.036,.029,0,0x63747b);
     const n=k%4===0?1:k%4===1?0:k%3===0?2:4;
     for(const s of [-1,1])if(n){
      const w=n*.287;
-     box(u+s*(1.2-w/2),y,12.854,w,h-.05,.024,0,shade);
+     windowPane(u+s*(1.2-w/2),y,12.857,w,h-.05,.019,0,shade);
      for(let i=0;i<n;i++)box(u+s*(1.116-i*.28),y,12.876,.043,h-.072,.026,0,0x6b999e);
     }
     for(let t=-2;t<=2;t++)box(u+t*.609,y,12.917,.041,h+.01,.055,0,0xdae3e5);

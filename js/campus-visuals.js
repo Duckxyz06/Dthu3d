@@ -48,10 +48,12 @@ export function createCampusSky() {
         if (clouds > 0.5 && up > 0.012) {
           vec2 uv = dir.xz * (0.22 / (up + 0.12)) + vec2(seconds * 0.0007, 0.35);
           vec2 detail = texture2D(cloudMap, uv).rg;
-          float cover = smoothstep(0.55, 0.81, detail.r) * smoothstep(0.002, 0.065, up);
+          vec2 ridges = texture2D(cloudMap, uv*3.73+vec2(.1,-.3)).gr;
+          float wisps = texture2D(cloudMap, uv*11.43+vec2(.43,.21)).r;
+          float cover = smoothstep(0.52, 0.76, detail.r+.23*(ridges.x-.5)+.128*(wisps-.53)) * smoothstep(0.002, 0.065, up);
           vec3 shade = mix(zenith * 0.66, horizon * 0.77, detail.g);
           vec3 cloudLight = mix(shade, sunlight * 1.12, daylight * (0.42 + facingSun * 0.38) * detail.g);
-          color = mix(color, cloudLight, cover * (0.53 - golden*.44));
+          color = mix(color, cloudLight, cover * (0.65 - golden*.48));
         }
 
         float sunDisc = smoothstep(0.99986, 0.99994, facingSun) * smoothstep(0.0, 0.05, up);

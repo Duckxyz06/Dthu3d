@@ -307,7 +307,7 @@ function evergreenB(T,batch,wind,mobile){
    const tall=plant.kind==='shade',verge=x>-10;
    const ht=(tall?7.27:5.87)*scale*(.93+.15*rand()),rad=Math.min(5.87,r);
    const R=Math.min(.336,(tall?.146:.204)*scale),variety=rand();
-   const tint=variety<.33?0x91989a:variety<.66?0x999e88:0xa5afa3;
+   const tint=variety<.33?0xd2d6d2:variety<.66?0xdbd5bd:0xe1e6df;
    const pt=(u,y,v)=>new T.Vector3(x+u,y,z+v);
    function limb(base,end,width,major=false){
      const delta=end.clone().sub(base),mid=base.clone().lerp(end,.5);

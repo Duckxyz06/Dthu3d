@@ -1,7 +1,8 @@
+import {northCourt} from './north-court.js';
 import {canvasMap,instances} from './garden-utils.js';
 
 // Nhà xe 3 is part of the B1 pedestrian forecourt in row-b.js.
-export function parkingAreas(T,scene,{X,Z,RD,colliders,lbl,reg}) {
+export function parkingAreas(T,scene,{X,Z,RD,colliders,lbl,reg,addCol,addWalk,logo}) {
   const root=new T.Group();root.name='Nhà để xe';scene.add(root);
   const materials=new T.MeshStandardMaterial({roughness:.85});
   const part=instances(T,root,new T.BoxGeometry(),materials,{cast:true});
@@ -19,7 +20,8 @@ export function parkingAreas(T,scene,{X,Z,RD,colliders,lbl,reg}) {
     map.repeat.set(3,3);map.anisotropy=4;map.needsUpdate=true;
     surface.color.setRGB(1.94,1.89,1.78);surface.map=map;
   }
-  for(const [x,y,name] of [[1061,336,'Nhà để xe 1'],[1715,470,'Nhà để xe 2']]){
+  northCourt(scene,{addCol,addWalk,reg,lbl,logo,apron:surface});
+  for(const [x,y,name] of [[1715,470,'Nhà để xe 2']]){
     const px=X(x),pz=Z(y);
     const group=new T.Group();group.position.set(px,0,pz);root.add(group);
     const apron=new T.Mesh(new T.CylinderGeometry(8,8,.25,56),surface);

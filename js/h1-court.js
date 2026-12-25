@@ -7,7 +7,7 @@ const sin=Math.sin,cos=Math.cos;
 function surfacePaint(tile){
  const rng=randomSource(tile?6891:6245);
  const tx=map(1024,1024,(c,w,h)=>{
-  plank(c,0,0,w,h,0,tile?'#cf9e8a':'#b6ad9e');
+  plank(c,0,0,w,h,0,tile?'#c7a697':'#aea89f');
   for(let i=0;i<600;i++){
     const u=rng()*w,v=rng()*h,a=8+rng()*119;
     const haze=c.createRadialGradient(u,v,0,u,v,a);
@@ -70,7 +70,7 @@ function abutments(g,b,logo,rowPlan,addCol){
   badge(c,logo,512,68,49);
   letter(c,'TRƯỜNG ĐẠI HỌC ĐỒNG THÁP',512,139,24,632,'white');
   letter(c,'HỆ THỐNG GIỮ XE TỰ ĐỘNG',512,210,59,836,'white');
-  letter(c,'DThU - PARKING',512,271,49,693,'white');
+  letter(c,'DThU - APARKING',512,271,49,693,'white');
  });
  face(g,x+.018,3.507,z,8.799,2.393,board,pi/2,true);
  for(const [u,v] of [[-4.61,-15.62],[-4.69,-18.31],[-4.848,-21.015],[-4.966,-23.72]]){
@@ -117,12 +117,14 @@ function abutments(g,b,logo,rowPlan,addCol){
 }
 export function finishCourt(scene,logo,rowPlan,addCol){
  const g=new T.Group();g.name='Sân trước H1 · Nền bê tông và gạch hoa';scene.add(g);
+ const levels=[];
  const b=batches(g),{box}=b,concrete=surfacePaint(false),rose=surfacePaint(true);
  function patch(s,m,h){
   const geo=new T.ShapeGeometry(s,32);
   attach(g,geo.rotateX(-pi/2),m,0,h,0,0,false);
  }
  function rect(x1,z1,x2,z2,m=rose,h=.208){
+  levels.push({x1,z1,x2,z2,h});
   const s=new T.Shape();s.moveTo(x1,-z1);s.lineTo(x1,-z2);s.lineTo(x2,-z2);s.lineTo(x2,-z1);s.closePath();
   patch(s,m,h);
  }
@@ -155,4 +157,6 @@ export function finishCourt(scene,logo,rowPlan,addCol){
    box(x,.214,z,.035+rnd()*.076,.004,.017+rnd()*.03,rnd()*pi,[0xb69859,0xc59f65,0x87643e,0x847b46][i%4]);
  }
  abutments(g,b,logo,rowPlan,addCol);b.finish();
+ return (x,z)=>levels.reduce((h,r)=>x>=r.x1&&x<=r.x2&&z>=r.z1&&z<=r.z2?Math.max(h,r.h):h,
+   x>=14.823&&x<=20.257&&z>=-33.636&&z<=2.667?.206:0);
 }

@@ -1,3 +1,5 @@
+import {ranges} from './environment/range.js';
+import {buildingFinish,updateFinish,groundContact} from './environment/finishes.js';
 import {finishCourt} from './h1-court.js';
 import {buildCeremony} from './h1-ceremony.js';
 import {readyB,shadeB,bSun} from './b-daylight.js';
@@ -36,6 +38,27 @@ const CH_LOD=35,CH_LODS=[]; // quá khoảng cách này (m) thì dùng mẫu kh�
 // tài nguyên tách riêng (web/models, web/textures) – nạp bằng fetch/Image theo URL tương đối với index.html
 // Merge opaque static geometry by material and cell. Direct-child batches keep
 // independently visible groups, ground probes and building picking intact.
+// Bake static tint into geometry before batching. Keep glow, mapped and
+// interactive materials independent (neon, glass, signs, moving doors).
+const sharedMasonry=new Map();
+function unifyMasonry(group){
+  group.traverse(o=>{
+    const m=o.material;
+    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||m?.type!=='MeshStandardMaterial'||
+       m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile||m.transparent||
+       m.vertexColors||m.name||m.emissive.getHex()||m.opacity!==1||m.alphaTest||
+       m.polygonOffset||!m.depthTest||!m.depthWrite||Object.values(m).some(x=>x?.isTexture))return;
+    const key=[m.side,m.roughness,m.metalness,m.flatShading,m.fog,m.toneMapped,m.shadowSide].join('/');
+    if(!sharedMasonry.has(key)){
+      const mat=m.clone();mat.color.set(0xffffff);mat.vertexColors=true;
+      mat.name='Sơn tĩnh · '+key;sharedMasonry.set(key,mat);
+    }
+    const g=o.geometry.clone(),colors=new Float32Array(g.attributes.position.count*3);
+    for(let i=0;i<colors.length;i+=3)m.color.toArray(colors,i);
+    g.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    o.material=sharedMasonry.get(key);o.geometry=g;
+  });
+}
 function mergeStatic(root,cell=40,childrenOnly=false){
   root.updateMatrixWorld(true);
   const inverse=root.matrixWorld.clone().invert(),groups=new Map(),removed=new Set(),center=new THREE.Vector3();
@@ -122,6 +145,9 @@ const animeSource=new URLSearchParams(location.search).has('nguoicu')?Promise.re
   const tl=new THREE.TextureLoader(),maps={},gltf=gltfLoader.loadAsync(ANIME.glb);
   await Promise.all(Object.entries(ANIME).filter(([k])=>k!=='glb').map(async([k,u])=>{const t=await tl.loadAsync(u);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;maps[k]=t}));
   return {gltf:await gltf,maps}})().catch(e=>{console.warn('Không nạp được sinh viên anime, dùng nhân vật cũ',e);return null});
+const profileTask=gltfLoader.loadAsync('models/h3-detail.glb').then(v=>v.scene).catch(e=>{
+  console.warn('Thiếu gờ cửa H3',e);return null;
+});
 const ROAD_STYLE=new URLSearchParams(location.search).get('road')||'vien';
 const roadImages={asphalt:'rdasphalt',tile:'rdtile',tileh:'rdtileh',nor:'asphaltnor',rou:'asphaltrou'};
 // Map models, textures and fonts can load independently. Accessories are kept
@@ -152,6 +178,7 @@ const [[basic,player,BK,GA,A1T,h3Models,routeNodes],[balo,thermos,cardModel,NNTH
   }),
 ]);
 const H3=hasH3(h3Models)?h3Models:null;
+if(H3)H3.detail=await profileTask;
 const kvPlan=H3?h3Plan:originalPlan;
 const FB=prepareRoute(routeNodes);
 const B1G=FB?null:await loadModel('b1glb','B1',false).then(sc=>sc&&Object.fromEntries(sc.children.map(o=>[o.name,o])));
@@ -198,7 +225,7 @@ const sun=new THREE.DirectionalLight(0xfff0cd,2.4);
 sun.castShadow=true;
 Object.assign(sun.shadow.camera,{near:5,far:1250});
 sun.shadow.bias=-0.0001;
-sun.shadow.normalBias=.045;
+sun.shadow.normalBias=.031;
 sun.shadow.radius=2;
 scene.add(sun,sun.target);
 let animeCast=null,animeMe=null,animeQuality=MOBILE?'medium':'high';
@@ -534,7 +561,7 @@ function rearA(){
     wood:new THREE.MeshStandardMaterial({map:woodT,roughness:.92}),stone:new THREE.MeshStandardMaterial({map:stoneT,roughness:1}),
     rock:new THREE.MeshStandardMaterial({map:stoneT,roughness:1,flatShading:true}),lawn:new THREE.MeshStandardMaterial({map:lawnT,roughness:1}),
     soil:new THREE.MeshStandardMaterial({color:0x504d37,roughness:1}),coping:new THREE.MeshStandardMaterial({color:0x9a5341,roughness:.95}),
-    bark:new THREE.MeshStandardMaterial({map:barkT,vertexColors:true,roughness:1}),leaf:new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide}),
+    bark:new THREE.MeshStandardMaterial({map:barkT,bumpMap:barkT,bumpScale:.021,vertexColors:true,roughness:.91}),leaf:new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide}),
     grass:new THREE.MeshStandardMaterial({color:0x5b783d,roughness:.95,side:THREE.DoubleSide})};
   const boxGeo=new THREE.BoxGeometry(1,1,1);
   const mk=(geo,mat,par=root)=>{const o=new THREE.Mesh(geo,mat);o.castShadow=o.receiveShadow=true;par.add(o);return o};
@@ -577,9 +604,21 @@ function rearA(){
   const blades=[],clump=(x,y,z,sc=1)=>{for(let j=0;j<9;j++)blades.push({p:[x+(rnd()-.5)*.08,y,z+(rnd()-.5)*.08],s:[sc*(.65+rnd()*.6),sc*(.65+rnd()*.55),sc*(.6+rnd()*.55)],r:[(rnd()-.5)*.15,rnd()*Math.PI*2,0],c:new THREE.Color().setHSL(.24+rnd()*.04,.36,.25+rnd()*.13)})};
   for(let i=0;i<24;i++)clump(-L/2+.8+i*(L-1.6)/23,.13,-3.7+(rnd()-.5)*1.4,.65+rnd()*.35);
   // bồn gạch tròn + cây bóng mát thân cong, gốc quét vôi trắng; lá dùng instancing
-  const leaves=[],trunk=(pts,r0,par,tip=.12)=>{const path=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),nr=12,ns=7,fr=path.computeFrenetFrames(nr,false),p=[],col=[],idx=[];
-    for(let i=0;i<=nr;i++){const t=i/nr,v=path.getPointAt(t),r=r0*(1-t)+tip*t;for(let j=0;j<=ns;j++){const a=j/ns*Math.PI*2,w=v.clone().addScaledVector(fr.normals[i],Math.cos(a)*r).addScaledVector(fr.binormals[i],Math.sin(a)*r);p.push(w.x,w.y,w.z);const c=new THREE.Color(w.y<1.55?0xd8d8c9:0x9a8c74);col.push(c.r,c.g,c.b)}}
-    for(let i=0;i<nr;i++)for(let j=0;j<ns;j++){const a=i*(ns+1)+j,b=a+ns+1;idx.push(a,b,a+1,b,b+1,a+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return mk(g,m.bark,par)};
+  const leaves=[],trunk=(pts,r0,par,tip=.12)=>{const path=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),nr=12,ns=9,fr=path.computeFrenetFrames(nr,false),p=[],col=[],idx=[],uv=[];
+    for(let i=0;i<=nr;i++){const t=i/nr,v=path.getPointAt(t),r=r0*(1-t)+tip*t;for(let j=0;j<=ns;j++){const a=j/ns*Math.PI*2,w=v.clone().addScaledVector(fr.normals[i],Math.cos(a)*r).addScaledVector(fr.binormals[i],Math.sin(a)*r);p.push(w.x,w.y,w.z);uv.push(j/ns,t);const c=new THREE.Color(w.y<1.55?0xe3e2d6:0xb3a390);col.push(c.r,c.g,c.b)}}
+    for(let i=0;i<nr;i++)for(let j=0;j<ns;j++){const a=i*(ns+1)+j,b=a+ns+1;idx.push(a,a+1,b,b,a+1,b+1)}
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(idx);g.computeVertexNormals();
+    const vn=g.attributes.normal;
+    for(let i=0;i<=nr;i++){
+      const a=i*(ns+1),b=a+ns;
+      const n=new THREE.Vector3().fromBufferAttribute(vn,a).add(new THREE.Vector3().fromBufferAttribute(vn,b)).normalize();
+      for(const id of [a,b])vn.setXYZ(id,n.x,n.y,n.z);
+    }
+    return mk(g,m.bark,par)};
   const ringG=new THREE.CylinderGeometry(1.37,1.37,.53,40,1,true);
   TRX.forEach((x,i)=>{const z=TRZ,g=new THREE.Group();g.position.set(x,.14,z);root.add(g);
     mk(ringG,m.planter,g).position.y=.27;const cap=mk(new THREE.TorusGeometry(1.36,.075,6,40),m.coping,g);cap.rotation.x=Math.PI/2;cap.position.y=.57;mk(new THREE.CylinderGeometry(1.29,1.29,.1,32),m.soil,g).position.y=.45;
@@ -829,7 +868,8 @@ for(let i=0;i<4;i++){
 
 h1Exterior(upper,boxBatch,logoTex,winMats);
 studentOffice(exterior,logoTex);
-for(const part of [upper,interior,exterior])mergeStatic(part,55,true);
+interior.name='H1 · Nội thất';
+for(const part of [upper,interior,exterior]){unifyMasonry(part);mergeStatic(part,55,true)}
 
  // Local ground-floor collision envelope matched to the adapted footprint.
  const sx=(111/S)/42, sz=(112/S)/25, hx=21*sx, hz=12.5*sz, doorway=5*sx;
@@ -1182,6 +1222,7 @@ function a7Building(){
    addCol(g,0,z0+.25,W/2,.15,{lo:3.5,hi:99});addCol(g,W/2+.1,z0+1.6,.1,1.6,{lo:3.5,hi:99});                      // lan can tầng 2, đầu hồi đông
    addCol(g,SX0+.07,0,.1,D/2,{lo:1.0,hi:99});addCol(g,SC,z0+.07,1.35,.1,{lo:3,hi:99});addCol(g,SC,D/2-.07,1.35,.1,{lo:1.0,hi:99});addCol(g,SC,FC,.08,FR/2);
    for(let i=0;i<nb;i++)if([1,2,5,6].includes(i))addCol(g,-W/2+(i+.5)*bw,z0+.3,(bw-.7)/2,.12,{lo:-5,hi:2})}      // tường gạch thấp     // chỉ chặn khối phòng học, hành lang đi qua được
+  unifyMasonry(g);mergeStatic(g,100);
   lbl('A7 – Trường Sư phạm',X(1827),HT+6,Z(815),1.2);reg('A7 – Trường Sư phạm',g,X(1827),Z(815),HT)}
 
 // --- Tường mural mặt sau Trung tâm Ngoại ngữ - Tin học (quay ra đường chạy) ---
@@ -1501,9 +1542,12 @@ function gateB(){
   const sidewalkMap=texture(512,(c,s)=>{c.fillStyle='#b5a99b';c.fillRect(0,0,s,s);c.strokeStyle='#8e877c';c.lineWidth=2;for(let y=0;y<s;y+=128)for(let x=0;x<s;x+=128){c.strokeRect(x,y,128,128);for(let k=1;k<=4;k++){c.beginPath();c.arc(x,y,k*31,0,Math.PI/2);c.stroke()}}},[1.5,1]);
   const roofMap=texture(512,(c,s)=>{c.fillStyle='#b84e27';c.fillRect(0,0,s,s);for(let y=0;y<s;y+=32){c.fillStyle=y%64?'#c95e30':'#d36b3b';c.fillRect(0,y,s,29);c.fillStyle='#863c25';c.fillRect(0,y+29,s,3);for(let x=0;x<s;x+=32){c.fillStyle='rgba(255,209,144,.25)';c.fillRect(x+3,y,4,27);c.fillStyle='rgba(62,19,9,.22)';c.fillRect(x+29,y,3,29)}}},[2,2]);
   const mat=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
-  const stone=mat('#fff6e5',{map:stoneMap}),cap=mat('#d4cdbb',{map:stoneMap}),blue=mat('#138f9e',{metalness:.3,roughness:.43}),paving=mat('#ffffff',{map:sidewalkMap}),
+  const stone=mat('#fff6e5',{map:stoneMap,bumpMap:stoneMap,bumpScale:.012,roughness:.72}),cap=mat('#d4cdbb',{map:stoneMap}),blue=mat('#138f9e',{metalness:.3,roughness:.43}),paving=mat('#ffffff',{map:sidewalkMap}),
     silver=mat('#bac7cf',{metalness:.5,roughness:.28}),dark=mat('#333c40',{metalness:.25}),yellow=mat('#d8b248',{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),white=mat('#d1dce0'),fascia=mat('#4e6976'),
     glass=mat('#4a6672',{metalness:.3,roughness:.3,emissive:0xffd59a,emissiveIntensity:0}),tile=mat('#ffffff',{map:roofMap,side:THREE.DoubleSide}),trim=mat('#abb5ad'),ridge=mat('#b54c28'),tileRow=mat('#c46034');
+  for(const [m,gain] of [[glass,.77],[silver,.65],[blue,.46]]){
+    m.envMap=reflectionMap;m.envMapIntensity=gain;
+  }
   winMats.push(glass);
   const mesh=(g,geo,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
   const box=(g,w,h,d,m,x,y,z)=>mesh(g,new THREE.BoxGeometry(w,h,d),m,x,y,z);
@@ -1538,6 +1582,11 @@ function gateB(){
   const hinge=new THREE.Group();hinge.position.set(C.outerLeftX+.38,.12,0);hinge.rotation.y=Math.PI/2;root.add(hinge);const pw=1.42,ph=2.15;
   box(hinge,pw,.69,.055,blue,pw/2,.39,0);for(const x of[0,pw])box(hinge,.045,ph,.06,blue,x,ph/2,0);for(const y of[.06,.75,ph])box(hinge,pw,.045,.06,blue,pw/2,y,0);
   for(let k=0;k<2;k++){const y=.78+k*.66;bar(hinge,[0,y,0],[pw,y+.66,0],.016,blue);bar(hinge,[pw,y,0],[0,y+.66,0],.016,blue)}
+  // Hinge barrels and socket plates go with the open pedestrian leaf.
+  for(const y of [.23,1.83]){
+    box(hinge,.131,.155,.082,blue,.021,y,0);
+    mesh(hinge,new THREE.CylinderGeometry(.034,.034,.24,10),silver,.011,y,.062);
+  }
   // cổng xếp inox tự động: ray dọc X ở z = -0,3, đang thu gọn sát tường cong (cổng mở)
   box(root,8.3,.013,.025,silver,(C.accordionRightX+C.leftMainX)/2,.062,C.accordionZ);
   const N=C.accordionFrames,span=C.compressedSpan,pitch=span/(N-1),hoop=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,.16,-.2),new THREE.Vector3(0,1.62,-.2),new THREE.Vector3(0,1.83,-.15),new THREE.Vector3(0,1.88,0),new THREE.Vector3(0,1.83,.15),new THREE.Vector3(0,1.62,.2),new THREE.Vector3(0,.16,.2)],false,'centripetal'),16,.025,6,false);
@@ -1547,7 +1596,8 @@ function gateB(){
   mergeStatic(root);
   // nhãn, thông tin, va chạm (trụ, tường cong, cổng xếp, nhà bảo vệ)
   const gx=X(GBX),gz=Z(925);lbl('Cổng B',X(975),7,gz,1);Object.assign(reg('Cổng B',root,X(975),gz,4,'cong'),{entry:{x:X(975),z:gz-6},entryYaw:0});
-  colliders.push({x:gx+C.outerLeftX,z:gz,hw:.45,hd:.45,r:0},{x:gx+C.leftMainX,z:gz,hw:.45,hd:.45,r:0},{x:gx+C.rightMainX,z:gz,hw:.45,hd:.45,r:0},
+  colliders.push({x:gx+hinge.position.x,z:gz-pw/2,hw:.047,hd:pw/2,r:0},{x:gx+mx,z:gz+C.accordionZ,hw:.153,hd:.24,r:0},
+    {x:gx+C.outerLeftX,z:gz,hw:.45,hd:.45,r:0},{x:gx+C.leftMainX,z:gz,hw:.45,hd:.45,r:0},{x:gx+C.rightMainX,z:gz,hw:.45,hd:.45,r:0},
     {x:gx+C.shoulderEndX+1.1,z:gz,hw:1.15,hd:.3,r:0},{x:gx+C.accordionRightX-.6,z:gz+C.accordionZ,hw:.75,hd:.3,r:0},{x:gx+bx,z:gz+bz,hw:W/2+.2,hd:D/2+.2,r:0})}
 // ===== CỔNG D – theo gói Cong_D_DThU_ThreeJS (gate-d.js): 2 trụ gạch đỏ, 2 cánh xanh ngọc mở vào trong,
 // bảng hiệu xanh "TRƯỜNG SƯ PHẠM / SCHOOL OF EDUCATION" trên 2 cột inox, biển "CỔNG D" trên trụ phải, gờ giảm tốc. Kích thước ước dựng.
@@ -1588,6 +1638,7 @@ function gateD(){
   // biển "CỔNG D" trên mặt ngoài trụ phải
   const pt=tex(400,520,(c,w,h)=>{c.fillStyle='#0874a1';c.fillRect(0,0,w,h);c.strokeStyle='#e4ecdf';c.lineWidth=8;c.strokeRect(15,15,w-30,h-30);if(logoImg)c.drawImage(logoImg,94,42,212,212);c.fillStyle='#fff';c.textAlign='center';c.font=`700 83px ${FF}`;c.fillText('CỔNG D',w/2,414,340)});
   box(root,.53,.69,.025,silver,px,2.01,.368);box(root,.49,.65,.012,mat('#ffffff',{map:pt}),px,2.01,.388);
+  unifyMasonry(root);mergeStatic(root,100);
   const gx=X(1655),gz=Z(925);lbl('Cổng D',gx,7.2,gz,1);reg('Cổng D',root,gx,gz,5,'cong');
   colliders.push({x:gx-px,z:gz,hw:.45,hd:.4,r:0},{x:gx+px,z:gz,hw:.45,hd:.4,r:0},{x:gx-half,z:gz-1.1,hw:.08,hd:1.1,r:0},{x:gx+half,z:gz-1.1,hw:.08,hd:1.1,r:0})}
 // ===== CỔNG C – theo gói Cong_C_DThU_ThreeJS (gate-c.js): 3 trụ gạch, cửa đi bộ bên trái, cổng trượt xanh ngọc hoa văn
@@ -2042,7 +2093,7 @@ function nhaKhoa(){const redraw=[],tex=(w,h,f)=>{const c=document.createElement(
   lbl('Nha khoa Phương Thành',X(kx),KH+5,Z(ky),1);reg('Nha khoa Phương Thành',P,X(kx),Z(ky),KH);
   lbl('Cổng Nha khoa',X(gx),PH+5,Z(925),.95);reg('Cổng Nha khoa',G,X(gx),Z(925),PH,'cong');
 }
-parkingAreas(THREE,scene,{X,Z,RD,colliders,lbl,reg});
+parkingAreas(THREE,scene,{X,Z,RD,colliders,lbl,reg,addCol,addWalk,logo:logoTex});
 // HỒ CON RÙA – dựng lại theo bộ ảnh tham chiếu: hồ tròn, viền đá granite sẫm + dải sỏi vàng, vòng nước xanh rêu,
 // lối đi lát đá sẫm dẫn vào bệ giữa, tượng rùa xanh đồng đội bia đá sa thạch có logo, tượng rồng men xanh phun nước vào giữa.
 // ===== HỒ CON RÙA – chuyển từ gói Ho_Con_Rua_DThU_ThreeJS (pond.js, turtle.js, dragon.js; số liệu ước dựng theo ảnh) =====
@@ -2220,7 +2271,7 @@ kerbside(scene,X,Z,colliders,reflectionMap);
 shadeB(scene,REG,await readyB,renderer);
 const landscape=plantCampus({THREE,scene,rowPlan,kvPlan,S,X,Z,ROADS,insideCampus,campusOutline,
   inField,blocked,colliders,paving,MOBILE,createTreeShadows});
-welcome(scene,logoTex,colliders);shadeWalk(scene,colliders);const westPool=plantCourt(scene,colliders,paving);finishCourt(scene,logoTex,rowPlan,addCol);
+welcome(scene,logoTex,colliders);shadeWalk(scene,colliders);const courtHeight=finishCourt(scene,logoTex,rowPlan,addCol);const westPool=plantCourt(scene,colliders,paving,courtHeight);
 const T=landscape.trees,dm=new THREE.Object3D();
 let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 // Group distant vegetation in spatial tiles so the renderer can cull it.
@@ -2242,6 +2293,7 @@ for(let j=0;j<1800;j++){
   if(!woodland.has(key))woodland.set(key,[]);
   woodland.get(key).push([x,z,.89+rnd()*1.6,rnd()]);
 }
+const distantTrees=[];
 const [forestGeo,forestMat]=forestTrees(THREE,mergeGeometries);
 const forestColor=new THREE.Color();
 for(const tile of woodland.values()){
@@ -2254,13 +2306,20 @@ for(const tile of woodland.values()){
     crowns.setMatrixAt(i,dm.matrix);
     crowns.setColorAt(i,forestColor.setHSL(.18+hue*.24,.23,.29+hue*.26));
   });
-  scene.add(crowns);
+  crowns.computeBoundingSphere();distantTrees.push(crowns);scene.add(crowns);
 }
 for(let i=0;i<80;i++){const x=-560+rnd()*1120,z=-560+rnd()*700;if(Math.abs(x)<300&&z>-145&&z<135||inRiver(x,z))continue;const hh=new THREE.Group();hh.position.set(x,0,z);hh.rotation.y=rnd()*3;scene.add(hh);
   box(8+rnd()*5,3.2,6+rnd()*3,0,1.6,0,0xe9e6dd,hh);box(10,.6,8,0,3.5,0,[0xc9503a,0xb8bec4,0x8a4a3a][i%3],hh)}
 
 // điều khiển
 const bViews={
+  cuahang:[[-1.91,1.72,-62.158],[.042,3.286,-58.04]],
+  nhaxe1:[[-7.9,1.7,-60.23],[8.3,2.86,-68.39]],
+  canteenfront:[[.39,1.72,-65.79],[-.76,2.88,-57.09]],
+  gatebout:[[-13.54,1.83,97.26],[-12.94,2.12,78.59]],
+  canteen:[[-12.7,1.82,-43],[-5,4,-68]],
+  parking:[[-11.8,1.78,-57],[4,3.1,-68]],
+  b5side:[[-11.74,1.66,-49],[-29,4,-54]],
   condao:[[-102.37,1.83,78.3],[-102.37,5.87,59.67]],
   gatec:[[-102.368,1.78,96.2],[-102.368,4.72,59.67]],
   nhaxe3:[[-73,1.77,77.7],[-65.7,3.33,60.9]],
@@ -2319,8 +2378,8 @@ const courtValues=fn=>Object.fromEntries(Object.entries(courtAngles).map(([key,v
 const V={...courtValues(v=>v.slice(0,2)),kvlake:[[104.328,1.25,-17.207],[126.757,14.96,-49.598]],kvwing:[[111.3346, 33, 21.6599], [129.3667, 23.0, -51.3244]],kvdrone:[[100.376, 82, 62.7228], [131.302, 21, -51.9196]],...bViews,...campusViews,h1front:[[93,30,39],[44,15,-16]],glass:[[102,15.6,45],[72,8,8]],a1:[[48,5.1,53],[45,7.4,11]],garden:[[56,54,37],[65,9,-11]],arcade:[[60.5,2.25,1],[79,4.5,-18]],miniature:[[44,53,61],[62,12,-7]],stand:[[72,29,-67],[73,6,-15]],plan:[[62.1,112,-15.2],[62.1,0,-15.26]],over:[[0,330,330],[0,0,-5]],campus:[[90,61,108],[90,14,-15]],futsal:[[-102.368,1.95,81.55],[-102.368,5.97,57.0]],h2:[[152.77,1.85,13.0],[158.4,6.94,-4.61]],kv:[[81.551, 29, 26.0401], [128.8471, 23.25, -49.1495]],kvfield:[[101.05,30.7,33.917],[124.649,21.6,-53.325]],kvside:[[75.419,9.2,-72.442],[118.669,23.1,-66.423]],kvfoyer:[[115.805,2.05,-31.583],[130.096,5.14,-47.449]],kvterrace:[[113.872,19.55,-16.679],[128.281,19.32,-48.319]],kvyard:[[103.85,23,1.02],[124.29,7.66,-51.015]],kvroof:[[106.511,41.9,-5.885],[127.317,40.43,-47.17]],square:[[189.211,32,56.053],[210.789,3,10.526]],model:[[72,77,213],[68,4,11]],gate:[[86,13,139],[60,8,85]],top:[[0,560,60],[0,0,-5]],photo:[[130,35.6,30],[40,18,-10]],river:[[4.45,45.7,79.4],[82.15,40.7,16]],pitch:[[118,32,-136],[60,3,-55]]};
 camera.position.set(...V.over[0]);controls.target.set(...V.over[1]);controls.update();
 let tw=null;
-const viewHours={...courtValues(()=>9.47),kvlake:14.7,kvdrone:9.2,kvwing:9.2,...Object.fromEntries(Object.keys({...bViews,...campusViews}).map(k=>[k,14.7])),buoitoi:18.3,b5dem:18.4,b1:15.63,b2:15.71,b3:15.79,b4:15.88,b5:15.7,store:15.61,court:15.85,balcony:15.6,lane:15.88,arch:15.86,"garden":10.9,"miniature":10.9,"arcade":10.7,"stand":14,"plan":11.5,"campus":14.7,"glass":14.7,"h1front":14.7,"a1":14.7,"futsal":11.5,"h2":14.7,"kv":9.2,"kvfield":9.2,"kvside":9.2,"kvfoyer":9.2,"kvterrace":9.2,"kvyard":9.2,"kvroof":9.2,"square":10.1,"model":10.5,"photo":10.7,"river":17.1};
-const entryViews={buoitoi:'Cửa hàng tiện lợi',b5dem:'B5',...courtValues(v=>v[3]),kvlake:'NHÀ KHÁT VỌNG',kvdrone:'NHÀ KHÁT VỌNG',kvwing:'NHÀ KHÁT VỌNG',kvfield:'NHÀ KHÁT VỌNG',kvside:'NHÀ KHÁT VỌNG',kvfoyer:'NHÀ KHÁT VỌNG',kvterrace:'NHÀ KHÁT VỌNG',kvyard:'NHÀ KHÁT VỌNG',kvroof:'NHÀ KHÁT VỌNG',h1front:'H1',glass:'A1',a1:'A1',campus:'A1',condao:'Sân Futsal',gatec:'Cổng C',nhaxe3:'Nhà để xe 3',caheo:'B1',foot:"B2",pair:"A2",east:"A8",west:"C1",...{"gateb": "Cổng B", "court": "B2", "store": "Cửa hàng tiện lợi", "b1": "B1", "b2": "B2", "b3": "B3", "b4": "B4", "b5": "B5", "arch": "B5", "full": "Cổng B", "tennis": "Cửa hàng tiện lợi", "balcony": "B1", "lane": "Cổng B"},plan:'A4',stand:'A4',garden:'A4',arcade:'H1',h2:'H2',futsal:'Sân Futsal',kv:'NHÀ KHÁT VỌNG'};
+const viewHours={...courtValues(()=>9.47),kvlake:14.7,kvdrone:9.2,kvwing:9.2,...Object.fromEntries(Object.keys({...bViews,...campusViews}).map(k=>[k,14.7])),canteen:15.2,parking:15.2,b5side:15.2,buoitoi:18.3,b5dem:18.4,b1:15.63,b2:15.71,b3:15.79,b4:15.88,b5:15.7,store:15.61,court:15.85,balcony:15.6,lane:15.88,arch:15.86,"garden":10.9,"miniature":10.9,"arcade":10.7,"stand":14,"plan":11.5,"campus":14.7,"glass":14.7,"h1front":14.7,"a1":14.7,"futsal":11.5,"h2":14.7,"kv":9.2,"kvfield":9.2,"kvside":9.2,"kvfoyer":9.2,"kvterrace":9.2,"kvyard":9.2,"kvroof":9.2,"square":10.1,"model":10.5,"photo":10.7,"river":17.1};
+const entryViews={cuahang:'Căn tin Chị Cương',nhaxe1:'Nhà để xe 1',canteenfront:'Căn tin Chị Cương',gatebout:'Cổng B',parking:'Nhà để xe 1',canteen:'Nhà để xe 1',b5side:'B5',buoitoi:'Cửa hàng tiện lợi',b5dem:'B5',...courtValues(v=>v[3]),kvlake:'NHÀ KHÁT VỌNG',kvdrone:'NHÀ KHÁT VỌNG',kvwing:'NHÀ KHÁT VỌNG',kvfield:'NHÀ KHÁT VỌNG',kvside:'NHÀ KHÁT VỌNG',kvfoyer:'NHÀ KHÁT VỌNG',kvterrace:'NHÀ KHÁT VỌNG',kvyard:'NHÀ KHÁT VỌNG',kvroof:'NHÀ KHÁT VỌNG',h1front:'H1',glass:'A1',a1:'A1',campus:'A1',condao:'Sân Futsal',gatec:'Cổng C',nhaxe3:'Nhà để xe 3',caheo:'B1',foot:"B2",pair:"A2",east:"A8",west:"C1",...{"gateb": "Cổng B", "court": "B2", "store": "Cửa hàng tiện lợi", "b1": "B1", "b2": "B2", "b3": "B3", "b4": "B4", "b5": "B5", "arch": "B5", "full": "Cổng B", "tennis": "Cửa hàng tiện lợi", "balcony": "B1", "lane": "Cổng B"},plan:'A4',stand:'A4',garden:'A4',arcade:'H1',h2:'H2',futsal:'Sân Futsal',kv:'NHÀ KHÁT VỌNG'};
 let walkPreset=null,viewName='gate';
 // Preserve the focal length of the reference photos, including the
 // long-lens aerial shot. Free exploration uses the regular field of view.
@@ -2331,10 +2390,10 @@ function useLens(fov){
 function prepareView(name){
   useLens(name==='condao'?(camera.aspect<.8?68:49):h3Lens[name]||46);
   viewName=name;
-  controls.minDistance=Object.hasOwn(courtAngles,name)||name==='caheo'?3:15;
+  controls.minDistance=Object.hasOwn(courtAngles,name)||['caheo','cuahang'].includes(name)?3:15;
   walkPreset=REG.find(r=>r.n===entryViews[name])||null;
   // Low-level architectural views look up slightly. Keep the orbit above the paving.
-  if(Object.hasOwn(courtAngles,name)||['condao','nhaxe3','caheo','gatec'].includes(name)){
+  if(Object.hasOwn(courtAngles,name)||['condao','nhaxe3','caheo','gatec','gatebout','canteen','parking','b5side','nhaxe1','canteenfront','cuahang'].includes(name)){
     const [[x,,z],[u,,v]]=V[name];
     walkPreset={...walkPreset,entry:{x,z},entryYaw:Math.atan2(x-u,z-v)};
   }
@@ -3127,6 +3186,7 @@ addEventListener('keydown',e=>{
 addEventListener('blur',()=>{for(const key of Object.keys(keys))delete keys[key]});
 const wb=document.getElementById('walk'),jz=document.getElementById('joy'),jk=jz.firstElementChild;
 function setWalk(on,noTween,fromGate=false,stamp=null){
+  camera.near=on?.115:.35;camera.updateProjectionMatrix();
   if(on||!noTween)useLens(46);
   releaseControls();dest=null;dmk.visible=false;camRestore();
   playerView=0;lookPointer=null;controls.enabled=true;labelView();controls.enablePan=!on;
@@ -3168,7 +3228,7 @@ function promenadeLook(){
 }
 function startPromenade(){
   const r=REG.find(p=>p.n==='Cổng B');
-  const pts=[{x:me.position.x,z:me.position.z},{x:-16.3,z:78.33},r.entry];
+  const pts=[{x:me.position.x,z:me.position.z},{x:-16.3,z:78.33},r.entry,{x:r.entry.x,z:Z(925)+3.25}];
   nav={r,pts,i:1,stuck:0,retry:0,promenade:true,from:'Sân Futsal',freeLook:reducedView.matches};
   nav.total=navRemain();dest=null;card.hidden=true;drawRoute();navLabel(true);
   playerView=2;controls.enabled=false;lookPointer=null;labelView();
@@ -3328,6 +3388,7 @@ function setTime(h){
   sunOffset.copy(sun.position);
   sun.position.add(sun.target.position);
   renderer.shadowMap.needsUpdate=true;
+  updateFinish(daylight);
   const dark=1-daylight;
   const lit=THREE.MathUtils.smoothstep(dark,.16,.75);
   stars.material.opacity=dark*.82;
@@ -3877,6 +3938,7 @@ let updateFpsDisplay=()=>{};
   controls.target.set(...target);
   framePreset(initial,camera.position,controls.target);
   controls.update();
+  if(route&&Object.hasOwn(V,route))setLabels(false);
 }
 const clk=new THREE.Clock();let first=true;
 // ===== T04: quản lý nhãn – cỡ chữ theo pixel, ưu tiên, che khuất, tránh chồng nhau và tránh HUD =====
@@ -4010,6 +4072,9 @@ function applyPlayerView(){if(!walk||playerView!==2)return;const {p,dir}=playerW
  scene.traverse(o=>{if(o.name==='DThU_Pedestrian_Paving'&&o.material)look(o.material,{s:.08,lo:[.7,.7,.679],hi:[1.05,1.05,1.071],bs:1.5,bk:.03});
    if(o.parent&&o.parent.name==='roadPaint'&&o.material)look(o.material,{s:.07,lo:[.75,.75,.728],hi:[1.05,1.05,1.071]})});
  console.log('[blend look]',cnt)}
+buildingFinish(scene,reflectionMap);
+groundContact(scene,gr.material,colliders,MOBILE);
+const updateRange=ranges(scene,MOBILE);
 
 // ===== MINIGAME SÚT PHẠT (sân bóng 11 người) – 5 lượt, mỗi bàn 100 điểm, ≥ 3 bàn nhận giấy chứng nhận "Thể lực tốt" =====
 // Toạ độ theo hệ của sân (fg): khung thành phía đông, vạch cầu môn x = 33,4; hai cột z = ±2,93; xà ngang cao 2,13; chấm phạt đền x = 24,7.
@@ -4326,7 +4391,11 @@ renderer.setAnimationLoop(now=>{
   animeLook.beforeLighting();
   bSun(camera.position,hemi,sun,courtyardFill,renderer,hour,THREE.MathUtils.smoothstep(SUN_EL,-.18,.32),SUN_EL,sky,scene);
   animeLook.apply(hour);
-  landscape.update(camera,t);if(Math.abs(camera.position.x-5)<39&&Math.abs(camera.position.z+19)<39)westPool(t);
+  for(const m of distantTrees){
+    const s=m.boundingSphere;
+    m.visible=!scene.fog||camera.position.distanceToSquared(s.center)<(s.radius+scene.fog.far+12)**2;
+  }
+  landscape.update(camera,t);updateRange(camera);if(Math.abs(camera.position.x-5)<39&&Math.abs(camera.position.z+19)<39)westPool(t);
   updatePostmarks(camera,t,walk&&!PK.on&&!BD.on,SUN_EL<.08,play.got,window.__gfx.low);
   play.refresh(t);
   updateFence(camera);
@@ -4339,7 +4408,7 @@ renderer.setAnimationLoop(now=>{
     const close = camera.position.y<6 && distance<55;
     if(close){
       lightPosition.copy(camera.position).lerp(controls.target,Math.min(.5,10/Math.max(1,distance)));
-      focusShadows(lightPosition,camera.position.x<-5&&camera.position.x>-55&&Math.abs(camera.position.z-6)<78?29:43);
+      focusShadows(lightPosition,camera.position.x<-5&&camera.position.x>-55&&Math.abs(camera.position.z-6)<78?27:35);
     }else focusShadows(controls.target,distance>180?365:distance>65?145:76);
     renderer.shadowMap.needsUpdate=true;
     shadowTime=t;

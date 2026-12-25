@@ -1,4 +1,5 @@
 import {signGeometry} from './khat-vong.js';
+import {courtyardGlass} from './environment/finishes.js';
 import * as T from 'three';
 import {batches,attach,map,face,disc,letter,spot,star,plank,gradient,badge,slab,pi} from './court-craft.js';
 import {gardenSign} from './h1-letters.js';
@@ -88,7 +89,9 @@ function panel(g,logo,x,y,z,w,text){
  face(g,x,y,z,w,1.16,tex);
 }
 export function a1Gallery(g,L,F,z,depth,bays,logo,youth){
- const {box,beam,ball,finish}=batches(g),s=z+depth;
+ g.name=g.name||'A1 · Hành lang';
+ const {box,beam,ball,batch,finish}=batches(g),s=z+depth;
+ const windowPane=batch(new T.BoxGeometry(),courtyardGlass(),false);
  // Ceramic facing. Scale the UVs in metres to keep the joints square.
  const panelMap=map(256,256,(c,n)=>{
   plank(c,0,0,n,n,0,'#c6c4bc');
@@ -112,7 +115,9 @@ export function a1Gallery(g,L,F,z,depth,bays,logo,youth){
    for(const [u,w,lo] of [[x-1.26,1.21,.12],[x+.78,2.05,.9]]){
     const top=2.61,ym=(lo+top)/2;
     box(u,y+ym,z+.17,w,top-lo,.15,0,trim);
-    box(u,y+1.924,z+.26,w-.13,1.195,.049,0,i?0x536366:0x33778c);
+    windowPane(u,y+1.924,z+.269,w-.13,1.195,.043,0,i?0x546d73:0x327488);
+    box(u,y+1.29,z+.299,w+.018,.047,.179,0,0xc0c6c3,.097);
+    box(u,y+2.54,z+.297,w-.09,.048,.056,0,0x445a5b);
     for(let t=1;t<4;t++)box(u+w*(t/4-.5),y+1.928,z+.305,.039,1.21,.061,0,0xd3dfdc);
     if(lo<.15)box(u,y+.71,z+.27,.052,1.24,.065,0,0xc4dcda);
     box(u,y+3.17,z+.136,w,.8,.054,0,0x635f58);

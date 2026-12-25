@@ -22,6 +22,13 @@ export function crownLayout(trees,palms,X,Z,colliders){
  }
  // Split the available span proportionally. Keep space for the leaf shader
  // at peak wind. Neither side can grow back into an earlier neighbour's zone.
+ // Preserve headroom for the tallest trimmed garden specimens by limiting
+ // the crowns at their neighbours. Small urns remain below the fronds.
+ for(const p of plants){
+   for(const [x,z,r] of [[3.09,8.81,1.9],[-1.13,7.34,2.0],[11.71,-10.59,1.76],[12.29,-24.95,1.79]]){
+     if(p.kind!=='palm')p.radius=Math.max(.67,Math.min(p.radius,Math.hypot(x-p.x,z-p.z)-r-.15));
+   }
+ }
  const gap=.32;
  for(let i=0;i<plants.length;i++){
    const p=plants[i];

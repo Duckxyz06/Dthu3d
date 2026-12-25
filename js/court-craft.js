@@ -4,7 +4,7 @@ import * as T from 'three';
 import {instances} from './garden-utils.js';
 export const pi=Math.PI;
 export function batches(root,cell=0){
- const all=[],plain=new T.MeshStandardMaterial({roughness:.79});
+ const all=[],plain=new T.MeshStandardMaterial({name:root.name,roughness:.79});
  function batch(geo,mat=plain,cast=true){
   const f=instances(T,root,geo,mat,{cast,name:root.name,cell});all.push(f);return f;
  }
