@@ -122,7 +122,7 @@ export function playUI(api){
   }
   $('help').onclick=()=>{close();clear();help.showModal()};
   $('instructions-list').innerHTML=[
-    ['W A S D','Di chuyển hoặc dùng cần tròn'],['Shift','Chạy nhanh hoặc tăng tốc xe'],['Space','Nhảy hoặc bốc đầu xe'],['E','Lên hoặc xuống xe'],['V','Đổi góc nhìn khi đi bộ'],['C','Ngồi hoặc đứng lên'],['O','Nhân vật và túi đồ'],['J','Mở sổ hành trình'],['F','Đóng dấu tại trạm'],['/','Tìm địa điểm'],['B','Bản đồ lớn'],['N','Tên các tòa nhà'],['H','Ẩn hoặc hiện giao diện'],['M','Nhạc nền'],['Esc','Đóng bảng hoặc thoát đi bộ']
+    ['W A S D','Di chuyển hoặc dùng cần tròn'],['Shift','Chạy nhanh hoặc tăng tốc xe'],['Space','Nhảy hoặc bốc đầu xe'],['E','Lên hoặc xuống xe'],['V','Đổi góc nhìn khi đi bộ'],['G','Hoá chim sẻ: Space bay lên, C hạ xuống, chạm mái hay cành cây để đậu'],['C','Ngồi hoặc đứng lên'],['O','Nhân vật và túi đồ'],['J','Mở sổ hành trình'],['F','Đóng dấu tại trạm'],['/','Tìm địa điểm'],['B','Bản đồ lớn'],['N','Tên các tòa nhà'],['H','Ẩn hoặc hiện giao diện'],['M','Nhạc nền'],['Esc','Đóng bảng hoặc thoát đi bộ']
   ].map(([key,title])=>'<div><kbd>'+key+'</kbd>'+title+'</div>').join('');
   $('instructions-list').insertAdjacentHTML('beforeend','<p>Kéo để xoay, chụm hai ngón để thu phóng. Chạm mặt đất khi đi bộ để tự đi tới. Chọn phong bì trên bản đồ để đến trạm dấu.</p>');
   buttons('.dismiss',el=>el.addEventListener('click',close));
@@ -278,7 +278,7 @@ export function playUI(api){
     const tour=!walk&&viewName==='condao'&&!sel;
     const along=nav?.promenade?(point.x < -76?'Sân Futsal':point.x < -59?'Nhà xe số 3':point.x < -42?'Giảng đường B1':point.x < -30?'Hồ cá heo':'Cổng B'):null;
     const loc=walk?(along||near?.title||'Khuôn viên'):(sel?.n||locations[viewName]||'Khuôn viên');
-    const key=[walk,riding,loc,time,playerView,runOn,tour,!!along].join('.');
+    const flying=api.state.flying,key=[flying,walk,riding,loc,time,playerView,runOn,tour,!!along].join('.');
     if(key===prev)return;
     prev=key;text($('digital'),time);
     $('dayglyph').innerHTML=icon(hour>=18.5||hour<5.8?'moon':hour>=16||hour<7?'dusk':'sun');
@@ -291,6 +291,7 @@ export function playUI(api){
     $('run').setAttribute('aria-pressed',String(runOn));
     $('guide').innerHTML=tour?'<span>Futsal → Cổng B</span><i></i><span>Đi bộ tự động · 1 phút</span>':
       along?'<span>Kéo để nhìn quanh</span><i></i><span><kbd>WASD</kbd> Tự đi</span><i></i><span><kbd>Shift</kbd> Đi nhanh</span>':!walk?'<span>Kéo để xoay</span><i></i><span>Cuộn để thu phóng</span><i></i><span><kbd>B</kbd> Bản đồ</span>':
+      flying?'<span><kbd>WASD</kbd> Bay theo hướng nhìn</span><span><kbd>Space</kbd> Lên</span><span><kbd>C</kbd> Xuống</span><span><kbd>Shift</kbd> Nhanh</span><span><kbd>G</kbd> Về người</span>':
       riding?'<span><kbd>WASD</kbd> Lái xe</span><span><kbd>Shift</kbd> Tăng tốc</span><span><kbd>E</kbd> Xuống xe</span>':
       '<span><kbd>WASD</kbd> Di chuyển</span><span><kbd>Shift</kbd> Chạy</span><span><kbd>Space</kbd> Nhảy</span><span><kbd>V</kbd> Góc nhìn</span>';
   }

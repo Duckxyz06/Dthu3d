@@ -570,3 +570,14 @@ body.pk-on #ui,body.pk-on #joy,body.pk-on #footacts,body.pk-on #mini,body.pk-on 
   #pk-cert h3{font-size:13px;margin:4px 36px 6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pk-cert .x{width:28px;height:28px;top:4px;font-size:13px}
   #pk-cert .row{margin-top:7px}#pk-cert input{padding:7px 10px;font-size:14px}#pk-cert .sv{padding:7px 12px;white-space:nowrap}#pk-cert small{display:none}
 }
+
+/* Chim sẻ bay tự do */
+#footacts .fa-bird{display:none}
+body.flying #footacts .fa-bird{display:flex}
+body.flying #footacts :is(.fa-walk,.fa-bike){display:none}
+#footacts #bdown{margin-bottom:0}#footacts #bfast{margin-bottom:34px}
+body.flying #ui .btns:not(.places) button:is(#bike,#run){display:none!important}
+#gendergrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#gendergrid button{white-space:normal;min-width:0}#gendergrid button>span:last-child{min-width:0}#gendergrid #bird{grid-column:1/-1}
+body.flying #run{display:none!important}
+body.flying.journey #spd{bottom:auto;top:calc(env(safe-area-inset-top,0px) + clamp(66px,11vh,96px));font-size:13px;padding:8px 14px}
+

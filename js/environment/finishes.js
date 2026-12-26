@@ -28,7 +28,7 @@ function plaster(){
 }
 function poolProbe(){
   if(!probe){
-    probe=new T.CubeTextureLoader().setPath('textures/campus/').load(['px','nx','py','ny','pz','nz'].map(x=>x+'.jpg'));
+    probe=new T.CubeTextureLoader().load(['textures/campus/px.jpg','textures/campus/nx.jpg','textures/campus/py.jpg','textures/campus/ny.jpg','textures/campus/pz.jpg','textures/campus/nz.jpg']);
     probe.name='Sân H1 · 6 mặt';probe.colorSpace=T.SRGBColorSpace;
   }
   return probe;

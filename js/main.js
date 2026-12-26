@@ -33,6 +33,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {loadCast} from './anime-cast.js';
 import {installLook} from './look.js';
+import {createSparrow} from './sparrow.js';
 // Nhân vật dựng lại trong Blender (dthu_character.py). Lỗi nạp → tự quay về mẫu khối hộp cũ.
 const CH_LOD=35,CH_LODS=[]; // quá khoảng cách này (m) thì dùng mẫu khối hộp cho nhẹ
 // tài nguyên tách riêng (web/models, web/textures) – nạp bằng fetch/Image theo URL tương đối với index.html
@@ -2623,10 +2624,12 @@ const PGEN=(()=>{try{return localStorage.getItem('dthu_gender')==='f'?'f':'m'}ca
 // E / nút 🚲: lên – xuống xe (xe ở xa thì dắt tới) · W/↑: đạp · Shift / nút Tăng tốc · S/↓: phanh (đứng yên: lùi chậm) · A D: lái
 // Space / nút Bốc đầu (giữ, cần > 4 km/h) · K / nút Chân chống (khi dừng; đạp tới thì tự gạt lên)
 const HINT_WALK='W A S D / phím mũi tên: đi · Shift/nút Chạy · Space: nhảy · C: ngồi · bấm nền đất: đi tới đó · kéo chuột: xoay camera · cuộn: zoom · E: xe đạp · Esc: thoát';
+let SP=null;   // chế độ chim sẻ (js/sparrow.js), tạo sau khi có đủ camera, phím, âm thanh
 const JB={g:0,gt:0,y:0,v:0,sit:false,sitT:0,rig:false};   // trạng thái nhảy / ngồi của nhân vật chính
 let SUN_EL=1;   // độ cao mặt trời (sin) – setTime cập nhật; đèn xe đạp / đèn pin sáng khi chiều tối (SUN_EL < ~0,4 ≈ sau 16h30)
-const doJump=()=>{if(!walk||(BIKE&&BIKE.riding))return;if(JB.sit){JB.sit=false;return}if(JB.y===0)JB.v=5.2};
-const doSit=()=>{if(!walk||(BIKE&&BIKE.riding)||JB.y>0)return;JB.sit=!JB.sit;if(JB.sit)dest=null};
+const doJump=()=>{if(!walk||SP?.on||(BIKE&&BIKE.riding))return;if(JB.sit){JB.sit=false;return}if(JB.y===0)JB.v=5.2};
+const doSit=()=>{if(!walk||SP?.on||(BIKE&&BIKE.riding)||JB.y>0)return;JB.sit=!JB.sit;if(JB.sit)dest=null};
+const HINT_BIRD='Chuột: nhìn quanh · W A S D: bay theo hướng nhìn, chúc xuống để bổ nhào · Space: bay lên / cất cánh · C: hạ xuống · Shift: bay nhanh · chạm mái, cành, đất: đậu · cuộn: gần xa · V: mắt chim · G/Esc: về người';
 const HINT_BIKE='W/↑: đạp · Shift: tăng tốc · S/↓: phanh · A D: lái · Space: bốc đầu · K/E: xuống xe · Esc: thoát';
 const WHEEL_R=.335;
 const BIKE=BK?(()=>{
@@ -2734,13 +2737,13 @@ function bikeMount(){const B=BIKE,o=me.position;if(nav)navClear();JB.sit=false;J
 function bikeDismount(){const B=BIKE;B.riding=false;B.v=0;B.standT=0;B.btn=false;rigOn(false);scene.add(me);
   const p=B.root.position,sh=Math.sin(B.heading),ch=Math.cos(B.heading);me.position.set(p.x+ch*.75,p.y,p.z-sh*.75);me.rotation.set(0,B.heading,0);   // bước xuống bên trái xe
   document.body.classList.remove('riding');spdEl.hidden=true;runT.textContent=' Chạy';if(walk)hintEl.textContent=HINT_WALK}
-const bikeToggle=()=>{if(!BIKE||!walk)return;if(BIKE.riding)bikeDismount();else bikeMount()};
+const bikeToggle=()=>{if(!BIKE||!walk||SP?.on)return;if(BIKE.riding)bikeDismount();else bikeMount()};
 // "Đạp xe tới đây": lên xe (xe ở xa thì dắt tới), tìm tuyến A* từ chỗ xe đứng rồi tự đạp theo tuyến
 function bikeTo(r){stopTour();if(!r)return;if(!BIKE)return navTo(r);if(!walk)setWalk(true,false,true);if(!BIKE.riding)bikeMount();if(nav)navClear();
   const o=BIKE.root.position,res=navPlan(o.x,o.z,r);
   if(!res.pts){navMsg(`Không tìm được đường đạp xe tới ${r.n}. Bạn vẫn tự lái xe bình thường.`);return false}
   nav={r,total:res.len,pts:res.pts,i:1,stuck:0,retry:0,from:'🚲 ',bike:true};dest=null;card.hidden=true;BIKE.brakeT=0;drawRoute();navLabel(true);return true}
-const navPos=()=>BIKE&&BIKE.riding?BIKE.root.position:me.position;   // vị trí dùng cho dẫn đường (xe hoặc người)
+const navPos=()=>SP?.on?SP.pos:BIKE&&BIKE.riding?BIKE.root.position:me.position;   // vị trí dùng cho dẫn đường (xe hoặc người)
 const bikeStandToggle=()=>{const B=BIKE;if(B&&B.riding){if(nav)navClear();B.v=0;bikeDismount()}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||play.blocked())return;if(e.code==='KeyE')bikeToggle();if(e.code==='KeyK')bikeStandToggle();
   if(e.code==='Space')doJump();if(e.code==='KeyC')doSit()});
@@ -2891,11 +2894,12 @@ function setGender(g){if(!HAS_PL||!me.levels)return;const fem=g==='f',P=fem?'PF_
   {const cut=()=>{const v=inp.value.normalize('NFC').slice(0,20);if(v!==inp.value)inp.value=v};inp.addEventListener('compositionend',cut);inp.addEventListener('input',e=>{if(!e.isComposing)cut()})}
   // tab Giới tính: nam / nữ theo 2 file mẫu tham chiếu (nhớ trong trình duyệt)
   if(!HAS_PL){panel.querySelector('[data-tab="gender"]').remove();panel.querySelector('[data-sec="gender"]').remove()}
-  else{document.querySelectorAll('#gendergrid button').forEach(b=>b.onclick=()=>setGender(b.dataset.g));setGender(PGEN)}
+  else{document.querySelectorAll('#gendergrid [data-g=m],#gendergrid [data-g=f]').forEach(b=>b.onclick=()=>{SP?.exit();setGender(b.dataset.g)});setGender(PGEN)}
   tab(WARD?'outfit':(HAS_PL?'gender':'name'));
   // mở bảng: quay camera ra phía trước nhân vật để thấy rõ áo & thẻ tên
   const open=on=>{panel.hidden=!on;ob.classList.toggle('on',on);if(!on&&document.activeElement===inp)inp.blur();
-    if(on&&walk&&!(BIKE&&BIKE.riding)){const fs=WARD?WARD.fs:1,ry=me.rotation.y,fx=Math.sin(ry)*fs,fzz=Math.cos(ry)*fs;
+    if(on&&document.pointerLockElement)document.exitPointerLock();
+    if(on&&walk&&!SP?.on&&!(BIKE&&BIKE.riding)){const fs=WARD?WARD.fs:1,ry=me.rotation.y,fx=Math.sin(ry)*fs,fzz=Math.cos(ry)*fs;
       controls.target.set(me.position.x,me.position.y+1.35,me.position.z);camera.position.set(me.position.x+fx*3.4,me.position.y+1.8,me.position.z+fzz*3.4);tw=null}};
   ob.onclick=()=>open(panel.hidden);document.getElementById('wardx').onclick=()=>open(false);
   addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.code==='KeyO'&&walk)open(panel.hidden)});
@@ -3182,10 +3186,11 @@ for(const side of [-1,1]){
 const keys={},joy={x:0,y:0},joyR={x:0,y:0};let walk=false,walkT=0;
 addEventListener('keydown',e=>{
   if(play.blocked()||e.target.closest?.('input,textarea,select,[contenteditable]')||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey)return;
-  keys[e.code]=true;if(walk&&(e.code.startsWith('Arrow')||e.code==='Space'))e.preventDefault();if(e.code==='Escape'&&walk)setWalk(false)});addEventListener('keyup',e=>{keys[e.code]=false});
+  keys[e.code]=true;if(walk&&(e.code.startsWith('Arrow')||e.code==='Space'))e.preventDefault();if(e.code==='Escape'&&walk){if(SP?.on)SP.exit();else setWalk(false)}});addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const key of Object.keys(keys))delete keys[key]});
 const wb=document.getElementById('walk'),jz=document.getElementById('joy'),jk=jz.firstElementChild;
 function setWalk(on,noTween,fromGate=false,stamp=null){
+  SP?.exit();
   camera.near=on?.115:.35;camera.updateProjectionMatrix();
   if(on||!noTween)useLens(46);
   releaseControls();dest=null;dmk.visible=false;camRestore();
@@ -3312,7 +3317,7 @@ function stepWalk(dt){
   const now=performance.now();smoothJoy(dt);
   {const cp=camera.position;for(const n of npcs){const q=n.p.position,dx=q.x-cp.x,dz=q.z-cp.z,d2=dx*dx+dz*dz;n._a=(n._a||0)+dt; // [perf] NPC: gần mỗi khung · tầm trung ~15 Hz · xa ~5 Hz (dt cộng dồn nên tốc độ đi không đổi)
     const iv=d2<3600?0:d2<14400?.033:.1;if(n._a<iv)continue;const ndt=Math.min(.25,n._a);n._a=0;stepNpc(n,ndt)}}stepPlayers(now/1000);BAG.step(dt);
-  if(BIKE&&!BIKE.riding)bikeIdle(dt);if(BD.on){BD.step(Math.min(.05,dt));return}if(!walk)return;if(PK.on){PK.step(dt);return}
+  if(BIKE&&!BIKE.riding)bikeIdle(dt);if(BD.on){BD.step(Math.min(.05,dt));return}if(!walk)return;if(PK.on){PK.step(dt);return}if(SP?.on){SP.step(dt);return}
   if(play.blocked()||nav?.paused)return;
   // Keep collision steps short during dropped frames. NPCs and the HUD update only once.
   const steps=Math.ceil(dt/.0334);
@@ -3501,7 +3506,7 @@ function drawRoute(){
 const navbar=document.getElementById('navbar'),navt=document.getElementById('navt');
 function navMsg(t,keep){navt.textContent=t;navbar.hidden=false;navbar.classList.toggle('done',!keep);clearTimeout(navHideT);if(!keep)navHideT=setTimeout(()=>{if(!nav)navbar.hidden=true},4500)}
 function navRemain(){const o=navPos();let d=0,p={x:o.x,z:o.z};for(let k=nav.i;k<nav.pts.length;k++){d+=Math.hypot(nav.pts[k].x-p.x,nav.pts[k].z-p.z);p=nav.pts[k]}return d}
-function navTo(r){stopTour();JB.sit=false;if(BIKE&&BIKE.riding)bikeDismount();const fromGate=!walk;
+function navTo(r){SP?.exit();stopTour();JB.sit=false;if(BIKE&&BIKE.riding)bikeDismount();const fromGate=!walk;
   const fromWest=fromGate&&(Object.hasOwn(courtAngles,viewName)||['condao','caheo','gatec','nhaxe3'].includes(viewName));
   const gateB=fromGate&&!fromWest&&Object.hasOwn(bViews,viewName)&&r.n!=='Cổng B';
   if(fromWest){
@@ -3563,7 +3568,7 @@ const dirb=document.getElementById('dirb');
 const about=document.getElementById('about');document.getElementById('aboutb').onclick=()=>about.hidden=false;document.getElementById('ax').onclick=()=>about.hidden=true;about.onclick=e=>{if(e.target===about)about.hidden=true};
 function pick(e){nd.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(nd,camera);const h=ray.intersectObjects(pickables,true)[0];if(!h)return null;
   let o=h.object;while(o&&!o.userData.reg)o=o.parent;return o?o.userData.reg:null}
-cv.addEventListener('pointerup',e=>{if(!tapEvents.has(e)||PK.on||BD.on||play.blocked()||gesture.dismissed)return;
+cv.addEventListener('pointerup',e=>{if(!tapEvents.has(e)||PK.on||BD.on||SP?.on||play.blocked()||gesture.dismissed)return;
   if(walk&&play.touchPress(e,camera,ray,nd))return;
   const r=pick(e);if(r){stopTour();select(r,!walk)}else if(walk&&!BIKE?.riding){nd.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(nd,camera);if(ray.ray.intersectPlane(gp,hit)){if(nav)navClear();JB.sit=false;
   if(Math.hypot(me.position.x-hit.x,me.position.z-hit.z)>12&&JB.gt<.55){
@@ -4022,7 +4027,7 @@ let playerView=0,firstYaw=0,firstPitch=0,lookPointer=null;
 const viewButton=document.getElementById('view-cycle');
 const labelView=()=>{const t=['Góc nhìn: sau lưng','Góc nhìn: phía trước','Góc nhìn: thứ nhất'][playerView];viewButton.title=t;viewButton.setAttribute('aria-label',t)};
 function playerWorld(){const p=new THREE.Vector3(),q=new THREE.Quaternion();me.getWorldPosition(p);me.getWorldQuaternion(q);let d=new THREE.Vector3(0,0,1).applyQuaternion(q);d.y=0;if(d.lengthSq()<1e-6)d.set(0,0,1);return {p,dir:d.normalize()}}
-function selectPlayerView(){if(!walk)return;if(nav?.promenade)nav.freeLook=false;const {p,dir}=playerWorld();playerView=(playerView+1)%3;tw=null;controls.autoRotate=false;
+function selectPlayerView(){if(!walk)return;if(SP?.on){viewButton.title=SP.view()?'Góc nhìn: mắt chim':'Góc nhìn: sau lưng';return}if(nav?.promenade)nav.freeLook=false;const {p,dir}=playerWorld();playerView=(playerView+1)%3;tw=null;controls.autoRotate=false;
   if(playerView===2){firstYaw=Math.atan2(dir.x,dir.z);firstPitch=0;controls.enabled=false;lookPointer=null}
   else{controls.enabled=true;const sign=playerView===1?1:-1;camera.position.copy(p).addScaledVector(dir,sign*4.5);camera.position.y=p.y+2.2;controls.target.set(p.x,p.y+1.35,p.z);camera.lookAt(controls.target);controls.update()}
   labelView()}
@@ -4158,7 +4163,7 @@ const PK=(()=>{if(!SANBONG)return{on:false,step(){},idle(){}};
   function newZone(){let c;do{c=.25+Math.random()*.62}while(Math.abs(c-st.zc)<.18);st.zc=c;const z=zoneEl();z.style.bottom=((c-ZW/2)*100).toFixed(1)+'%';z.style.height=(ZW*100)+'%'}
   function resetTurn(){Object.assign(st.ball,{done:false,crossed:false,res:null,a:0});st.ball.p.copy(SPOT);st.ball.v.set(0,0,0);ball.position.copy(SPOT);ball.rotation.set(0,0,0);
     st.pow=0;barI.style.height='0%';st.mode='aim';newZone();st.t=0;placeMe(SPOT.x-1.7,-.55);limbs(me,0);kickLeg(0);ret.visible=true;hudUI()}
-  function start(){if(st.on)return;if(BIKE&&BIKE.riding)bikeDismount();if(!walk)setWalk(true,true);if(nav)navClear();dest=null;JB.sit=false;JB.sitT=0;JB.y=JB.v=0;
+  function start(){if(st.on)return;SP?.exit();if(BIKE&&BIKE.riding)bikeDismount();if(!walk)setWalk(true,true);if(nav)navClear();dest=null;JB.sit=false;JB.sitT=0;JB.y=JB.v=0;
     st.on=true;st.turn=0;st.goals=0;st.res=[];st.aimY=1.15;st.aimZ=0;st.spin=0;startB.hidden=true;res.hidden=true;hud.hidden=false;document.body.classList.add('pk-on');ring.visible=false;tags(true);
     resetTurn();camPose();big('Sút phạt – 5 lượt','info');Object.keys(SFX).forEach(sfxLoad);pkMusic(true)}
   function exit(){st.on=false;st.mode='idle';tags(false);pkMusic(false);hud.hidden=true;res.hidden=true;stopConf();document.body.classList.remove('pk-on');ret.visible=false;ring.visible=true;
@@ -4287,14 +4292,14 @@ const BD=FUTSAL?.hall?createBadminton({THREE,scene,camera,controls,renderer,hall
   toggleSound(){window.setSound(!sndOn);if(sndOn&&BD.on)PK.music?.(true)},
   storage(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}}):{on:false,step(){},idle(){},start(){},exit(){}};
 // Vào thẳng sân từ thẻ công trình: đặt người chơi ở cuối sân trước, để khi thoát vẫn đứng trong nhà thi đấu
-function playBadminton(){if(BD.on||PK.on||!FUTSAL?.hall)return;unselect();if(!walk)setWalk(true,true);tw=null;const at=(x,y,z)=>FUTSAL.g.localToWorld(new THREE.Vector3(x,y,z));me.position.copy(at(-1.2,.15,4.3));camera.position.copy(at(3,2.7,4.3));controls.target.copy(at(-1.2,1.35,4.3));BD.start()}
+function playBadminton(){if(BD.on||PK.on||!FUTSAL?.hall)return;SP?.exit();unselect();if(!walk)setWalk(true,true);tw=null;const at=(x,y,z)=>FUTSAL.g.localToWorld(new THREE.Vector3(x,y,z));me.position.copy(at(-1.2,.15,4.3));camera.position.copy(at(3,2.7,4.3));controls.target.copy(at(-1.2,1.35,4.3));BD.start()}
 document.getElementById('cplay').onclick=playBadminton;
 
 const updatePostmarks=placePresses(scene,colliders,groundY,landscape.trees,X,Z);
 NG.blk=null;
 const play=playUI({
   stops,clear:releaseControls,stopTour,unselect,setMenu,
-  get state(){return {walk,riding:!!BIKE?.riding,nav,point:navPos(),viewName,sel,hour,playerView,runOn}},
+  get state(){return {walk,riding:!!BIKE?.riding,flying:!!SP?.on,nav,point:navPos(),viewName,sel,hour,playerView,runOn}},
   route(s){unselect();navTo(s.goal)},
   start(s){
     if(walk)setWalk(false,true);
@@ -4318,6 +4323,25 @@ const play=playUI({
   },
   saveBlob,
 });
+// ===== Chim sẻ bay tự do (phím G / bảng Nhân vật). Người chơi đứng chờ tại chỗ, thoát ra là điều khiển lại người =====
+SP=createSparrow({scene,camera,canvas:cv,controls,keys,joy,floorY:groundY,load:()=>gltfLoader.loadAsync('models/chim-se.glb'),
+  skip:()=>[me,sky,labels,dmk,BIKE?.root,selRing,selPin,...flags.map(f=>f.m),...npcs.map(n=>n.p),...chat].filter(Boolean),
+  water:(m,b)=>b.max.y-b.min.y<.03&&/Hồ cá heo/.test(m.name)||m.material===waterMat||m.material.map===wtx||/Sông và cầu/.test(m.name+m.parent.name)&&m.material.isMeshBasicMaterial,
+  start(){if(PK.on||BD.on)return null;if(!walk)setWalk(true,true);if(BIKE?.riding)bikeDismount();const {p,dir}=playerWorld(),c=new THREE.Vector3();camera.getWorldDirection(c);const y=playerView===1?Math.atan2(dir.x,dir.z):Math.atan2(c.x,c.z);return {p:new THREE.Vector3(p.x+dir.x*.9,p.y+1.9,p.z+dir.z*.9),yaw:y}},
+  onEnter(){if(nav)navClear();unselect();stopTour();dest=null;dmk.visible=false;tw=null;camRestore();playerView=0;lookPointer=null;releaseControls();labelView();JB.sit=false;JB.y=JB.v=0;limbs(me,0)},
+  onExit(){releaseControls();const {p,dir}=playerWorld();camera.position.copy(p).addScaledVector(dir,-5);camera.position.y=p.y+2.6;controls.target.set(p.x,p.y+1.5,p.z);controls.enabled=true;labelView();if(viewButton)viewButton.title='Góc nhìn: sau lưng'},
+  hud:{busy(v){if(v)navMsg('Đang gọi chim sẻ…',true);else if(!nav)navbar.hidden=true},
+    show(v){document.querySelectorAll('#gendergrid button').forEach(b=>b.classList.toggle('on',v?b.dataset.g==='bird':b.dataset.g===(me.userData.fem??PGEN==='f'?'f':'m')));document.getElementById('chgender').textContent=v?'Đang là: Chim sẻ':'Giới tính: '+(me.userData.fem??PGEN==='f'?'Nữ':'Nam');spdEl.hidden=!v;if(!v)spdEl.textContent='';if(walk)hintEl.textContent=v?HINT_BIRD:HINT_WALK},
+    info(s,h,m){const t=m==='perch'?'Đang đậu · cao '+h.toFixed(0)+' m':s+' km/h · cao '+h.toFixed(0)+' m';if(spdEl.textContent!==t)spdEl.textContent=t},
+    fail(){navMsg('Không tải được chim sẻ. Bạn thử lại sau nhé.')}},
+  sfx(k){if(!sndOn||BGM_VOL<=0)return;const a=audGraph();if(!a)return;const c=a.ctx,t=c.currentTime;
+    if(k==='chirp')for(let i=0,n=1+(Math.random()*3|0);i<n;i++){const s=t+i*.13,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(3300+Math.random()*500,s);o.frequency.exponentialRampToValueAtTime(5200,s+.03);o.frequency.exponentialRampToValueAtTime(3000,s+.085);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.06*BGM_VOL,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.09);o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+.1)}
+    else{const b=c.createBuffer(1,c.sampleRate*.22|0,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const u=i/d.length;d[i]=(Math.random()*2-1)*Math.sin(u*Math.PI*3)**2*(1-u)}const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=900;g.gain.value=.16*BGM_VOL;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}},
+  blocked:()=>play.blocked(),sens:()=>Math.max(.3,Math.min(2.5,Number(window.__settings?.sens)||1))});
+document.getElementById('bird').onclick=e=>{e.currentTarget.blur();document.getElementById('wardx').click();if(!SP.on)SP.toggle()};
+addEventListener('keydown',e=>{if(e.code==='KeyG'&&walk&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,textarea,select')&&!play.blocked()&&!PK.on&&!BD.on)SP.toggle()});
+for(const [id,k] of [['bup','up'],['bdown','down'],['bfast','fast']]){const b=document.getElementById(id),h=v=>e=>{SP.btn[k]=v;b.classList.toggle('on',v);if(v){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}}};
+  b.addEventListener('pointerdown',h(true));for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,h(false))}
 const reducedView=matchMedia('(prefers-reduced-motion: reduce)');
 let lastFrame=0,nextFrame=0,shadowTime=0,sceneEffectsTime=-Infinity,lightTime=-Infinity;
 document.addEventListener('visibilitychange',()=>{
@@ -4378,7 +4402,7 @@ renderer.setAnimationLoop(now=>{
     camera.position.x=p.x+dx*Math.cos(angle)+dz*Math.sin(angle);
     camera.position.z=p.z+dz*Math.cos(angle)-dx*Math.sin(angle);
   }
-  controls.enabled=!(walk&&playerView===2)&&!PK.on&&!BD.on;
+  controls.enabled=!(walk&&playerView===2)&&!PK.on&&!BD.on&&!SP?.on;
   if(controls.enabled){controls.update(fdt);if(!walk&&camera.position.y<.72)camera.position.y=.72;camClip()}
   if(!BD.on)applyPlayerView();
   // Small bank visible in the close aerial reference. Ease out of it
@@ -4434,3 +4458,4 @@ renderer.setAnimationLoop(now=>{
 });
 
 
+
